@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>摆位与切片策略</title>
+<style>
+  /* ============================================================
+     设计令牌
+     ============================================================ */
+  :root {
+    color-scheme: dark;
+    --bg: #080b10;
+    --surface: #0f131b;
+    --surface-2: #141a24;
+    --surface-3: #1a2130;
+    --line: rgba(148, 163, 184, .13);
+    --line-2: rgba(148, 163, 184, .22);
+    --txt: #e9eef7;
+    --txt2: #aab6c8;
+    --txt3: #8493a8;
+    --acc: #4d8dff;
+    --acc-line: rgba(77, 141, 255, .58);
+    --acc-soft: rgba(77, 141, 255, .13);
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --bad: #f87171;
+    --mono: "Cascadia Mono", "JetBrains Mono", "Consolas", "SFMono-Regular", ui-monospace, monospace;
+    --sans: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    --r: 10px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font: 13px/1.55 var(--sans);
+    color: var(--txt);
+    background: var(--bg);
+    overflow: hidden;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { -webkit-tap-highlight-color: transparent; }
+  ::selection { background: rgba(77, 141, 255, .35); color: #fff; }
+
+  #app { height: 100%; display: flex; flex-direction: column; min-height: 0; }
+
+  /* ============================================================
+     顶栏
+     ============================================================ */
+  #topbar {
+    flex: none;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 0 16px 0 14px;
+    background: linear-gradient(180deg, #10151f 0%, #0d121a 100%);
+    border-bottom: 1px solid var(--line);
+    position: relative;
+    z-index: 3;
+  }
+  #topbar::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(77, 141, 255, .5), transparent);
+    pointer-events: none;
+  }
+  .logo {
+    width: 34px; height: 34px;
+    flex: none;
+    display: grid; place-items: center;
+    border-radius: 9px;
+    color: #cfe1ff;
+    background: linear-gradient(145deg, #2a5cc4, #16356f);
+    border: 1px solid rgba(122, 166, 255, .35);
+    box-shadow: 0 6px 16px rgba(20, 50, 110, .45), inset 0 1px 0 rgba(255, 255, 255, .15);
+  }
+  .logo svg { width: 19px; height: 19px; }
+  .titles { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .titles h1 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .01em;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .subline {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    font-size: 11.5px;
+    color: var(--txt3);
+  }
+  .file {
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--txt2);
+    font-weight: 500;
+  }
+  .sep { opacity: .45; }
+  .top-right { margin-left: auto; display: flex; align-items: center; gap: 9px; }
+  .stat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: rgba(255, 255, 255, .022);
+    font-size: 11px;
+    color: var(--txt3);
+    white-space: nowrap;
+  }
+  .stat-chip b {
+    font: 500 11px var(--mono);
+    color: var(--txt);
+    letter-spacing: .01em;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .pill i {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex: none;
+  }
+  .pill.idle { color: #93a2b8; background: rgba(148, 163, 184, .09); border-color: rgba(148, 163, 184, .2); }
+  .pill.ok { color: #5eead4; background: rgba(52, 211, 153, .09); border-color: rgba(52, 211, 153, .3); }
+  .pill.ok i { box-shadow: 0 0 9px rgba(52, 211, 153, .9); }
+  .pill.bad { color: #fca5a5; background: rgba(248, 113, 113, .1); border-color: rgba(248, 113, 113, .36); }
+  .pill.bad i { box-shadow: 0 0 9px rgba(248, 113, 113, .9); }
+
+  /* ============================================================
+     主体
+     ============================================================ */
+  main { flex: 1; display: flex; min-height: 0; position: relative; }
+
+  /* ---------- 左侧参数面板 ---------- */
+  #panel {
+    width: 352px;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    z-index: 2;
+    background: linear-gradient(180deg, #0f141d, #0c1017);
+    border-right: 1px solid var(--line);
+    box-shadow: 8px 0 26px rgba(0, 0, 0, .26);
+  }
+  .panel-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 12px 12px 14px;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, .28) transparent;
+  }
+  .panel-scroll::-webkit-scrollbar { width: 10px; }
+  .panel-scroll::-webkit-scrollbar-track { background: transparent; }
+  .panel-scroll::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, .2);
+    border-radius: 8px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  .panel-scroll::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, .34); background-clip: content-box; }
+
+  .card {
+    margin-bottom: 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: linear-gradient(180deg, rgba(255, 255, 255, .028), rgba(255, 255, 255, .012));
+    overflow: hidden;
+    transition: border-color .15s ease;
+  }
+  .card:hover { border-color: rgba(148, 163, 184, .19); }
+  .card[open] { border-color: rgba(148, 163, 184, .17); }
+  .card > summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 11px;
+    cursor: pointer;
+    user-select: none;
+    outline: none;
+  }
+  .card > summary::-webkit-details-marker { display: none; }
+  .card > summary:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px; }
+  .card[open] > summary { border-bottom: 1px solid var(--line); }
+  .idx {
+    width: 19px; height: 19px;
+    flex: none;
+    display: grid; place-items: center;
+    border-radius: 5px;
+    font: 700 9.5px var(--mono);
+    color: #9cc0ff;
+    background: rgba(77, 141, 255, .14);
+    border: 1px solid rgba(77, 141, 255, .22);
+  }
+  .card h2 {
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: .03em;
+    white-space: nowrap;
+  }
+  .card .sub {
+    margin-left: auto;
+    font: 500 10px var(--mono);
+    color: var(--txt3);
+    letter-spacing: .02em;
+    white-space: nowrap;
+  }
+  .chev {
+    width: 13px; height: 13px;
+    flex: none;
+    color: var(--txt3);
+    transition: transform .18s ease;
+  }
+  .card[open] .chev { transform: rotate(180deg); }
+  .card-b { padding: 10px 11px 11px; display: flex; flex-direction: column; gap: 9px; }
+
+  .lbl {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--txt2);
+  }
+  .lbl .tip { font-size: 10px; font-weight: 400; color: var(--txt3); }
+  .lbl.spread { justify-content: space-between; }
+
+  /* ---------- 摆位 ---------- */
+  .axis {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr) 84px;
+    align-items: center;
+    gap: 9px;
+  }
+  .ax {
+    width: 20px; height: 20px;
+    display: grid; place-items: center;
+    border-radius: 5px;
+    font: 700 10px var(--mono);
+  }
+  .ax.x { color: #ffb4b4; background: rgba(248, 113, 113, .13); border: 1px solid rgba(248, 113, 113, .28); }
+  .ax.y { color: #8ef0c4; background: rgba(52, 211, 153, .12); border: 1px solid rgba(52, 211, 153, .28); }
+  .ax.z { color: #a9c8ff; background: rgba(96, 165, 250, .14); border: 1px solid rgba(96, 165, 250, .3); }
+
+  input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    min-width: 0;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    --p: 50%;
+  }
+  input[type=range]:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 4px; }
+  input[type=range]::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--acc) 0 var(--p), rgba(148, 163, 184, .16) var(--p) 100%);
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 13px; height: 13px;
+    margin-top: -4.5px;
+    border-radius: 50%;
+    background: #f2f7ff;
+    border: 2px solid var(--acc);
+    box-shadow: 0 0 0 3px rgba(77, 141, 255, .12), 0 1px 3px rgba(0, 0, 0, .65);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  input[type=range]:hover::-webkit-slider-thumb {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 5px rgba(77, 141, 255, .16), 0 1px 3px rgba(0, 0, 0, .65);
+  }
+  input[type=range]:active::-webkit-slider-thumb { transform: scale(1.18); }
+  input[type=range]::-moz-range-track { height: 4px; border-radius: 4px; background: rgba(148, 163, 184, .16); }
+  input[type=range]::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--acc); }
+  input[type=range]::-moz-range-thumb {
+    width: 11px; height: 11px;
+    border: 2px solid var(--acc);
+    border-radius: 50%;
+    background: #f2f7ff;
+  }
+
+  .num {
+    display: flex;
+    align-items: center;
+    height: 27px;
+    min-width: 0;
+    padding: 0 6px 0 7px;
+    background: #0a0e15;
+    border: 1px solid var(--line-2);
+    border-radius: 6px;
+    transition: border-color .12s ease, box-shadow .12s ease;
+  }
+  .num:focus-within { border-color: var(--acc-line); box-shadow: 0 0 0 3px rgba(77, 141, 255, .12); }
+  .num input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--txt);
+    font: 500 11.5px var(--mono);
+    text-align: right;
+    -moz-appearance: textfield;
+  }
+  .num input::-webkit-outer-spin-button,
+  .num input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .num i {
+    flex: none;
+    margin-left: 4px;
+    font-style: normal;
+    font-size: 9.5px;
+    color: var(--txt3);
+    letter-spacing: .02em;
+  }
+
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 1px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 29px;
+    padding: 0 10px;
+    border: 1px solid rgba(148, 163, 184, .18);
+    border-radius: 7px;
+    background: #18202d;
+    color: var(--txt);
+    font-size: 11.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .12s ease, border-color .12s ease, transform .06s ease;
+  }
+  .btn:hover { background: #1e2838; border-color: rgba(148, 163, 184, .3); }
+  .btn:active { transform: translateY(1px); }
+  .btn:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+  .btn .ico { width: 13px; height: 13px; flex: none; opacity: .92; }
+  .btn.ghost { background: transparent; border-color: var(--line); color: var(--txt2); }
+  .btn.ghost:hover { background: rgba(255, 255, 255, .04); border-color: var(--line-2); color: var(--txt); }
+  .btn.primary {
+    color: #fff;
+    font-weight: 600;
+    border-color: rgba(122, 170, 255, .65);
+    background: linear-gradient(180deg, #2f74e8, #2459c9);
+    box-shadow: 0 6px 16px rgba(36, 89, 201, .32), inset 0 1px 0 rgba(255, 255, 255, .16);
+  }
+  .btn.primary:hover { background: linear-gradient(180deg, #3c81f2, #2a62d5); border-color: #8ab6ff; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+  .hint {
+    padding-left: 8px;
+    border-left: 2px solid rgba(77, 141, 255, .22);
+    font-size: 10.5px;
+    line-height: 1.6;
+    color: var(--txt3);
+  }
+  .hint b { color: var(--txt2); font-weight: 600; }
+
+  /* ---------- 开关 ---------- */
+  .switch {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--txt2);
+    cursor: pointer;
+    user-select: none;
+    width: fit-content;
+  }
+  .switch input { position: absolute; width: 0; height: 0; opacity: 0; }
+  .switch .track {
+    position: relative;
+    width: 32px; height: 19px;
+    flex: none;
+    border-radius: 19px;
+    background: #1d2635;
+    border: 1px solid rgba(148, 163, 184, .22);
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .switch .track::after {
+    content: "";
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 13px; height: 13px;
+    border-radius: 50%;
+    background: #8b9ab0;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+    transition: transform .15s ease, background .15s ease;
+  }
+  .switch input:checked + .track { background: rgba(52, 211, 153, .16); border-color: rgba(52, 211, 153, .55); }
+  .switch input:checked + .track::after { transform: translateX(13px); background: #4ade9e; }
+  .switch input:focus-visible + .track { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+  /* ---------- 分段选择 ---------- */
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .seg.three { grid-template-columns: repeat(3, 1fr); }
+  .seg label { position: relative; display: block; cursor: pointer; min-width: 0; }
+  .seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .seg .opt {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 6px 8px;
+    border: 1px solid var(--line-2);
+    border-radius: 7px;
+    background: rgba(255, 255, 255, .015);
+    transition: border-color .12s ease, background .12s ease, box-shadow .12s ease;
+  }
+  .seg b {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font: 600 10.5px/1.35 var(--mono);
+    letter-spacing: -.01em;
+    color: var(--txt);
+    white-space: nowrap;
+  }
+  .seg i {
+    font-style: normal;
+    font-size: 10px;
+    line-height: 1.3;
+    color: var(--txt3);
+    white-space: nowrap;
+  }
+  .seg input:checked + .opt {
+    border-color: var(--acc-line);
+    background: var(--acc-soft);
+    box-shadow: inset 0 0 0 1px rgba(77, 141, 255, .22);
+  }
+  .seg input:checked + .opt b { color: #a8c7ff; }
+  .seg input:checked + .opt i { color: #9fb4d1; }
+  .seg input:focus-visible + .opt { outline: 2px solid var(--acc); outline-offset: 2px; }
+  .seg .wide { grid-column: span 2; }
+
+  /* ---------- 双列/三列数字 ---------- */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
+  .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .field .lbl { font-size: 10.5px; color: var(--txt3); font-weight: 500; }
+
+  /* ---------- 模型信息 ---------- */
+  .kv {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+    align-items: baseline;
+    font-size: 11px;
+  }
+  .kv span { color: var(--txt3); white-space: nowrap; }
+  .kv b {
+    min-width: 0;
+    font: 500 10.5px/1.5 var(--mono);
+    color: var(--txt2);
+    text-align: right;
+    word-break: break-all;
+  }
+  .fit {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 2px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--line);
+  }
+  .fit-row {
+    display: grid;
+    grid-template-columns: 12px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    color: var(--txt3);
+  }
+  .fit-row > span { font-family: var(--mono); font-weight: 600; }
+  .fit-bar { height: 5px; border-radius: 3px; background: rgba(148, 163, 184, .12); overflow: hidden; }
+  .fit-bar i {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #3b82f6, #38bdf8);
+    transition: width .2s ease;
+  }
+  .fit-bar.over i { background: linear-gradient(90deg, #f97316, #f87171); }
+  .fit-row b { font: 500 10px var(--mono); color: var(--txt2); white-space: nowrap; }
+
+  /* ---------- 面板底部 ---------- */
+  #foot {
+    flex: none;
+    display: grid;
+    grid-template-columns: 86px 1fr;
+    gap: 8px;
+    padding: 10px 12px;
+    border-top: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(15, 19, 27, .55), #0c1017);
+  }
+  #foot .btn { height: 34px; font-size: 12px; }
+
+  /* ============================================================
+     3D 视口
+     ============================================================ */
+  #view {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    background: #070a0f;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  #cv {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+  }
+  #cv.drag { cursor: grabbing; }
+
+  .hud {
+    position: absolute;
+    z-index: 2;
+    display: flex;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .hud > * { pointer-events: auto; }
+  .hud.tl { left: 14px; top: 12px; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .hud.tr { right: 14px; top: 12px; }
+  .hud.br {
+    right: 14px;
+    bottom: 12px;
+    align-items: center;
+    gap: 9px;
+    height: 27px;
+    padding: 0 11px;
+    border-radius: 7px;
+    border: 1px solid rgba(148, 163, 184, .13);
+    background: rgba(9, 13, 20, .66);
+    backdrop-filter: blur(8px);
+    font-size: 10.5px;
+    color: var(--txt3);
+    white-space: nowrap;
+  }
+  .hud.br b { color: var(--txt2); font-weight: 500; }
+  .vchip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 27px;
+    padding: 0 10px;
+    border: 1px solid rgba(148, 163, 184, .16);
+    border-radius: 7px;
+    background: rgba(9, 13, 20, .72);
+    backdrop-filter: blur(8px);
+    font-size: 10.5px;
+    color: var(--txt3);
+    letter-spacing: .02em;
+    white-space: nowrap;
+  }
+  .vchip::before {
+    content: "";
+    width: 5px; height: 5px;
+    border-radius: 1px;
+    background: var(--acc);
+    box-shadow: 0 0 8px rgba(77, 141, 255, .8);
+    transform: rotate(45deg);
+  }
+  .vchip b { font: 500 10.5px var(--mono); color: var(--txt2); }
+  .icon-btn {
+    width: 30px; height: 30px;
+    display: grid; place-items: center;
+    border: 1px solid rgba(148, 163, 184, .16);
+    border-radius: 7px;
+    background: rgba(9, 13, 20, .72);
+    color: var(--txt2);
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: color .12s ease, border-color .12s ease, background .12s ease;
+  }
+  .icon-btn:hover { color: var(--txt); border-color: rgba(148, 163, 184, .34); background: rgba(20, 28, 42, .9); }
+  .icon-btn:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+  .icon-btn svg { width: 15px; height: 15px; }
+
+  #alert {
+    position: absolute;
+    left: 50%;
+    top: 12px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 6px 7px 6px 12px;
+    border: 1px solid rgba(248, 113, 113, .45);
+    border-radius: 8px;
+    background: rgba(48, 18, 18, .93);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, .48);
+    font-size: 11.5px;
+    color: #ffd2d2;
+    backdrop-filter: blur(10px);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -6px);
+    transition: opacity .18s ease, transform .18s ease;
+  }
+  #alert.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+  #alert svg { width: 14px; height: 14px; flex: none; color: #f87171; }
+  #alert .btn { height: 26px; background: #3a1717; border-color: rgba(248, 113, 113, .4); font-size: 11px; }
+  #alert .btn:hover { background: #4a1c1c; }
+
+  #loading {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+    background: radial-gradient(65% 55% at 50% 44%, #101722, #070a0f);
+    color: var(--txt3);
+    font-size: 12px;
+    transition: opacity .25s ease;
+  }
+  #loading.hide { opacity: 0; pointer-events: none; }
+  .spinner {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    border: 2px solid rgba(77, 141, 255, .2);
+    border-top-color: var(--acc);
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .load-err { text-align: center; color: #fca5a5; font-size: 13px; line-height: 1.9; }
+  .load-err span { font-size: 11px; color: var(--txt3); }
+
+  /* ============================================================
+     提示 / 完成页
+     ============================================================ */
+  #toast {
+    position: fixed;
+    left: 50%;
+    top: 72px;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 70vw;
+    padding: 8px 14px;
+    border: 1px solid rgba(148, 163, 184, .26);
+    border-radius: 8px;
+    background: rgba(20, 28, 42, .96);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, .48);
+    font-size: 12px;
+    color: var(--txt);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -8px);
+    transition: opacity .18s ease, transform .18s ease;
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  .done-wrap {
+    height: 100%;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: radial-gradient(70% 60% at 50% 40%, #101826, #070a0f);
+  }
+  .done-card {
+    width: min(540px, 92vw);
+    padding: 30px 32px 26px;
+    border: 1px solid rgba(148, 163, 184, .18);
+    border-radius: 16px;
+    background: linear-gradient(180deg, #121826, #0e131c);
+    box-shadow: 0 34px 90px rgba(0, 0, 0, .55);
+    text-align: center;
+  }
+  .done-ico {
+    width: 52px; height: 52px;
+    margin: 0 auto 16px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    color: #4ade9e;
+    background: rgba(52, 211, 153, .11);
+    border: 1px solid rgba(52, 211, 153, .4);
+    box-shadow: 0 0 0 8px rgba(52, 211, 153, .05);
+  }
+  .done-ico.bad { color: #fca5a5; background: rgba(248, 113, 113, .1); border-color: rgba(248, 113, 113, .4); box-shadow: 0 0 0 8px rgba(248, 113, 113, .05); }
+  .done-ico svg { width: 25px; height: 25px; }
+  .done-card h2 { margin: 0 0 7px; font-size: 17px; font-weight: 600; }
+  .done-card p { margin: 0; font-size: 12px; line-height: 1.75; color: var(--txt3); }
+  .done-card code { font-family: var(--mono); color: var(--txt2); }
+  .done-path {
+    margin-top: 16px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #0a0e15;
+    font: 11px/1.6 var(--mono);
+    color: var(--txt2);
+    text-align: left;
+    word-break: break-all;
+  }
+  .done-card .done-foot { margin-top: 16px; font-size: 11px; color: var(--txt3); }
+
+  /* ============================================================
+     窄屏适配
+     ============================================================ */
+  @media (max-width: 1280px) {
+    .top-right .stat-chip { display: none; }
+    .file { max-width: 220px; }
+  }
+  @media (max-width: 980px) {
+    #panel { width: 324px; }
+    .titles h1 { font-size: 14px; }
+    .hud.br { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2.8 21 7.4v9.2L12 21.2 3 16.6V7.4z"/>
+        <path d="M12 21.2V12M21 7.4l-9 4.6L3 7.4"/>
+      </svg>
+    </div>
+    <div class="titles">
+      <h1>摆位与切片策略</h1>
+      <div class="subline">
+        <span class="file" id="fileChip">—</span>
+        <span class="sep">·</span>
+        <span id="meta">载入中…</span>
+      </div>
+    </div>
+    <div class="top-right">
+      <div class="stat-chip">尺寸 <b id="sizeChip">—</b> mm</div>
+      <div class="stat-chip">三角面 <b id="triChip">—</b></div>
+      <div id="state" class="pill idle" role="status"><i></i><span>载入中</span></div>
+    </div>
+  </header>
+
+  <main>
+    <aside id="panel">
+      <div class="panel-scroll">
+
+        <!-- 01 摆位 -->
+        <details class="card" open>
+          <summary>
+            <span class="idx">01</span>
+            <h2>摆位</h2>
+            <span class="sub">mm / °</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="card-b">
+            <div class="lbl">平移 <span class="tip">基底坐标系</span></div>
+            <div class="axis">
+              <span class="ax x">X</span>
+              <input type="range" id="ox" min="0" max="100" step="0.5" value="0" aria-label="X 平移">
+              <span class="num"><input type="number" id="oxn" step="0.5" aria-label="X 平移数值"><i>mm</i></span>
+            </div>
+            <div class="axis">
+              <span class="ax y">Y</span>
+              <input type="range" id="oy" min="0" max="200" step="0.5" value="0" aria-label="Y 平移">
+              <span class="num"><input type="number" id="oyn" step="0.5" aria-label="Y 平移数值"><i>mm</i></span>
+            </div>
+            <div class="axis">
+              <span class="ax z">Z</span>
+              <input type="range" id="oz" min="-50" max="150" step="0.5" value="0" aria-label="Z 平移">
+              <span class="num"><input type="number" id="ozn" step="0.5" aria-label="Z 平移数值"><i>mm</i></span>
+            </div>
+
+            <div class="lbl" style="margin-top:2px">旋转 <span class="tip">先转后移</span></div>
+            <div class="axis">
+              <span class="ax x">X</span>
+              <input type="range" id="rx" min="-180" max="180" step="1" value="0" aria-label="绕 X 旋转">
+              <span class="num"><input type="number" id="rxn" step="1" aria-label="绕 X 旋转数值"><i>°</i></span>
+            </div>
+            <div class="axis">
+              <span class="ax y">Y</span>
+              <input type="range" id="ry" min="-180" max="180" step="1" value="0" aria-label="绕 Y 旋转">
+              <span class="num"><input type="number" id="ryn" step="1" aria-label="绕 Y 旋转数值"><i>°</i></span>
+            </div>
+            <div class="axis">
+              <span class="ax z">Z</span>
+              <input type="range" id="rz" min="-180" max="180" step="1" value="0" aria-label="绕 Z 旋转">
+              <span class="num"><input type="number" id="rzn" step="1" aria-label="绕 Z 旋转数值"><i>°</i></span>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn" id="btnDrop" title="将当前包围盒的最低点设为台面 Z=0">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
+                底面贴台面
+              </button>
+              <button class="btn" id="btnCenter" title="把包围盒中心放置于台面中心 (50, 95)">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+                居中
+              </button>
+              <button class="btn" id="btnAuto" title="恢复原始朝向并自动摆到台面中心">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><path d="m5.6 5.6 2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></svg>
+                自动摆放
+              </button>
+              <button class="btn ghost" id="btnReset" title="清零平移与旋转">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+                重置
+              </button>
+            </div>
+            <div class="hint"></div>
+          </div>
+        </details>
+
+        <!-- 02 支撑 -->
+        <details class="card" open>
+          <summary>
+            <span class="idx">02</span>
+            <h2>支撑</h2>
+            <span class="sub">tree / pillar</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="card-b">
+            <label class="switch">
+              <input type="checkbox" id="supOn">
+              <span class="track"></span>
+              <span>生成支撑</span>
+            </label>
+            <div class="seg" id="supAlgoSeg">
+              <label>
+                <input type="radio" name="supAlgo" value="tree" checked>
+                <span class="opt"><b>tree 树状</b><i>邻近枝合流</i></span>
+              </label>
+              <label>
+                <input type="radio" name="supAlgo" value="pillar">
+                <span class="opt"><b>pillar 竖柱</b><i>竖直柱</i></span>
+              </label>
+            </div>
+            <div class="grid3">
+              <div class="field">
+                <div class="lbl">悬垂角</div>
+                <span class="num"><input type="number" id="supOver" step="5" min="10" max="80"><i>°</i></span>
+              </div>
+              <div class="field">
+                <div class="lbl">落点间距</div>
+                <span class="num"><input type="number" id="supSpace" step="0.5" min="1" max="10"><i>mm</i></span>
+              </div>
+              <div class="field">
+                <div class="lbl">离件间隙</div>
+                <span class="num"><input type="number" id="supMargin" step="0.1" min="0.1" max="5"><i>mm</i></span>
+              </div>
+            </div>
+            <div class="hint"><b>0.3~0.5</b>。</div>
+          </div>
+        </details>
+
+        <!-- 03 填充 -->
+        <details class="card" open>
+          <summary>
+            <span class="idx">03</span>
+            <h2>填充</h2>
+            <span class="sub"></span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="card-b">
+            <div class="seg three" id="fillSeg">
+              <label><input type="radio" name="fillType" value="line" checked><span class="opt"><b>line</b><i>单向平行线</i></span></label>
+              <label><input type="radio" name="fillType" value="zigzag"><span class="opt"><b>zigzag</b><i>之字形</i></span></label>
+              <label><input type="radio" name="fillType" value="grid"><span class="opt"><b>grid</b><i>网格两向</i></span></label>
+              <label><input type="radio" name="fillType" value="concentric"><span class="opt"><b>concentric</b><i>同心轮廓</i></span></label>
+              <label style="grid-column: span 2"><input type="radio" name="fillType" value="honeycomb"><span class="opt"><b>honeycomb</b><i>蜂窝</i></span></label>
+            </div>
+            <div class="hint" id="fillNote">单向平行</div>
+            <div class="grid2">
+              <div class="field">
+                <div class="lbl">间距</div>
+                <span class="num"><input type="number" id="fillSpace" step="0.1" min="0.3" max="5"><i>mm</i></span>
+              </div>
+              <div class="field">
+                <div class="lbl">方向</div>
+                <span class="num"><input type="number" id="fillAngle" step="15" min="-180" max="180"><i>°</i></span>
+              </div>
+              <div class="field">
+                <div class="lbl">逐层转</div>
+                <span class="num"><input type="number" id="fillPer" step="15" min="-180" max="180"><i>°</i></span>
+              </div>
+              <div class="field">
+                <div class="lbl">密度</div>
+                <span class="num"><input type="number" id="fillDens" step="0.1" min="0.2" max="3"><i>×</i></span>
+              </div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="contour" checked>
+              <span class="track"></span>
+              <span>生成周长环</span>
+            </label>
+          </div>
+        </details>
+
+        <!-- 04 切片 -->
+        <details class="card" open>
+          <summary>
+            <span class="idx">04</span>
+            <h2>切片</h2>
+            <span class="sub">层参数</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="card-b">
+            <div class="grid3">
+              <div class="field">
+                <div class="lbl">层高</div>
+                <span class="num"><input type="number" id="layerH" step="0.05" min="0.02" max="2"><i>mm</i></span>
+              </div>
+              <div class="field">
+                <div class="lbl">带宽</div>
+                <span class="num"><input type="number" id="bead" step="0.1" min="0.2" max="10"><i>mm</i></span>
+              </div>
+              <div class="field">
+                <div class="lbl">点距</div>
+                <span class="num"><input type="number" id="stepLen" step="0.05" min="0.1" max="5"><i>mm</i></span>
+              </div>
+            </div>
+            <div class="hint"></div>
+          </div>
+        </details>
+
+        <!-- 05 模型 -->
+        <details class="card" open>
+          <summary>
+            <span class="idx">05</span>
+            <h2>模型</h2>
+            <span class="sub">统计</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="card-b">
+            <div class="kv"><span>原始三角面</span><b id="kvTris">—</b></div>
+            <div class="kv"><span>预览三角面</span><b id="kvPrev">—</b></div>
+            <div class="kv"><span>原始尺寸</span><b id="kvSize">—</b></div>
+            <div class="kv"><span>当前包围盒</span><b id="kvBox">—</b></div>
+            <div class="kv"><span>工作区</span><b id="kvWork">—</b></div>
+            <div class="fit">
+              <div class="lbl">尺寸占工作区 <span class="tip">X / Y / Z</span></div>
+              <div class="fit-row"><span>X</span><div class="fit-bar"><i id="fitX"></i></div><b id="fitXt">—</b></div>
+              <div class="fit-row"><span>Y</span><div class="fit-bar"><i id="fitY"></i></div><b id="fitYt">—</b></div>
+              <div class="fit-row"><span>Z</span><div class="fit-bar"><i id="fitZ"></i></div><b id="fitZt">—</b></div>
+            </div>
+          </div>
+        </details>
+
+      </div>
+
+      <div id="foot">
+        <button class="btn ghost" id="btnCancel">取消</button>
+        <button class="btn primary" id="btnSave" disabled>
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="m12 5 7 7-7 7"/></svg>
+          <span>保存并切片</span>
+        </button>
+      </div>
+    </aside>
+
+    <section id="view">
+      <canvas id="cv"></canvas>
+
+      <div class="hud tl">
+        <div class="vchip">工作区 <b id="workChip">—</b></div>
+      </div>
+
+      <div class="hud tr">
+        <button class="icon-btn" id="btnFit" title="适配视图" aria-label="适配视图">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        </button>
+        <button class="icon-btn" id="btnHome" title="重置视角" aria-label="重置视角">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+        </button>
+      </div>
+
+      <div id="alert" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 9v5M12 17.2v.1"/></svg>
+        <span id="alertText">模型超出工作区</span>
+        <button class="btn" id="alertAuto">自动摆放</button>
+      </div>
+
+      <div class="hud br">
+        <b>左键</b>旋转
+        <span class="sep">·</span>
+        <b>滚轮</b>缩放
+        <span class="sep">·</span>
+        <b>Shift+拖动</b>平移
+      </div>
+
+      <div id="loading">
+        <div class="spinner"></div>
+        <span>正在载入模型…</span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+  var fmt = function (n) {
+    return (n === null || n === undefined || !isFinite(n)) ? '—' : Number(n).toLocaleString('zh-CN');
+  };
+  var mm1 = function (n) { return (Math.round(n * 10) / 10).toFixed(1); };
+  var esc = function (s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  };
+
+  var MONO = '"Cascadia Mono", "Consolas", monospace';
+  var model = null, tris = null, norms = null, nTri = 0;
+  var cv = $('cv'), ctx = cv.getContext('2d');
+  var W = 0, H = 0, DPR = 1;
+  var FOV = 35 * Math.PI / 180;
+  var FOVK = 1 / Math.tan(FOV / 2);
+  var rafId = 0, toastTimer = null;
+
+  var st = {
+    off: [0, 0, 0], rot: [0, 0, 0],
+    supOn: false, supAlgo: 'tree', supOver: 45, supSpace: 3.0, supMargin: 1.0,
+    fillType: 'line', fillSpace: 1.2, fillAngle: 0, fillPer: 0, fillDens: 1.0, contour: true,
+    layerH: 0.2, bead: 1.5, stepLen: 0.76,
+    bbox: null, inside: true
+  };
+
+  var cam = { yaw: -2.3, pitch: 0.52, dist: 320, target: [50, 95, 15] };
+  var homeCam = null;
+  var autoFit = true;
+  var camPos = [0, 0, 0], camFwd = [0, 0, -1], camRight = [1, 0, 0], camUp = [0, 0, 1];
+  var dragging = null;
+
+  // ============================================================
+  // 向量 / 矩阵
+  // ============================================================
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function cross(a, b) {
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  }
+  function normalize(v) {
+    var l = Math.hypot(v[0], v[1], v[2]);
+    return l ? [v[0] / l, v[1] / l, v[2] / l] : [0, 0, 1];
+  }
+  function rotM(rx, ry, rz) {
+    var a = rx * Math.PI / 180, b = ry * Math.PI / 180, c = rz * Math.PI / 180;
+    var ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cc = Math.cos(c), sc = Math.sin(c);
+    var m = new Float64Array(9);
+    m[0] = cc * cb; m[1] = cc * sb * sa - sc * ca; m[2] = cc * sb * ca + sc * sa;
+    m[3] = sc * cb; m[4] = sc * sb * sa + cc * ca; m[5] = sc * sb * ca - cc * sa;
+    m[6] = -sb;     m[7] = cb * sa;                m[8] = cb * ca;
+    return m;
+  }
+
+  function bboxOf(off, rot) {
+    if (!tris) return null;
+    var m = rotM(rot[0], rot[1], rot[2]);
+    var mnx = Infinity, mny = Infinity, mnz = Infinity;
+    var mxx = -Infinity, mxy = -Infinity, mxz = -Infinity;
+    for (var i = 0; i < nTri; i++) {
+      for (var k = 0; k < 3; k++) {
+        var o = (i * 3 + k) * 3;
+        var x = tris[o], y = tris[o + 1], z = tris[o + 2];
+        var X = m[0] * x + m[1] * y + m[2] * z + off[0];
+        var Y = m[3] * x + m[4] * y + m[5] * z + off[1];
+        var Z = m[6] * x + m[7] * y + m[8] * z + off[2];
+        if (X < mnx) mnx = X; if (X > mxx) mxx = X;
+        if (Y < mny) mny = Y; if (Y > mxy) mxy = Y;
+        if (Z < mnz) mnz = Z; if (Z > mxz) mxz = Z;
+      }
+    }
+    return [[mnx, mny, mnz], [mxx, mxy, mxz]];
+  }
+
+  function computeNormals(t, n) {
+    var out = new Float32Array(n * 3);
+    for (var i = 0; i < n; i++) {
+      var o = i * 9;
+      var ax = t[o], ay = t[o + 1], az = t[o + 2];
+      var bx = t[o + 3], by = t[o + 4], bz = t[o + 5];
+      var cx = t[o + 6], cy = t[o + 7], cz = t[o + 8];
+      var ux = bx - ax, uy = by - ay, uz = bz - az;
+      var vx = cx - ax, vy = cy - ay, vz = cz - az;
+      var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      var l = Math.hypot(nx, ny, nz) || 1;
+      out[i * 3] = nx / l; out[i * 3 + 1] = ny / l; out[i * 3 + 2] = nz / l;
+    }
+    return out;
+  }
+
+  // ============================================================
+  // 相机
+  // ============================================================
+  function updateCameraBasis() {
+    var cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+    var dx = cp * Math.cos(cam.yaw), dy = cp * Math.sin(cam.yaw), dz = sp;
+    camPos = [cam.target[0] + dx * cam.dist, cam.target[1] + dy * cam.dist, cam.target[2] + dz * cam.dist];
+    camFwd = [-dx, -dy, -dz];
+    camRight = normalize(cross(camFwd, [0, 0, 1]));
+    camUp = normalize(cross(camRight, camFwd));
+  }
+
+  function project(p) {
+    var vx = p[0] - camPos[0], vy = p[1] - camPos[1], vz = p[2] - camPos[2];
+    var z = vx * camFwd[0] + vy * camFwd[1] + vz * camFwd[2];
+    if (z < 0.5) return null;
+    var x = vx * camRight[0] + vy * camRight[1] + vz * camRight[2];
+    var y = vx * camUp[0] + vy * camUp[1] + vz * camUp[2];
+    var s = (H / 2) * FOVK / z;
+    return [W / 2 + x * s, H / 2 - y * s, z];
+  }
+
+  function fitCamera() {
+    if (!st.bbox || !model) return;
+    var bb = st.bbox, w = model.work;
+    var cx = (bb[0][0] + bb[1][0]) / 2;
+    var cy = (bb[0][1] + bb[1][1]) / 2;
+    var cz = (bb[0][2] + bb[1][2]) / 2;
+
+    var pw = w.x1 - w.x0, pd = w.y1 - w.y0;
+    var mw = bb[1][0] - bb[0][0], md = bb[1][1] - bb[0][1], mh = bb[1][2] - bb[0][2];
+    var ca = Math.abs(Math.cos(cam.yaw)), sa = Math.abs(Math.sin(cam.yaw));
+    var sp = Math.sin(cam.pitch), cp = Math.cos(cam.pitch);
+
+    // 台面 + 零件在屏幕上的保守外接尺寸（宽 / 高，世界 mm）
+    var spanX = Math.max(pw * ca + pd * sa, mw * ca + md * sa) * 1.03;
+    var spanY = Math.max((pw * sa + pd * ca) * sp, (mw * sa + md * ca) * sp + mh * cp) * 1.03;
+
+    var aspect = (W > 0 && H > 0) ? W / H : 1.5;
+    var tan = Math.tan(FOV / 2);
+    var needW = spanX / (2 * tan * aspect);
+    var needH = spanY / (2 * tan);
+
+    cam.target = [cx, cy, cz];
+    cam.dist = clamp(Math.max(needW, needH) * 1.12, 90, 3200);
+  }
+
+  // ============================================================
+  // 绘制
+  // ============================================================
+  function scheduleRender() {
+    if (rafId) return;
+    rafId = requestAnimationFrame(function () { rafId = 0; render(); });
+  }
+
+  function render() {
+    if (!ctx || !W || !H) return;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    drawBackdrop();
+    if (!model || !st.bbox) return;
+    updateCameraBasis();
+    drawGround();
+    drawShadow();
+    drawModel();
+    drawVignette();
+    drawTriad();
+  }
+
+  function drawBackdrop() {
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#0d1420');
+    g.addColorStop(.55, '#080c13');
+    g.addColorStop(1, '#06080c');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    var r = ctx.createRadialGradient(W * .52, H * .34, 10, W * .52, H * .34, Math.max(W, H) * .72);
+    r.addColorStop(0, 'rgba(52, 96, 166, .16)');
+    r.addColorStop(.55, 'rgba(30, 58, 104, .05)');
+    r.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = r;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function drawGridLines(w, step, color, lw, skipMajor) {
+    ctx.beginPath();
+    var x0 = Math.ceil(w.x0 / step) * step;
+    for (var x = x0; x <= w.x1 + 1e-6; x += step) {
+      if (skipMajor && Math.abs(x / 50 - Math.round(x / 50)) < 1e-6) continue;
+      var a = project([x, w.y0, 0]), b = project([x, w.y1, 0]);
+      if (a && b) { ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); }
+    }
+    var y0 = Math.ceil(w.y0 / step) * step;
+    for (var y = y0; y <= w.y1 + 1e-6; y += step) {
+      if (skipMajor && Math.abs(y / 50 - Math.round(y / 50)) < 1e-6) continue;
+      var c = project([w.x0, y, 0]), d = project([w.x1, y, 0]);
+      if (c && d) { ctx.moveTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); }
+    }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    ctx.stroke();
+  }
+
+  function drawGround() {
+    var w = model.work;
+    var pts = [
+      project([w.x0, w.y0, 0]), project([w.x1, w.y0, 0]),
+      project([w.x1, w.y1, 0]), project([w.x0, w.y1, 0])
+    ];
+    if (!pts[0] || !pts[1] || !pts[2] || !pts[3]) return;
+
+    // 台面底色
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    ctx.lineTo(pts[1][0], pts[1][1]);
+    ctx.lineTo(pts[2][0], pts[2][1]);
+    ctx.lineTo(pts[3][0], pts[3][1]);
+    ctx.closePath();
+    var fg = ctx.createLinearGradient(pts[0][0], pts[0][1], pts[2][0], pts[2][1]);
+    if (st.inside) {
+      fg.addColorStop(0, 'rgba(72, 124, 196, .12)');
+      fg.addColorStop(1, 'rgba(72, 124, 196, .032)');
+    } else {
+      fg.addColorStop(0, 'rgba(196, 78, 78, .11)');
+      fg.addColorStop(1, 'rgba(196, 78, 78, .03)');
+    }
+    ctx.fillStyle = fg;
+    ctx.fill();
+
+    // 网格
+    drawGridLines(w, 10, 'rgba(125, 160, 210, .105)', 1, true);
+    drawGridLines(w, 50, 'rgba(125, 160, 210, .24)', 1, false);
+
+    // 原点坐标轴
+    var o = project([w.x0, w.y0, 0]);
+    if (o) {
+      var axes = [
+        project([w.x0 + 22, w.y0, 0]), project([w.x0, w.y0 + 22, 0]), project([w.x0, w.y0, 22])
+      ];
+      var cols = ['rgba(255, 107, 107, .92)', 'rgba(69, 224, 163, .92)', 'rgba(105, 168, 255, .92)'];
+      for (var i = 0; i < 3; i++) {
+        if (!axes[i]) continue;
+        ctx.beginPath();
+        ctx.moveTo(o[0], o[1]);
+        ctx.lineTo(axes[i][0], axes[i][1]);
+        ctx.strokeStyle = cols[i];
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+    }
+
+    // 工作区边框
+    var bcol = st.inside ? 'rgba(96, 150, 230, .68)' : 'rgba(248, 113, 113, .9)';
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    ctx.lineTo(pts[1][0], pts[1][1]);
+    ctx.lineTo(pts[2][0], pts[2][1]);
+    ctx.lineTo(pts[3][0], pts[3][1]);
+    ctx.closePath();
+    ctx.strokeStyle = bcol;
+    ctx.lineWidth = 1.4;
+    ctx.shadowColor = st.inside ? 'rgba(77, 141, 255, .5)' : 'rgba(248, 113, 113, .55)';
+    ctx.shadowBlur = 9;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // 四角立柱 + 顶部虚框
+    var postH = 62;
+    var corners = [[w.x0, w.y0], [w.x1, w.y0], [w.x1, w.y1], [w.x0, w.y1]];
+    var tops = [];
+    for (var c = 0; c < 4; c++) {
+      var a = project([corners[c][0], corners[c][1], 0]);
+      var b = project([corners[c][0], corners[c][1], postH]);
+      if (!a || !b) { tops.push(null); continue; }
+      tops.push(b);
+      var lg = ctx.createLinearGradient(a[0], a[1], b[0], b[1]);
+      lg.addColorStop(0, 'rgba(115, 158, 222, .38)');
+      lg.addColorStop(1, 'rgba(110, 150, 210, 0)');
+      ctx.beginPath();
+      ctx.moveTo(a[0], a[1]);
+      ctx.lineTo(b[0], b[1]);
+      ctx.strokeStyle = lg;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    if (tops[0] && tops[1] && tops[2] && tops[3]) {
+      ctx.beginPath();
+      ctx.moveTo(tops[0][0], tops[0][1]);
+      ctx.lineTo(tops[1][0], tops[1][1]);
+      ctx.lineTo(tops[2][0], tops[2][1]);
+      ctx.lineTo(tops[3][0], tops[3][1]);
+      ctx.closePath();
+      ctx.strokeStyle = 'rgba(110, 150, 210, .1)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  }
+
+  function drawShadow() {
+    var bb = st.bbox;
+    if (!bb || bb[0][2] > 8) return;
+    var cx = (bb[0][0] + bb[1][0]) / 2;
+    var cy = (bb[0][1] + bb[1][1]) / 2;
+    var rx = (bb[1][0] - bb[0][0]) / 2;
+    var ry = (bb[1][1] - bb[0][1]) / 2;
+    var c = project([cx, cy, 0]);
+    var ex = project([cx + Math.max(rx, 0.5), cy, 0]);
+    var ey = project([cx, cy + Math.max(ry, 0.5), 0]);
+    if (!c || !ex || !ey) return;
+    var ax = Math.hypot(ex[0] - c[0], ex[1] - c[1]);
+    var ay = Math.hypot(ey[0] - c[0], ey[1] - c[1]);
+    if (ax < 3 || ay < 3) return;
+
+    ctx.save();
+    // 台面反射光晕：让零件"坐"在台面上，而不是悬空
+    ctx.beginPath();
+    ctx.ellipse(c[0], c[1], ax * 2.6, ay * 2.6, 0, 0, Math.PI * 2);
+    var pool = ctx.createRadialGradient(c[0], c[1], 0, c[0], c[1], Math.max(ax, ay) * 2.6);
+    pool.addColorStop(0, 'rgba(86, 146, 238, .13)');
+    pool.addColorStop(.5, 'rgba(80, 138, 228, .05)');
+    pool.addColorStop(1, 'rgba(80, 138, 228, 0)');
+    ctx.fillStyle = pool;
+    ctx.fill();
+
+    // 接触阴影
+    ctx.beginPath();
+    ctx.ellipse(c[0], c[1], ax * 1.16, ay * 1.16, 0, 0, Math.PI * 2);
+    var g = ctx.createRadialGradient(c[0], c[1], 0, c[0], c[1], Math.max(ax, ay) * 1.16);
+    g.addColorStop(0, 'rgba(0, 0, 0, .52)');
+    g.addColorStop(.58, 'rgba(0, 0, 0, .22)');
+    g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawModel() {
+    if (!tris || !norms) return;
+    var m = rotM(st.rot[0], st.rot[1], st.rot[2]);
+    var off = st.off;
+    var bb = st.bbox;
+    var base = st.inside ? [116, 164, 232] : [226, 104, 104];
+    var L1 = normalize([0.36, -0.5, 0.79]);
+    var L2 = normalize([-0.62, 0.4, 0.34]);
+    var z0 = bb ? bb[0][2] : 0;
+    var zr = bb ? Math.max(1, bb[1][2] - bb[0][2]) : 1;
+    var list = [];
+    var p0 = [0, 0, 0], p1 = [0, 0, 0], p2 = [0, 0, 0];
+
+    for (var i = 0; i < nTri; i++) {
+      var o = i * 9;
+      var xa = tris[o], ya = tris[o + 1], za = tris[o + 2];
+      var xb = tris[o + 3], yb = tris[o + 4], zb = tris[o + 5];
+      var xc = tris[o + 6], yc = tris[o + 7], zc = tris[o + 8];
+
+      p0[0] = m[0] * xa + m[1] * ya + m[2] * za + off[0];
+      p0[1] = m[3] * xa + m[4] * ya + m[5] * za + off[1];
+      p0[2] = m[6] * xa + m[7] * ya + m[8] * za + off[2];
+      p1[0] = m[0] * xb + m[1] * yb + m[2] * zb + off[0];
+      p1[1] = m[3] * xb + m[4] * yb + m[5] * zb + off[1];
+      p1[2] = m[6] * xb + m[7] * yb + m[8] * zb + off[2];
+      p2[0] = m[0] * xc + m[1] * yc + m[2] * zc + off[0];
+      p2[1] = m[3] * xc + m[4] * yc + m[5] * zc + off[1];
+      p2[2] = m[6] * xc + m[7] * yc + m[8] * zc + off[2];
+
+      var s0 = project(p0), s1 = project(p1), s2 = project(p2);
+      if (!s0 || !s1 || !s2) continue;
+      if (Math.max(s0[0], s1[0], s2[0]) < -40 || Math.min(s0[0], s1[0], s2[0]) > W + 40) continue;
+      if (Math.max(s0[1], s1[1], s2[1]) < -40 || Math.min(s0[1], s1[1], s2[1]) > H + 40) continue;
+
+      var depth = (s0[2] + s1[2] + s2[2]) / 3;
+      var nx = m[0] * norms[i * 3] + m[1] * norms[i * 3 + 1] + m[2] * norms[i * 3 + 2];
+      var ny = m[3] * norms[i * 3] + m[4] * norms[i * 3 + 1] + m[5] * norms[i * 3 + 2];
+      var nz = m[6] * norms[i * 3] + m[7] * norms[i * 3 + 1] + m[8] * norms[i * 3 + 2];
+
+      var cx = (p0[0] + p1[0] + p2[0]) / 3;
+      var cy = (p0[1] + p1[1] + p2[1]) / 3;
+      var cz = (p0[2] + p1[2] + p2[2]) / 3;
+      var tx = camPos[0] - cx, ty = camPos[1] - cy, tz = camPos[2] - cz;
+      var tl = Math.hypot(tx, ty, tz) || 1;
+      tx /= tl; ty /= tl; tz /= tl;
+      if (nx * tx + ny * ty + nz * tz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+
+      var d1 = Math.max(0, nx * L1[0] + ny * L1[1] + nz * L1[2]);
+      var d2 = Math.max(0, nx * L2[0] + ny * L2[1] + nz * L2[2]);
+      var facing = Math.abs(nx * tx + ny * ty + nz * tz);
+      var rim = Math.pow(1 - facing, 2.2);
+      var hgt = clamp((cz - z0) / zr, 0, 1);
+      var sh = 0.3 + 0.55 * d1 + 0.12 * d2 + 0.2 * rim;
+      sh *= 0.9 + 0.14 * hgt;
+
+      var hx = L1[0] + tx, hy = L1[1] + ty, hz = L1[2] + tz;
+      var hl = Math.hypot(hx, hy, hz) || 1;
+      var spec = Math.pow(Math.max(0, (nx * hx + ny * hy + nz * hz) / hl), 18) * 0.5;
+
+      list.push({
+        z: depth,
+        c: [
+          Math.round(clamp(base[0] * sh + 255 * spec, 0, 255)),
+          Math.round(clamp(base[1] * sh + 255 * spec, 0, 255)),
+          Math.round(clamp(base[2] * sh + 255 * spec, 0, 255))
+        ],
+        s: [s0, s1, s2]
+      });
+    }
+
+    list.sort(function (a, b) { return b.z - a.z; });
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 0.6;
+
+    for (var j = 0; j < list.length; j++) {
+      var f = list[j], q = f.s;
+      var col = 'rgb(' + f.c[0] + ',' + f.c[1] + ',' + f.c[2] + ')';
+      ctx.fillStyle = col;
+      ctx.strokeStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(q[0][0], q[0][1]);
+      ctx.lineTo(q[1][0], q[1][1]);
+      ctx.lineTo(q[2][0], q[2][1]);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+
+  function drawVignette() {
+    var v = ctx.createRadialGradient(W * .5, H * .46, Math.min(W, H) * .3, W * .5, H * .46, Math.max(W, H) * .78);
+    v.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    v.addColorStop(.72, 'rgba(3, 5, 9, .16)');
+    v.addColorStop(1, 'rgba(2, 3, 6, .58)');
+    ctx.fillStyle = v;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function drawTriad() {
+    var ox = 58, oy = H - 56, s = 32;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(ox, oy, 46, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(7, 11, 17, .58)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(148, 163, 184, .11)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    var axes = [
+      [1, 0, 0, '#ff7b7b', 'X'],
+      [0, 1, 0, '#45e0a3', 'Y'],
+      [0, 0, 1, '#69a8ff', 'Z']
+    ];
+    for (var i = 0; i < axes.length; i++) {
+      var a = axes[i];
+      var dx = (a[0] * camRight[0] + a[1] * camRight[1] + a[2] * camRight[2]) * s;
+      var dy = -(a[0] * camUp[0] + a[1] * camUp[1] + a[2] * camUp[2]) * s;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(ox + dx, oy + dy);
+      ctx.strokeStyle = a[3];
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(ox + dx, oy + dy, 2.3, 0, Math.PI * 2);
+      ctx.fillStyle = a[3];
+      ctx.fill();
+      ctx.font = '600 10px ' + MONO;
+      ctx.fillStyle = a[3];
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(a[4], ox + dx * 1.27, oy + dy * 1.27);
+    }
+    ctx.restore();
+  }
+
+  // ============================================================
+  // 尺寸 / 状态
+  // ============================================================
+  function isInside(bb, w) {
+    if (!bb) return true;
+    w = w || model.work;
+    return bb[0][0] >= w.x0 - 1e-6 && bb[1][0] <= w.x1 + 1e-6 &&
+           bb[0][1] >= w.y0 - 1e-6 && bb[1][1] <= w.y1 + 1e-6 &&
+           bb[0][2] >= w.z0 - 1e-6 && bb[1][2] <= w.z1 + 1e-6;
+  }
+
+  function updateFit(bb) {
+    var w = model.work;
+    var rows = [
+      ['X', bb[1][0] - bb[0][0], w.x1 - w.x0],
+      ['Y', bb[1][1] - bb[0][1], w.y1 - w.y0],
+      ['Z', bb[1][2] - bb[0][2], w.z1 - w.z0]
+    ];
+    for (var i = 0; i < rows.length; i++) {
+      var key = rows[i][0];
+      var bar = $('fit' + key), txt = $('fit' + key + 't');
+      if (!bar || !txt) continue;
+      var ratio = rows[i][2] > 0 ? rows[i][1] / rows[i][2] : 0;
+      bar.style.width = clamp(ratio * 100, 0, 100).toFixed(1) + '%';
+      bar.parentNode.classList.toggle('over', ratio > 1.0001);
+      txt.textContent = mm1(rows[i][1]) + ' / ' + mm1(rows[i][2]);
+    }
+  }
+
+  function updateBox() {
+    var bb = bboxOf(st.off, st.rot);
+    st.bbox = bb;
+    if (!bb) return;
+    var inside = isInside(bb);
+    st.inside = inside;
+
+    $('kvBox').textContent =
+      mm1(bb[0][0]) + '~' + mm1(bb[1][0]) + ', ' +
+      mm1(bb[0][1]) + '~' + mm1(bb[1][1]) + ', ' +
+      mm1(bb[0][2]) + '~' + mm1(bb[1][2]);
+
+    var pill = $('state');
+    pill.className = 'pill ' + (inside ? 'ok' : 'bad');
+    pill.querySelector('span').textContent = inside ? '在工作区内' : '超出工作区';
+
+    $('alert').classList.toggle('show', !inside);
+    updateFit(bb);
+    scheduleRender();
+  }
+
+  // ============================================================
+  // 控件同步 / 绑定
+  // ============================================================
+  var poseDefs = [
+    { id: 'ox', axis: 'off', i: 0, dec: 2 },
+    { id: 'oy', axis: 'off', i: 1, dec: 2 },
+    { id: 'oz', axis: 'off', i: 2, dec: 2 },
+    { id: 'rx', axis: 'rot', i: 0, dec: 1 },
+    { id: 'ry', axis: 'rot', i: 1, dec: 1 },
+    { id: 'rz', axis: 'rot', i: 2, dec: 1 }
+  ];
+
+  function paintRange(r) {
+    if (!r) return;
+    var min = parseFloat(r.min) || 0, max = parseFloat(r.max) || 100, v = parseFloat(r.value) || 0;
+    var p = max > min ? clamp((v - min) / (max - min) * 100, 0, 100) : 0;
+    r.style.setProperty('--p', p.toFixed(1) + '%');
+  }
+
+  function ensureRange(r, v) {
+    if (!isFinite(v)) return;
+    var min = parseFloat(r.min), max = parseFloat(r.max);
+    if (v < min) r.min = String(Math.floor((v - 1e-9) / 10) * 10);
+    if (v > max) r.max = String(Math.ceil((v + 1e-9) / 10) * 10);
+  }
+
+  function syncPose() {
+    for (var i = 0; i < poseDefs.length; i++) {
+      var d = poseDefs[i];
+      var v = st[d.axis][d.i];
+      var r = $(d.id), n = $(d.id + 'n');
+      ensureRange(r, v);
+      r.value = v;
+      n.value = Number(v.toFixed(d.dec));
+      paintRange(r);
+    }
+  }
+
+  function setRadio(name, value) {
+    var list = document.querySelectorAll('input[name="' + name + '"]');
+    for (var i = 0; i < list.length; i++) {
+      list[i].checked = (list[i].value === value);
+    }
+  }
+
+  var fillNotes = {
+    line: '单向平行线',
+    zigzag: '之字形',
+    grid: '两向网格',
+    concentric: '同心轮廓',
+    honeycomb: '蜂窝'
+  };
+  function paintFillNote() {
+    $('fillNote').textContent = fillNotes[st.fillType] || '';
+  }
+
+  function syncUI() {
+    syncPose();
+    $('supOn').checked = st.supOn;
+    setRadio('supAlgo', st.supAlgo);
+    $('supOver').value = st.supOver;
+    $('supSpace').value = st.supSpace;
+    $('supMargin').value = st.supMargin;
+    setRadio('fillType', st.fillType);
+    paintFillNote();
+    $('fillSpace').value = st.fillSpace;
+    $('fillAngle').value = st.fillAngle;
+    $('fillPer').value = st.fillPer;
+    $('fillDens').value = st.fillDens;
+    $('contour').checked = st.contour;
+    $('layerH').value = st.layerH;
+    $('bead').value = st.bead;
+    $('stepLen').value = st.stepLen;
+    updateBox();
+  }
+
+  for (var pi = 0; pi < poseDefs.length; pi++) {
+    (function (d) {
+      var r = $(d.id), n = $(d.id + 'n');
+      r.addEventListener('input', function () {
+        var v = parseFloat(r.value) || 0;
+        st[d.axis][d.i] = v;
+        n.value = Number(v.toFixed(d.dec));
+        paintRange(r);
+        updateBox();
+      });
+      n.addEventListener('input', function () {
+        var v = parseFloat(n.value);
+        if (!isFinite(v)) return;
+        st[d.axis][d.i] = v;
+        ensureRange(r, v);
+        r.value = v;
+        paintRange(r);
+        updateBox();
+      });
+      n.addEventListener('blur', function () {
+        var v = parseFloat(n.value);
+        if (!isFinite(v)) { n.value = Number(st[d.axis][d.i].toFixed(d.dec)); return; }
+        n.value = Number(v.toFixed(d.dec));
+        st[d.axis][d.i] = v;
+        updateBox();
+      });
+    })(poseDefs[pi]);
+  }
+
+  function bindNum(id, key, min, max, dec) {
+    var e = $(id);
+    e.addEventListener('input', function () {
+      var v = parseFloat(e.value);
+      if (isFinite(v)) st[key] = v;
+    });
+    e.addEventListener('change', function () {
+      var v = parseFloat(e.value);
+      if (!isFinite(v)) { e.value = st[key]; return; }
+      if (min !== null) v = Math.max(min, v);
+      if (max !== null) v = Math.min(max, v);
+      st[key] = v;
+      e.value = Number(v.toFixed(dec));
+    });
+  }
+  bindNum('supOver', 'supOver', 10, 80, 0);
+  bindNum('supSpace', 'supSpace', 1, 10, 2);
+  bindNum('supMargin', 'supMargin', 0.1, 5, 2);
+  bindNum('fillSpace', 'fillSpace', 0.3, 5, 2);
+  bindNum('fillAngle', 'fillAngle', -180, 180, 0);
+  bindNum('fillPer', 'fillPer', -180, 180, 0);
+  bindNum('fillDens', 'fillDens', 0.2, 3, 2);
+  bindNum('layerH', 'layerH', 0.02, 2, 2);
+  bindNum('bead', 'bead', 0.2, 10, 2);
+  bindNum('stepLen', 'stepLen', 0.1, 5, 2);
+
+  $('supOn').addEventListener('change', function () { st.supOn = $('supOn').checked; });
+  $('supAlgoSeg').addEventListener('change', function (e) {
+    if (e.target && e.target.name === 'supAlgo') st.supAlgo = e.target.value;
+  });
+  $('fillSeg').addEventListener('change', function (e) {
+    if (e.target && e.target.name === 'fillType') {
+      st.fillType = e.target.value;
+      paintFillNote();
+    }
+  });
+  $('contour').addEventListener('change', function () { st.contour = $('contour').checked; });
+
+  // ============================================================
+  // 摆位按钮
+  // ============================================================
+  function toast(msg, ms) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, ms || 2400);
+  }
+
+  function autoPlace() {
+    if (!model) return;
+    st.rot = [0, 0, 0];
+    st.off = model.auto_offset.slice();
+    syncUI();
+    toast('已按原始朝向自动摆放');
+  }
+
+  $('btnDrop').addEventListener('click', function () {
+    var bb = bboxOf(st.off, st.rot);
+    if (!bb) return;
+    st.off[2] = Math.round((st.off[2] - bb[0][2]) * 100) / 100;
+    syncPose();
+    updateBox();
+    toast('底面已贴到台面');
+  });
+
+  $('btnCenter').addEventListener('click', function () {
+    var bb = bboxOf(st.off, st.rot);
+    if (!bb || !model) return;
+    var cx = (bb[0][0] + bb[1][0]) / 2, cy = (bb[0][1] + bb[1][1]) / 2;
+    st.off[0] = Math.round((st.off[0] + model.place.x - cx) * 100) / 100;
+    st.off[1] = Math.round((st.off[1] + model.place.y - cy) * 100) / 100;
+    syncPose();
+    updateBox();
+    toast('已居中到台面中心');
+  });
+
+  $('btnAuto').addEventListener('click', autoPlace);
+  $('alertAuto').addEventListener('click', autoPlace);
+  $('btnReset').addEventListener('click', function () {
+    st.rot = [0, 0, 0];
+    st.off = [0, 0, 0];
+    syncUI();
+    toast('已重置摆位');
+  });
+
+  // ============================================================
+  // 相机交互
+  // ============================================================
+  cv.addEventListener('pointerdown', function (e) {
+    if (e.button !== 0 && e.button !== 1) return;
+    autoFit = false;
+    dragging = { x: e.clientX, y: e.clientY, pan: e.shiftKey || e.button === 1 };
+    cv.classList.add('drag');
+    try { cv.setPointerCapture(e.pointerId); } catch (err) { }
+  });
+
+  window.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - dragging.x, dy = e.clientY - dragging.y;
+    dragging.x = e.clientX;
+    dragging.y = e.clientY;
+    if (dragging.pan) {
+      var k = cam.dist * 0.0016;
+      cam.target[0] += (-camRight[0] * dx + camUp[0] * dy) * k;
+      cam.target[1] += (-camRight[1] * dx + camUp[1] * dy) * k;
+      cam.target[2] += (-camRight[2] * dx + camUp[2] * dy) * k;
+    } else {
+      cam.yaw -= dx * 0.007;
+      cam.pitch = clamp(cam.pitch + dy * 0.006, 0.06, 1.45);
+    }
+    scheduleRender();
+  });
+
+  window.addEventListener('pointerup', function () {
+    if (!dragging) return;
+    dragging = null;
+    cv.classList.remove('drag');
+  });
+
+  cv.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    autoFit = false;
+    cam.dist = clamp(cam.dist * Math.exp(e.deltaY * 0.0012), 40, 2400);
+    scheduleRender();
+  }, { passive: false });
+
+  $('btnFit').addEventListener('click', function () {
+    autoFit = true;
+    fitCamera();
+    scheduleRender();
+  });
+  $('btnHome').addEventListener('click', function () {
+    if (!homeCam) return;
+    autoFit = false;
+    cam.yaw = homeCam.yaw;
+    cam.pitch = homeCam.pitch;
+    cam.dist = homeCam.dist;
+    cam.target = homeCam.target.slice();
+    scheduleRender();
+  });
+
+  // ============================================================
+  // 缩放 / 尺寸
+  // ============================================================
+  function resize() {
+    var r = cv.getBoundingClientRect();
+    W = Math.max(1, Math.round(r.width));
+    H = Math.max(1, Math.round(r.height));
+    DPR = Math.min(window.devicePixelRatio || 1, 3);
+    cv.width = Math.round(W * DPR);
+    cv.height = Math.round(H * DPR);
+    if (autoFit && model && st.bbox) {
+      fitCamera();
+      homeCam = { yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist, target: cam.target.slice() };
+    }
+    render();
+  }
+
+  window.addEventListener('resize', resize);
+  if (window.ResizeObserver) {
+    new ResizeObserver(resize).observe($('view'));
+  }
+  setTimeout(resize, 30);
+
+   // ============================================================
+  // 保存 / 取消
+  // ============================================================
+  function buildCfg() {
+    return {
+      offset: st.off.map(function (v) { return +v.toFixed(3); }),
+      rot: st.rot.map(function (v) { return +v.toFixed(2); }),
+      layer_height: st.layerH, bead: st.bead, hatch: st.fillSpace, step: st.stepLen,
+      fill: {
+        type: st.fillType, spacing_mm: st.fillSpace, angle_deg: st.fillAngle,
+        per_layer_deg: st.fillPer, density: st.fillDens,
+        margin_mm: Math.max(0, +(st.bead / 2 - 0.1).toFixed(3))
+      },
+      support: {
+        enabled: st.supOn, algorithm: st.supAlgo,
+        overhang_deg: st.supOver, spacing_mm: st.supSpace, foot_margin_mm: st.supMargin
+      },
+      contour: st.contour
+    };
+  }
+
+  function setBusy(on) {
+    var b = $('btnSave');
+    if (!b) return;
+    b.disabled = on;
+    b.querySelector('span').textContent = on ? '保存中…' : '保存并切片';
+  }
+
+  function showDone(ok, title, desc, path) {
+    var host = $('app');
+    host.innerHTML =
+      '<div class="done-wrap"><div class="done-card">' +
+        '<div class="done-ico' + (ok ? '' : ' bad') + '">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' +
+            (ok ? '<path d="M20 6 9 17l-5-5"/>' : '<path d="M18 6 6 18M6 6l12 12"/>') +
+          '</svg>' +
+        '</div>' +
+        '<h2>' + esc(title) + '</h2>' +
+        '<p>' + desc + '</p>' +
+        (path ? '<div class="done-path">' + esc(path) + '</div>' : '') +
+      '</div></div>';
+  }
+
+  // 熄屏退出：先尝试真正关掉标签页（仅脚本打开的窗口允许），
+  // 关不掉就淡出成一块黑屏，不留任何文字
+  function exitPage() {
+    try { window.close(); } catch (e) { }
+    setTimeout(function () {
+      var b = document.body;
+      document.documentElement.style.background = '#000';
+      b.style.transition = 'opacity .3s ease';
+      b.style.opacity = '0';
+      setTimeout(function () {
+        b.innerHTML = '';
+        b.style.cssText = 'margin:0;height:100%;background:#000';
+      }, 320);
+    }, 120);
+  }
+
+  $('btnSave').addEventListener('click', function () {
+    if (!st.bbox) { toast('模型还没载入完成'); return; }
+    if (!st.inside && !confirm('模型超出工作区，仍要保存吗？')) return;
+    setBusy(true);
+    fetch('/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(buildCfg())
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j.ok) {
+        exitPage();
+      } else {
+        setBusy(false);
+        alert('保存失败：' + (j.error || '未知错误'));
+      }
+    }).catch(function (e) {
+      setBusy(false);
+      alert('保存失败：' + e);
+    });
+  });
+
+  $('btnCancel').addEventListener('click', function () {
+    fetch('/cancel', { method: 'POST' }).catch(function () { }).then(function () {
+      exitPage();
+    });
+  });
+  // ============================================================
+  // 载入模型
+  // ============================================================
+  fetch('model.json', { cache: 'no-store' }).then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }).then(function (d) {
+    model = d;
+    var raw = d.tris;
+    tris = (raw.length && Array.isArray(raw[0])) ? Array.prototype.concat.apply([], raw) : raw;
+    nTri = Math.floor(tris.length / 9);
+    norms = computeNormals(tris, nTri);
+
+    var bb = d.bbox, w = d.work;
+    var dims = [bb[1][0] - bb[0][0], bb[1][1] - bb[0][1], bb[1][2] - bb[0][2]];
+    $('fileChip').textContent = d.stl;
+    $('meta').textContent = '预览 ' + fmt(d.n_preview) + ' / ' + fmt(d.n_original) + ' 面';
+    $('triChip').textContent = fmt(d.n_original);
+    $('sizeChip').textContent = mm1(dims[0]) + ' × ' + mm1(dims[1]) + ' × ' + mm1(dims[2]);
+    $('kvTris').textContent = fmt(d.n_original);
+    $('kvPrev').textContent = fmt(d.n_preview);
+    $('kvSize').textContent = mm1(dims[0]) + ' × ' + mm1(dims[1]) + ' × ' + mm1(dims[2]) + ' mm';
+    $('kvWork').textContent = mm1(w.x1 - w.x0) + ' × ' + mm1(w.y1 - w.y0) + ' × ' + mm1(w.z1 - w.z0) + ' mm';
+    $('workChip').textContent = mm1(w.x1 - w.x0) + ' × ' + mm1(w.y1 - w.y0) + ' × ' + mm1(w.z1 - w.z0) + ' mm';
+
+    st.off = [0, 0, 0];
+    st.rot = [0, 0, 0];
+    var bb0 = bboxOf(st.off, st.rot);
+    if (!isInside(bb0, w)) st.off = d.auto_offset.slice();
+    st.bbox = bboxOf(st.off, st.rot);
+
+    resize();
+    fitCamera();
+    homeCam = { yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist, target: cam.target.slice() };
+    syncUI();
+    $('btnSave').disabled = false;
+    $('loading').classList.add('hide');
+    window.__dbg = { bbox: st.bbox, cam: cam, nTri: nTri, off: st.off, rot: st.rot };
+  }).catch(function (e) {
+    $('loading').innerHTML = '<div class="load-err">模型载入失败<br><span>' + esc(e.message) + '</span></div>';
+    $('meta').textContent = '模型载入失败';
+    $('state').className = 'pill bad';
+    $('state').querySelector('span').textContent = '载入失败';
+    toast('模型载入失败：' + e.message, 6000);
+  });
+})();
+</script>
+</body>
+</html>
