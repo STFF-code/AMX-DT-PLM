@@ -1,0 +1,92 @@
+# ============================================================
+# 原位浸渍加压共混复合材料成形装备 · 数字孪生（PLM 仓库）
+# .gitignore —— 只放“本机生成、可重建、不该进版本库”的东西
+# 原则：不确定要不要忽略 → 先不忽略；生成物 / 缓存 / 本机配置才忽略
+# ============================================================
+
+# ---------- Unity 工程（官方要求排除的目录） ----------
+# Library/ 是 Unity 的导入缓存，可达数 GB，且与本机强绑定
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+
+# Unity 自动生成的工程/解决方案与 IDE 缓存
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.VC.VC.opendb
+sysinfo.txt
+*.apk
+*.aab
+crashlytics-build.properties
+/[Aa]ssets/[Aa]ssetStoreTools*
+.vs/
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# ---------- NX / 各种 CAD 的本机残留 ----------
+*.bak
+*.log
+*.err
+*.syslog
+*.dmp
+NX_open_part_history.dat
+
+# ---------- PLC / GX Works 本机备份（工程本体不忽略，走 LFS） ----------
+*.gxw.bak
+*.gx3.bak
+*_backup/
+*_bak/
+
+# ---------- Office / 系统临时文件 ----------
+~$*
+*.tmp
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ---------- 生成物：PLM 索引数据库（由 tools/plm_index.mjs 重建） ----------
+plm/plm_index.sqlite
+plm/plm_index.sqlite-journal
+plm/plm_report.md
+exports/
+
+# ---------- 本地环境与密钥 ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.json
+config/local.*.json
+
+# ---------- 依赖目录 ----------
+node_modules/
+__pycache__/
+*.pyc
+plm/plm_index.sqlite-wal
+plm/plm_index.sqlite-shm
+
+# ---- P1 重建时增补 ----
+tools/print-pipeline/output/csv/
+tools/print-pipeline/output/src/
+tools/print-pipeline/output/nx_traj/
+plm/generated/
