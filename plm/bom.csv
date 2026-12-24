@@ -1,0 +1,5 @@
+# PLM BOM（装配结构）parent=父项零件号 child=子项零件号 qty=单台用量
+parent,child,qty
+EXE-100,EXE-001,1
+EXE-100,EXE-002,1
+EXE-100,EXE-003,2
