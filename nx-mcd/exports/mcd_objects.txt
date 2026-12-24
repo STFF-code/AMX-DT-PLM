@@ -1,0 +1,183 @@
+work part : D:\Users\stffs\file\CompositeMaterial-Printing-RA-PLM\cad\nx-parts\0复合材料打印机械臂.prt
+PhysicsManager: OK
+[RigidBodies] 16
+      RB(4) | RigidBody
+      [attrs] AttributeInformation, AttributeType, Blank, Color, ComputationalTime, CreateAttributeIterator, DateAndTimeFormat, DeleteAllAttributesByType, DeleteAttributeByTypeAndTitle, DeleteUserAttribute, DeleteUserAttributes, FindObject, GetAttributeTitlesByType, GetBooleanUserAttribute, GetComputationalTimeUserAttribute, GetIntegerAttribute, GetIntegerUserAttribute, GetNextUserAttribute, GetPdmReferenceAttributeValue, GetRealAttribute, GetRealUserAttribute, GetReferenceAttribute, GetStringAttribute, GetStringUserAttribute, GetTimeAttribute, GetTimeUserAttribute, GetUserAttribute, GetUserAttributeAsString, GetUserAttributeCount, GetUserAttributeLock, GetUserAttributeSize, GetUserAttributeSourceObjects, GetUserAttributes, GetUserAttributesAsStrings, HasUserAttribute, Highlight, IsBlanked, IsOccurrence, JournalIdentifier, Layer, LineFont, LineWidth, Name, NameLocation, Null, ObjectFont, ObjectWidth, OwningComponent, OwningPart, Print, Prototype, RedisplayObject, RemoveViewDependency, SetAttribute, SetBooleanUserAttribute, SetName, SetNameLocation, SetPdmReferenceAttribute, SetReferenceAttribute, SetTimeAttribute, SetTimeUserAttribute, SetUserAttribute, SetUserAttributeLock, Tag, Unblank, Unhighlight
+      RB(0) | RigidBody
+      RB(1) | RigidBody
+      RB(2) | RigidBody
+      RB(3) | RigidBody
+      RB(5) | RigidBody
+      RB(6) | RigidBody
+      电机驱动机构装配 | RigidBody
+      执行端 | RigidBody
+      主动轴齿轮BevelGear1 | RigidBody
+      从动轴齿轮BevelGear2 | RigidBody
+      双螺旋螺杆 | RigidBody
+      送料齿轮Gear3 | RigidBody
+      送料齿轮副Gear4 | RigidBody
+      送料齿轮1Gear2 | RigidBody
+      送料齿轮2Gear1 | RigidBody
+[CollisionBodies] 1
+      Floor | CollisionBody
+      [attrs] AttributeInformation, AttributeType, Blank, Color, ComputationalTime, CreateAttributeIterator, DateAndTimeFormat, DeleteAllAttributesByType, DeleteAttributeByTypeAndTitle, DeleteUserAttribute, DeleteUserAttributes, FindObject, GetAttributeTitlesByType, GetBooleanUserAttribute, GetComputationalTimeUserAttribute, GetIntegerAttribute, GetIntegerUserAttribute, GetNextUserAttribute, GetPdmReferenceAttributeValue, GetRealAttribute, GetRealUserAttribute, GetReferenceAttribute, GetStringAttribute, GetStringUserAttribute, GetTimeAttribute, GetTimeUserAttribute, GetUserAttribute, GetUserAttributeAsString, GetUserAttributeCount, GetUserAttributeLock, GetUserAttributeSize, GetUserAttributeSourceObjects, GetUserAttributes, GetUserAttributesAsStrings, HasUserAttribute, Highlight, IsBlanked, IsOccurrence, JournalIdentifier, Layer, LineFont, LineWidth, Name, NameLocation, Null, ObjectFont, ObjectWidth, OwningComponent, OwningPart, Print, Prototype, RedisplayObject, RemoveViewDependency, SetAttribute, SetBooleanUserAttribute, SetName, SetNameLocation, SetPdmReferenceAttribute, SetReferenceAttribute, SetTimeAttribute, SetTimeUserAttribute, SetUserAttribute, SetUserAttributeLock, Tag, Unblank, Unhighlight
+[HingeJoints] 12
+      Link1 | HingeJoint
+      [attrs] AttributeInformation, AttributeType, Blank, Color, ComputationalTime, CreateAttributeIterator, DateAndTimeFormat, DeleteAllAttributesByType, DeleteAttributeByTypeAndTitle, DeleteUserAttribute, DeleteUserAttributes, FindObject, GetAttributeTitlesByType, GetBooleanUserAttribute, GetComputationalTimeUserAttribute, GetIntegerAttribute, GetIntegerUserAttribute, GetNextUserAttribute, GetPdmReferenceAttributeValue, GetRealAttribute, GetRealUserAttribute, GetReferenceAttribute, GetStringAttribute, GetStringUserAttribute, GetTimeAttribute, GetTimeUserAttribute, GetUserAttribute, GetUserAttributeAsString, GetUserAttributeCount, GetUserAttributeLock, GetUserAttributeSize, GetUserAttributeSourceObjects, GetUserAttributes, GetUserAttributesAsStrings, HasUserAttribute, Highlight, IsBlanked, IsOccurrence, JournalIdentifier, Layer, LineFont, LineWidth, Name, NameLocation, Null, ObjectFont, ObjectWidth, OwningComponent, OwningPart, Print, Prototype, RedisplayObject, RemoveViewDependency, SetAttribute, SetBooleanUserAttribute, SetName, SetNameLocation, SetPdmReferenceAttribute, SetReferenceAttribute, SetTimeAttribute, SetTimeUserAttribute, SetUserAttribute, SetUserAttributeLock, Tag, Unblank, Unhighlight
+      Link2 | HingeJoint
+      Link3 | HingeJoint
+      Link4 | HingeJoint
+      Link5 | HingeJoint
+      Link6 | HingeJoint
+      主动轴齿轮BevelGear1铰链副 | HingeJoint
+      从动轴齿轮BevelGear2铰链副 | HingeJoint
+      送料齿轮2Gear1铰链副 | HingeJoint
+      送料齿轮1Gear2铰链副 | HingeJoint
+      送料齿轮副Gear4铰链副 | HingeJoint
+      送料齿轮Gear3铰链副 | HingeJoint
+[SlidingJoints] 0
+[CylindricalJoints] 0
+[AngularLimitJoints] 0
+[LinearLimitJoints] 0
+[FixedJoints] 4
+      Link0 | FixedJoint
+      [attrs] AttributeInformation, AttributeType, Blank, Color, ComputationalTime, CreateAttributeIterator, DateAndTimeFormat, DeleteAllAttributesByType, DeleteAttributeByTypeAndTitle, DeleteUserAttribute, DeleteUserAttributes, FindObject, GetAttributeTitlesByType, GetBooleanUserAttribute, GetComputationalTimeUserAttribute, GetIntegerAttribute, GetIntegerUserAttribute, GetNextUserAttribute, GetPdmReferenceAttributeValue, GetRealAttribute, GetRealUserAttribute, GetReferenceAttribute, GetStringAttribute, GetStringUserAttribute, GetTimeAttribute, GetTimeUserAttribute, GetUserAttribute, GetUserAttributeAsString, GetUserAttributeCount, GetUserAttributeLock, GetUserAttributeSize, GetUserAttributeSourceObjects, GetUserAttributes, GetUserAttributesAsStrings, HasUserAttribute, Highlight, IsBlanked, IsOccurrence, JournalIdentifier, Layer, LineFont, LineWidth, Name, NameLocation, Null, ObjectFont, ObjectWidth, OwningComponent, OwningPart, Print, Prototype, RedisplayObject, RemoveViewDependency, SetAttribute, SetBooleanUserAttribute, SetName, SetNameLocation, SetPdmReferenceAttribute, SetReferenceAttribute, SetTimeAttribute, SetTimeUserAttribute, SetUserAttribute, SetUserAttributeLock, Tag, Unblank, Unhighlight
+      电机驱动机构固定 | FixedJoint
+      执行端固定 | FixedJoint
+      双螺旋螺杆连接 | FixedJoint
+[BallJoints] 0
+[ScrewJoints] 0
+[RackPinions] 0
+[PlanarJoints] 0
+[PointOnCurveJoints] 0
+[CurveOnCurveJoints] 0
+[PathConstraintJoints] 0
+[SpeedControls] 2
+      SPD_DRIVE | SpeedControl
+      [attrs] AttributeInformation, AttributeType, Blank, Color, ComputationalTime, CreateAttributeIterator, DateAndTimeFormat, DeleteAllAttributesByType, DeleteAttributeByTypeAndTitle, DeleteUserAttribute, DeleteUserAttributes, FindObject, GetAttributeTitlesByType, GetBooleanUserAttribute, GetComputationalTimeUserAttribute, GetIntegerAttribute, GetIntegerUserAttribute, GetNextUserAttribute, GetPdmReferenceAttributeValue, GetRealAttribute, GetRealUserAttribute, GetReferenceAttribute, GetStringAttribute, GetStringUserAttribute, GetTimeAttribute, GetTimeUserAttribute, GetUserAttribute, GetUserAttributeAsString, GetUserAttributeCount, GetUserAttributeLock, GetUserAttributeSize, GetUserAttributeSourceObjects, GetUserAttributes, GetUserAttributesAsStrings, HasUserAttribute, Highlight, IsBlanked, IsOccurrence, JournalIdentifier, Layer, LineFont, LineWidth, Name, NameLocation, Null, ObjectFont, ObjectWidth, OwningComponent, OwningPart, Print, Prototype, RedisplayObject, RemoveViewDependency, SetAttribute, SetBooleanUserAttribute, SetName, SetNameLocation, SetPdmReferenceAttribute, SetReferenceAttribute, SetTimeAttribute, SetTimeUserAttribute, SetUserAttribute, SetUserAttributeLock, Tag, Unblank, Unhighlight
+      SPD_FEED | SpeedControl
+[PositionControls] 6
+      POS_J1 | PositionControl
+      [attrs] AttributeInformation, AttributeType, Blank, Color, ComputationalTime, CreateAttributeIterator, DateAndTimeFormat, DeleteAllAttributesByType, DeleteAttributeByTypeAndTitle, DeleteUserAttribute, DeleteUserAttributes, FindObject, GetAttributeTitlesByType, GetBooleanUserAttribute, GetComputationalTimeUserAttribute, GetIntegerAttribute, GetIntegerUserAttribute, GetNextUserAttribute, GetPdmReferenceAttributeValue, GetRealAttribute, GetRealUserAttribute, GetReferenceAttribute, GetStringAttribute, GetStringUserAttribute, GetTimeAttribute, GetTimeUserAttribute, GetUserAttribute, GetUserAttributeAsString, GetUserAttributeCount, GetUserAttributeLock, GetUserAttributeSize, GetUserAttributeSourceObjects, GetUserAttributes, GetUserAttributesAsStrings, HasUserAttribute, Highlight, IsBlanked, IsOccurrence, JournalIdentifier, Layer, LineFont, LineWidth, Name, NameLocation, Null, ObjectFont, ObjectWidth, OwningComponent, OwningPart, Print, Prototype, RedisplayObject, RemoveViewDependency, SetAttribute, SetBooleanUserAttribute, SetName, SetNameLocation, SetPdmReferenceAttribute, SetReferenceAttribute, SetTimeAttribute, SetTimeUserAttribute, SetUserAttribute, SetUserAttributeLock, Tag, Unblank, Unhighlight
+      POS_J2 | PositionControl
+      POS_J3 | PositionControl
+      POS_J4 | PositionControl
+      POS_J5 | PositionControl
+      POS_J6 | PositionControl
+[PositionSensors] 0
+[VelocitySensors] 0
+[DistanceSensors] 0
+[CollisionSensors] 0
+[Accelerometers] 0
+[Inclinometers] 0
+[ForceTorqueControls] 0
+[Gears] 4
+      熔腔齿轮组 | Gear
+      [attrs] AttributeInformation, AttributeType, Blank, Color, ComputationalTime, CreateAttributeIterator, DateAndTimeFormat, DeleteAllAttributesByType, DeleteAttributeByTypeAndTitle, DeleteUserAttribute, DeleteUserAttributes, FindObject, GetAttributeTitlesByType, GetBooleanUserAttribute, GetComputationalTimeUserAttribute, GetIntegerAttribute, GetIntegerUserAttribute, GetNextUserAttribute, GetPdmReferenceAttributeValue, GetRealAttribute, GetRealUserAttribute, GetReferenceAttribute, GetStringAttribute, GetStringUserAttribute, GetTimeAttribute, GetTimeUserAttribute, GetUserAttribute, GetUserAttributeAsString, GetUserAttributeCount, GetUserAttributeLock, GetUserAttributeSize, GetUserAttributeSourceObjects, GetUserAttributes, GetUserAttributesAsStrings, HasUserAttribute, Highlight, IsBlanked, IsOccurrence, JournalIdentifier, Layer, LineFont, LineWidth, Name, NameLocation, Null, ObjectFont, ObjectWidth, OwningComponent, OwningPart, Print, Prototype, RedisplayObject, RemoveViewDependency, SetAttribute, SetBooleanUserAttribute, SetName, SetNameLocation, SetPdmReferenceAttribute, SetReferenceAttribute, SetTimeAttribute, SetTimeUserAttribute, SetUserAttribute, SetUserAttributeLock, Tag, Unblank, Unhighlight
+      Gear(1) | Gear
+      Gear(2) | Gear
+      Gear(3) | Gear
+[SpringDampers] 0
+[Signals] 6
+      btn_feed | Signal
+      [attrs] AttributeInformation, AttributeType, ComputationalTime, CreateAttributeIterator, DateAndTimeFormat, DeleteAllAttributesByType, DeleteAttributeByTypeAndTitle, DeleteUserAttribute, DeleteUserAttributes, FindObject, GetAttributeTitlesByType, GetBooleanUserAttribute, GetComputationalTimeUserAttribute, GetIntegerAttribute, GetIntegerUserAttribute, GetNextUserAttribute, GetPdmReferenceAttributeValue, GetRealAttribute, GetRealUserAttribute, GetReferenceAttribute, GetStringAttribute, GetStringUserAttribute, GetTimeAttribute, GetTimeUserAttribute, GetUserAttribute, GetUserAttributeAsString, GetUserAttributeCount, GetUserAttributeLock, GetUserAttributeSize, GetUserAttributeSourceObjects, GetUserAttributes, GetUserAttributesAsStrings, HasUserAttribute, IsOccurrence, JournalIdentifier, Name, Null, OwningComponent, OwningPart, Print, Prototype, SetAttribute, SetBooleanUserAttribute, SetName, SetPdmReferenceAttribute, SetReferenceAttribute, SetTimeAttribute, SetTimeUserAttribute, SetUserAttribute, SetUserAttributeLock, Tag
+      btn_motion | Signal
+      btn_stop | Signal
+      btn_reset | Signal
+      plc_hz_drive | Signal
+      plc_hz_feed | Signal
+[SignalConnections] 0
+[SignalMappingConnections] 6
+      Global_btn_feed_btn_feed | SignalMappingConnection
+      [attrs] AttributeInformation, AttributeType, Blank, Color, ComputationalTime, CreateAttributeIterator, DateAndTimeFormat, DeleteAllAttributesByType, DeleteAttributeByTypeAndTitle, DeleteUserAttribute, DeleteUserAttributes, FindObject, GetAttributeTitlesByType, GetBooleanUserAttribute, GetComputationalTimeUserAttribute, GetIntegerAttribute, GetIntegerUserAttribute, GetNextUserAttribute, GetPdmReferenceAttributeValue, GetRealAttribute, GetRealUserAttribute, GetReferenceAttribute, GetStringAttribute, GetStringUserAttribute, GetTimeAttribute, GetTimeUserAttribute, GetUserAttribute, GetUserAttributeAsString, GetUserAttributeCount, GetUserAttributeLock, GetUserAttributeSize, GetUserAttributeSourceObjects, GetUserAttributes, GetUserAttributesAsStrings, HasUserAttribute, Highlight, IsBlanked, IsOccurrence, JournalIdentifier, Layer, LineFont, LineWidth, Name, NameLocation, Null, ObjectFont, ObjectWidth, OwningComponent, OwningPart, Print, Prototype, RedisplayObject, RemoveViewDependency, SetAttribute, SetBooleanUserAttribute, SetName, SetNameLocation, SetPdmReferenceAttribute, SetReferenceAttribute, SetTimeAttribute, SetTimeUserAttribute, SetUserAttribute, SetUserAttributeLock, Tag, Unblank, Unhighlight
+      Global_btn_motion_btn_motion | SignalMappingConnection
+      Global_btn_stop_btn_stop | SignalMappingConnection
+      Global_btn_reset_btn_reset | SignalMappingConnection
+      Global_plc_hz_drive_plc_hz_drive | SignalMappingConnection
+      Global_plc_hz_feed_plc_hz_feed | SignalMappingConnection
+[SignalAdapters] 0
+[ExternalConnections] 0
+[ExternalSignalConfigurations] 1
+       | ExternalSignalConfigurationObject
+      [attrs] AttributeInformation, AttributeType, ComputationalTime, CreateAttributeIterator, DateAndTimeFormat, DeleteAllAttributesByType, DeleteAttributeByTypeAndTitle, DeleteUserAttribute, DeleteUserAttributes, FindObject, GetAttributeTitlesByType, GetBooleanUserAttribute, GetComputationalTimeUserAttribute, GetIntegerAttribute, GetIntegerUserAttribute, GetNextUserAttribute, GetPdmReferenceAttributeValue, GetRealAttribute, GetRealUserAttribute, GetReferenceAttribute, GetStringAttribute, GetStringUserAttribute, GetTimeAttribute, GetTimeUserAttribute, GetUserAttribute, GetUserAttributeAsString, GetUserAttributeCount, GetUserAttributeLock, GetUserAttributeSize, GetUserAttributeSourceObjects, GetUserAttributes, GetUserAttributesAsStrings, HasUserAttribute, IsOccurrence, JournalIdentifier, Name, Null, OwningComponent, OwningPart, Print, Prototype, SetAttribute, SetBooleanUserAttribute, SetName, SetPdmReferenceAttribute, SetReferenceAttribute, SetTimeAttribute, SetTimeUserAttribute, SetUserAttribute, SetUserAttributeLock, Tag
+[SHMSignalConnections] 0
+[MCDSignalServerConfigurations] 0
+[RuntimeBehaviors] 1
+      RuntimeCode(1) | RuntimeBehavior
+      [attrs] AttributeInformation, AttributeType, ComputationalTime, CreateAttributeIterator, DateAndTimeFormat, DeleteAllAttributesByType, DeleteAttributeByTypeAndTitle, DeleteUserAttribute, DeleteUserAttributes, FindObject, GetAttributeTitlesByType, GetBooleanUserAttribute, GetComputationalTimeUserAttribute, GetIntegerAttribute, GetIntegerUserAttribute, GetNextUserAttribute, GetPdmReferenceAttributeValue, GetRealAttribute, GetRealUserAttribute, GetReferenceAttribute, GetStringAttribute, GetStringUserAttribute, GetTimeAttribute, GetTimeUserAttribute, GetUserAttribute, GetUserAttributeAsString, GetUserAttributeCount, GetUserAttributeLock, GetUserAttributeSize, GetUserAttributeSourceObjects, GetUserAttributes, GetUserAttributesAsStrings, HasUserAttribute, IsOccurrence, JournalIdentifier, Name, Null, OwningComponent, OwningPart, Print, Prototype, SetAttribute, SetBooleanUserAttribute, SetName, SetPdmReferenceAttribute, SetReferenceAttribute, SetTimeAttribute, SetTimeUserAttribute, SetUserAttribute, SetUserAttributeLock, Tag
+[RuntimeButtons] 0
+[RuntimeFormulas] 0
+[RuntimeNCs] 0
+[MotionProfiles] 0
+[Cams] 0
+[TransportSurfaces] 0
+[ReadWriteDevices] 0
+[SymbolTables] 1
+      SymbolTable(1) | SymbolTable
+      [attrs] AttributeInformation, AttributeType, ComputationalTime, CreateAttributeIterator, DateAndTimeFormat, DeleteAllAttributesByType, DeleteAttributeByTypeAndTitle, DeleteUserAttribute, DeleteUserAttributes, FindObject, GetAttributeTitlesByType, GetBooleanUserAttribute, GetComputationalTimeUserAttribute, GetIntegerAttribute, GetIntegerUserAttribute, GetNextUserAttribute, GetPdmReferenceAttributeValue, GetRealAttribute, GetRealUserAttribute, GetReferenceAttribute, GetStringAttribute, GetStringUserAttribute, GetTimeAttribute, GetTimeUserAttribute, GetUserAttribute, GetUserAttributeAsString, GetUserAttributeCount, GetUserAttributeLock, GetUserAttributeSize, GetUserAttributeSourceObjects, GetUserAttributes, GetUserAttributesAsStrings, HasUserAttribute, IsOccurrence, JournalIdentifier, Name, Null, OwningComponent, OwningPart, Print, Prototype, SetAttribute, SetBooleanUserAttribute, SetName, SetPdmReferenceAttribute, SetReferenceAttribute, SetTimeAttribute, SetTimeUserAttribute, SetUserAttribute, SetUserAttributeLock, Tag
+[TagForms] 0
+[TagTables] 0
+[Tracers] 0
+[VirtualAxis] 0
+[Measures] 57
+      Floor | CollisionBody
+      RB(4) | RigidBody
+      RB(0) | RigidBody
+      RB(1) | RigidBody
+      RB(2) | RigidBody
+      RB(3) | RigidBody
+      RB(5) | RigidBody
+      RB(6) | RigidBody
+      Link0 | FixedJoint
+      Link1 | HingeJoint
+      Link2 | HingeJoint
+      Link3 | HingeJoint
+      Link4 | HingeJoint
+      Link5 | HingeJoint
+      Link6 | HingeJoint
+      电机驱动机构装配 | RigidBody
+      电机驱动机构固定 | FixedJoint
+      执行端 | RigidBody
+      执行端固定 | FixedJoint
+      主动轴齿轮BevelGear1 | RigidBody
+      从动轴齿轮BevelGear2 | RigidBody
+      主动轴齿轮BevelGear1铰链副 | HingeJoint
+      从动轴齿轮BevelGear2铰链副 | HingeJoint
+      熔腔齿轮组 | Gear
+      双螺旋螺杆 | RigidBody
+      双螺旋螺杆连接 | FixedJoint
+      送料齿轮Gear3 | RigidBody
+      送料齿轮副Gear4 | RigidBody
+      送料齿轮1Gear2 | RigidBody
+      送料齿轮2Gear1 | RigidBody
+      送料齿轮2Gear1铰链副 | HingeJoint
+      送料齿轮1Gear2铰链副 | HingeJoint
+      送料齿轮副Gear4铰链副 | HingeJoint
+      送料齿轮Gear3铰链副 | HingeJoint
+      Gear(1) | Gear
+      Gear(2) | Gear
+      Gear(3) | Gear
+      POS_J1 | PositionControl
+      POS_J2 | PositionControl
+      POS_J3 | PositionControl
+      POS_J4 | PositionControl
+      POS_J5 | PositionControl
+      POS_J6 | PositionControl
+      SPD_DRIVE | SpeedControl
+      SPD_FEED | SpeedControl
+      btn_feed | Signal
+      btn_motion | Signal
+      btn_stop | Signal
+      btn_reset | Signal
+      plc_hz_drive | Signal
+      plc_hz_feed | Signal
+      Global_btn_feed_btn_feed | SignalMappingConnection
+      Global_btn_motion_btn_motion | SignalMappingConnection
+      Global_btn_stop_btn_stop | SignalMappingConnection
+      Global_btn_reset_btn_reset | SignalMappingConnection
+      Global_plc_hz_drive_plc_hz_drive | SignalMappingConnection
+      Global_plc_hz_feed_plc_hz_feed | SignalMappingConnection
+[Observers] 0
+[LimitSwitchs] 0
+[GenericSensors] 0
+ExportSignalsToCsv: OK -> D:\Users\stffs\file\CompositeMaterial-Printing-RA-PLM\nx-mcd\exports\signals.csv

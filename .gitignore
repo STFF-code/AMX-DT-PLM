@@ -90,3 +90,5 @@ tools/print-pipeline/output/csv/
 tools/print-pipeline/output/src/
 tools/print-pipeline/output/nx_traj/
 plm/generated/
+# 例外：这是 MCD 交付物，不是生成物
+!nx-mcd/exports/

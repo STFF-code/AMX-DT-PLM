@@ -1,0 +1,7 @@
+﻿Name,Source,Target,External,Server Name
+Global_btn_feed_btn_feed,线圈通道.btn_feed,btn_feed,ModbusTCP_0
+Global_btn_motion_btn_motion,线圈通道.btn_motion,btn_motion,ModbusTCP_0
+Global_btn_stop_btn_stop,线圈通道.btn_stop,btn_stop,ModbusTCP_0
+Global_btn_reset_btn_reset,线圈通道.btn_reset,btn_reset,ModbusTCP_0
+Global_plc_hz_drive_plc_hz_drive,保持寄存器通道.plc_hz_drive,plc_hz_drive,ModbusTCP_0
+Global_plc_hz_feed_plc_hz_feed,保持寄存器通道.plc_hz_feed,plc_hz_feed,ModbusTCP_0
