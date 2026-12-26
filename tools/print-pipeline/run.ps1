@@ -13,7 +13,10 @@
         src\<名字>.src
         csv\traj_<名字>.csv
         nx_traj\nx_traj.csv    （固定名，每次覆盖；NX 可行性验证用）
-        config\<名字>.config.json   （界面里选的那些参数，可复现）
+
+    网页界面里保存的参数只是本次运行的临时文件（%TEMP%\print-pipeline-<guid>\），
+    切片结束后立即删除，不再按零件留存。可复用的工艺参数配置由界面的「参数配置」
+    另存在 tools\print-pipeline\profiles.json（不含零件摆位）。
 
     不想开界面就加 -NoUI，用命令行参数摆位。
 
@@ -73,6 +76,7 @@ $slice = Join-Path $here 'slice\stl2src.py'
 $ik = Join-Path $here 'ik\src2csv.py'
 $uiServer = Join-Path $here 'ui\config_server.py'
 $outDir = Join-Path $here 'output'
+$runTemp = $null
 
 $work = @{ x0 = 5; x1 = 92; y0 = 48; y1 = 142; z0 = -1; z1 = 130 }
 $placeAt = @{ x = 50; y = 95 }
@@ -146,14 +150,13 @@ try {
     $srcDir = Join-Path $outDir 'src'
     $csvDir = Join-Path $outDir 'csv'
     $nxDir = Join-Path $outDir 'nx_traj'
-    $cfgDir = Join-Path $outDir 'config'
-    foreach ($d in @($srcDir, $csvDir, $nxDir, $cfgDir)) {
+    foreach ($d in @($srcDir, $csvDir, $nxDir)) {
         if (-not (Test-Path -LiteralPath $d)) { New-Item -ItemType Directory -Path $d | Out-Null }
     }
     $srcOut = Join-Path $srcDir ($name + '.src')
     $csvOut = Join-Path $csvDir ('traj_' + $name + '.csv')
     $nxOut = Join-Path $nxDir 'nx_traj.csv'
-    $cfgOut = Join-Path $cfgDir ($name + '.config.json')
+    $cfgOut = $null
     $useCfg = $null
     $useOffset = $Offset
 
@@ -161,11 +164,20 @@ try {
     Write-Step '[3/6] 摆位与策略'
     if (-not $NoUI -and (Test-Path -LiteralPath $uiServer)) {
         Write-Ok '打开网页界面…'
+        # 每次运行的界面配置/地址文件只放在系统临时目录，切片结束即删，不再按零件留存
+        $runTemp = Join-Path ([System.IO.Path]::GetTempPath()) ('print-pipeline-' + [guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Force -Path $runTemp | Out-Null
+        $cfgOut = Join-Path $runTemp ($name + '.config.json')
+        $urlFile = Join-Path $runTemp 'ui.url'
         Remove-Item -LiteralPath $cfgOut -Force -ErrorAction SilentlyContinue
-        $urlFile = Join-Path $env:TEMP ('pose_ui_' + [guid]::NewGuid().ToString('N') + '.url')
         $srvArgs = @($uiServer, '--stl', $Stl, '--out', $cfgOut, '--urlfile', $urlFile,
                      '--timeout', $UiTimeoutSec)
-        $srv = Start-Process -FilePath $py.exe -ArgumentList @($py.pre + $srvArgs) -PassThru -WindowStyle Hidden
+        # PS 5.1 的 Start-Process 直接拼接参数，路径含空格时必须自己加引号
+        $srvArgLine = ((@($py.pre) + $srvArgs) | ForEach-Object {
+                $a = [string]$_
+                if ($a -match '[\s"]') { '"' + ($a -replace '"', '\"') + '"' } else { $a }
+            }) -join ' '
+        $srv = Start-Process -FilePath $py.exe -ArgumentList $srvArgLine -PassThru -WindowStyle Hidden
         $url = $null
         for ($i = 0; $i -lt 100; $i++) {
             if (Test-Path -LiteralPath $urlFile) { $url = (Get-Content -LiteralPath $urlFile -Raw).Trim(); break }
@@ -185,10 +197,10 @@ try {
         if (Test-Path -LiteralPath $cfgOut) {
             $useCfg = $cfgOut
             $cj = Get-Content -LiteralPath $cfgOut -Raw -Encoding UTF8 | ConvertFrom-Json
-            Write-Ok ("已保存配置：offset={0}  rot={1}  填充={2}  支撑={3}" -f
-                (($cj.offset) -join ','), (($cj.rot) -join ','), $cj.fill.type,
+            Write-Ok ("已接收界面参数：offset={0}  rot={1}  填充={2}({3} mm)  支撑={4}" -f
+                (($cj.offset) -join ','), (($cj.rot) -join ','), $cj.fill.type, $cj.fill.spacing_mm,
                 ($(if ($cj.support.enabled) { $cj.support.algorithm } else { '关' })))
-            Write-Host ("  配置会覆盖命令行的层高/带宽/间距/填充/支撑，其它参数仍按命令行") -ForegroundColor DarkGray
+            Write-Host ("  临时配置仅用于本次切片，结束后自动删除；界面参数会覆盖命令行的层高/带宽/间距/填充/支撑") -ForegroundColor DarkGray
         }
         else {
             Write-Warn2 '没有保存配置（取消或超时），退回命令行摆位'
@@ -227,26 +239,22 @@ try {
     # ---------- 4. 选模式 ----------
     Write-Step '[4/6] 生成'
     if ([string]::IsNullOrWhiteSpace($Mode)) {
-        Write-Host '  1 = 只生成 KRL 源程序（.src）'
-        Write-Host '  2 = 生成 .src，并做逆运动学生成关节角 CSV（下一步再选 unity/nx/全部）'
+        Write-Host '  1 = 生成 KRL 源程序（.src）'
+        Write-Host '  2 = 生成 .src，并做逆运动学生成关节角 CSV'
         do { $Mode = (Read-Host '  请选择 1 或 2').Trim() } while ($Mode -notin @('1', '2'))
     }
     Write-Ok ("选择 = " + $Mode)
     if ($Mode -eq '2') {
         if ([string]::IsNullOrWhiteSpace($OutKind)) {
             Write-Host ''
-            Write-Host '  选择 2 之后：要生成哪种轨迹输出？'
             Write-Host '    1 = 仅生成 unity_csv（output\csv\traj_<名>.csv）'
             Write-Host '    2 = 仅生成 nx_csv（output\nx_traj\nx_traj.csv，固定名，会覆盖旧文件）'
-            Write-Host '    3 = 全部生成（unity_csv + nx_csv）'
+            Write-Host '    3 = 全部生成'
             do { $OutKind = (Read-Host '  请选择 1、2 或 3').Trim() } while ($OutKind -notin @('1', '2', '3'))
         }
         if ($OutKind -eq '1') { Write-Ok '  轨迹输出 = 仅 unity_csv' }
         elseif ($OutKind -eq '2') { Write-Ok '  轨迹输出 = 仅 nx_csv（固定名 nx_traj.csv，覆盖旧文件）' }
-        else { Write-Ok '  轨迹输出 = 全部生成（unity_csv + nx_csv）' }
-        if ($OutKind -ne '1') {
-            Write-Warn2 ('NX 轨迹固定写 ' + $nxOut + ' —— 所有零件同名、前后覆盖；NX 脚本 CsvPath 固定指它')
-        }
+        else { Write-Ok '  轨迹输出 = 全部生成' }
     }
 
     # ---------- 5. 切片 ----------
@@ -267,6 +275,11 @@ try {
     if ($LASTEXITCODE -ne 0) { throw '切片失败' }
     if (-not (Test-Path -LiteralPath $srcOut)) { throw '没有生成 .src' }
     Write-Ok ("已生成：" + $srcOut)
+
+    # 临时配置只在切片阶段需要；切片结束立即删除（逆解只用 .src）
+    if ($runTemp -and (Test-Path -LiteralPath $runTemp)) {
+        Remove-Item -LiteralPath $runTemp -Recurse -Force -ErrorAction SilentlyContinue
+    }
 
     # ---------- 6. 逆解 ----------
     if ($Mode -eq '2') {
@@ -295,7 +308,6 @@ try {
             if (-not (Test-Path -LiteralPath $nxOut)) { throw '没有生成 NX 轨迹' }
             Write-Ok ("已生成 NX 轨迹：" + $nxOut)
             Write-Host ("  NX 轨迹大小 {0:N2} MB（t_s,q1..q6；秒；度；零位=装配姿态 0、方向已核对）" -f ((Get-Item -LiteralPath $nxOut).Length / 1MB)) -ForegroundColor DarkGray
-            Write-Warn2 '注意：NX 轨迹固定写 output\nx_traj\nx_traj.csv，所有零件同名，前后覆盖；NX 脚本不用改'
         }
 
         if ($Install -and $wantUnity) {
@@ -322,9 +334,6 @@ try {
     if ($Mode -eq '2' -and $OutKind -ne '2' -and -not $Install) {
         Write-Host '  把 CSV 复制到 unity\Assets\StreamingAssets\ 并设 TrajectoryPlayer.fileName 以使用' -ForegroundColor Gray
     }
-    if ($Mode -eq '2' -and $OutKind -ne '1') {
-        Write-Host '  NX 轨迹固定为 output\nx_traj\nx_traj.csv（每次覆盖）；NX 脚本 CsvPath 指向它' -ForegroundColor Gray
-    }
     Write-Host ('=' * 64) -ForegroundColor DarkGray
 }
 catch {
@@ -333,6 +342,10 @@ catch {
     exit 1
 }
 finally {
+    # 取消 / 超时 / 异常时也清理临时配置目录，保证不留下按零件的配置
+    if ($runTemp -and (Test-Path -LiteralPath $runTemp)) {
+        Remove-Item -LiteralPath $runTemp -Recurse -Force -ErrorAction SilentlyContinue
+    }
     if (-not $NoPause) {
         Write-Host ''
         Write-Host '按任意键结束…' -ForegroundColor DarkGray

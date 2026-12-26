@@ -3,7 +3,8 @@
 ```
 STL 三角网格
    │
-   ├─① ui/          浏览器里摆位 + 选支撑/填充  ──▶  output\config\<零件名>.config.json
+   ├─① ui/          浏览器里摆位 + 选支撑/填充  ──▶  临时 config.json（切片结束即删）
+   │                 工艺参数配置（可复用）      ──▶  profiles.json
    │
    ├─② slice/       切片 + 刀路（infill 填充 / supports 支撑） ──▶  .src
    │
@@ -36,6 +37,7 @@ cd D:\Users\stffs\file\CompositeMaterial-Printing-RA-PLM\tools\print-pipeline
 
 | 区域 | 内容 |
 | --- | --- |
+| 参数配置 | 下拉选择已保存配置 → **应用**（只应用工艺参数，不移动零件）/ **删除**；输入名字 → **保存**当前工艺参数，名字留空自动命名为 `配置1`、`配置2`… |
 | 摆位 | X/Y/Z 平移、绕 X/Y/Z 旋转（滑块+数字）；按钮：底面贴台面 / 居中 / 自动摆放 / 重置 |
 | 支撑 | 启用开关、算法（tree / pillar）、悬垂角、落点间距、离件间隙 |
 | 填充 | 类型（line / zigzag / grid / concentric / honeycomb）、间距、方向、逐层转角、密度、周长环 |
@@ -44,8 +46,19 @@ cd D:\Users\stffs\file\CompositeMaterial-Printing-RA-PLM\tools\print-pipeline
 | 视野 | 左键拖=转视角，滚轮=缩放，Shift+拖=平移视角；工作区网格 + 60 mm 立柱；右上角可「适配视图 / 重置视角」 |
 | 状态 | 实时显示变换后包围盒；超出工作区时状态变红、台面变红并弹出提示（可一键自动摆放） |
 
-点「保存并切片」→ 页面把参数 POST 给本地服务 → 写 `output\config\<零件名>.config.json` → 服务退出 → `run.ps1` 接着切片。
+点「保存并切片」→ 页面把参数 POST 给本地服务 → 写到本次运行的临时配置 `%TEMP%\print-pipeline-<guid>\<零件名>.config.json` → 服务退出 → `run.ps1` 接着切片；**切片一结束（或取消 / 超时 / 异常）临时目录即被删除**，不再按零件留存配置。
 点「取消」或超时（`-UiTimeoutSec` 默认 1800 s）→ 不保存，退回命令行摆位。
+
+#### 工艺参数配置（`profiles.json`）
+
+「参数配置」卡片里保存的是一份**可跨零件复用的工艺参数**，与零件摆位无关：
+
+- 存放位置：`tools\print-pipeline\profiles.json`（首次在界面点「保存」时生成；可用 `config_server.py --profiles <路径>` 改到别处）。
+- 包含字段：`layer_height`、`bead`、`hatch`、`step`、`fill{type, spacing_mm, angle_deg, per_layer_deg, density, margin_mm}`、`support{enabled, algorithm, overhang_deg, spacing_mm, foot_margin_mm}`、`contour`。
+- **不包含** `offset` / `rot` / `stl`；在界面应用配置只改工艺参数，**不会移动零件**。摆位仍只属于当次切片，随临时配置一起丢弃。
+- 名字留空时由服务端自动取第一个未占用的 `配置N`（`配置1`、`配置2`…）；同名保存会覆盖（界面先确认）。
+- 对外接口：`GET /profiles`、`POST /profiles/save {name, params}`、`POST /profiles/delete {name}`；`POST /save` 仍负责本次切片的临时配置。
+- 文件结构为 `{"profiles": {"<名字>": {…参数…}}}`，与 `plm\print_profiles.yml` 的参数字段形状一致，便于以后导出/导入。
 
 > 界面是**纯本地单页**（无 CDN、无外部依赖），模型预览按面积抽稀到 4000 面。
 
@@ -76,9 +89,10 @@ cd D:\Users\stffs\file\CompositeMaterial-Printing-RA-PLM\tools\print-pipeline
 output/
 ├── src/<零件名>.src               KRL 源程序
 ├── csv/traj_<零件名>.csv          关节角轨迹（含 extrude 列；Unity 用）
-├── nx_traj/nx_traj.csv            NX MCD 轨迹（固定名；每次生成覆盖旧文件）
-└── config/<零件名>.config.json     界面里选的参数（可复现）
+└── nx_traj/nx_traj.csv            NX MCD 轨迹（固定名；每次生成覆盖旧文件）
 ```
+
+> **不再有 `output\config\`**：界面里为一次切片选的参数只写进 `%TEMP%\print-pipeline-<guid>\`（含界面地址文件），切片一结束 / 取消 / 异常就删除。要跨零件复用的工艺参数请用界面的「参数配置」，它另存在 `tools\print-pipeline\profiles.json`，不随零件变化。
 
 > **NX 轨迹固定为 `output\nx_traj\nx_traj.csv`**：NX 只做可行性验证、不改 NX 脚本，而 NX 脚本里的 `CsvPath` 固定指这个文件，所以**所有零件都同名、前后覆盖**——每次生成 NX 轨迹都会替换上一次的内容。运行时会用黄字提醒。
 
@@ -128,8 +142,9 @@ $py = 'C:\Users\stffs\.dsh\dsh-runtimes\primary-runtime\dependencies\python\pyth
       --rot-x 180 --offset 26,95,0 --layer-height 0.2 `
       --fill line --hatch 1.2 --bead 1.5 --support --support-algo tree
 
-# 用界面保存的配置切片（配置优先级最高）
-& $py slice\stl2src.py --stl part.stl --out out\part.src --config out\part.config.json
+# 用一份配置 JSON 切片（配置优先级最高；键：offset/rot/layer_height/bead/hatch/step/fill/support/contour）
+# 界面「保存并切片」产生的单次配置只在运行期间存在，需要复现请自己在界面另存为「参数配置」或保留一份 JSON
+& $py slice\stl2src.py --stl part.stl --out out\part.src --config D:\path\to\my.config.json
 
 # 逆解
 & $py ik\src2csv.py --src out\part.src --out out\traj_part.csv --psi 120
@@ -165,5 +180,6 @@ $py = 'C:\Users\stffs\.dsh\dsh-runtimes\primary-runtime\dependencies\python\pyth
 | `slice/render_slices.py` | 截面渲染 |
 | `ik/src2csv.py` | 逆运动学 + CSV（含 extrude） |
 | `ik/add_extrude.py` | 给历史 CSV 补 extrude 列 |
-| `output/` | 产物（`src\`、`csv\`、`nx_traj\nx_traj.csv`、`config\`） |
+| `output/` | 产物（`src\`、`csv\`、`nx_traj\nx_traj.csv`）；不含按零件的配置 |
+| `profiles.json` | 界面「参数配置」保存的跨零件工艺参数（首次保存时生成；不含摆位） |
 | `_archive/` | 历史备份（旧补丁备份、旧版 .before_plugins 等）；不参与运行 |

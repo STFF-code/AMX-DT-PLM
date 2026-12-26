@@ -883,7 +883,7 @@ def _load_stl_helpers():
                 sys.path.insert(0, c)
             import stl2src
             return stl2src
-    raise SystemExit("找不到 stl2src.py（用环境变量 STL2SRC_DIR 指定其目录）")
+    raise SystemExit("找不到 stl2src.py")
 
 
 def _slice_model(stl2src, path=None, dz=0.2, rot=(0, 0, 0), tris=None):

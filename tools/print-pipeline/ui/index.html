@@ -392,6 +392,49 @@
   }
   .hint b { color: var(--txt2); font-weight: 600; }
 
+  /* ---------- 参数配置（profiles） ---------- */
+  .row-inline { display: flex; align-items: center; gap: 6px; }
+  .sel {
+    flex: 1;
+    min-width: 0;
+    height: 29px;
+    padding: 0 26px 0 9px;
+    appearance: none;
+    -webkit-appearance: none;
+    border: 1px solid var(--line-2);
+    border-radius: 6px;
+    background: #0a0e15 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238493a8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center / 11px 11px;
+    color: var(--txt);
+    font-size: 11.5px;
+    outline: none;
+    cursor: pointer;
+    transition: border-color .12s ease, box-shadow .12s ease;
+  }
+  .sel:focus-visible { border-color: var(--acc-line); box-shadow: 0 0 0 3px rgba(77, 141, 255, .12); }
+  .sel:disabled { opacity: .5; cursor: not-allowed; }
+  .txt {
+    flex: 1;
+    min-width: 0;
+    height: 29px;
+    padding: 0 9px;
+    border: 1px solid var(--line-2);
+    border-radius: 6px;
+    background: #0a0e15;
+    color: var(--txt);
+    font-size: 11.5px;
+    outline: none;
+    transition: border-color .12s ease, box-shadow .12s ease;
+  }
+  .txt::placeholder { color: var(--txt3); }
+  .txt:focus { border-color: var(--acc-line); box-shadow: 0 0 0 3px rgba(77, 141, 255, .12); }
+  .btn.accent { background: rgba(77, 141, 255, .14); border-color: var(--acc-line); color: #cfe0ff; }
+  .btn.accent:hover { background: rgba(77, 141, 255, .22); border-color: #74a6ff; }
+  .btn.icon-only { width: 29px; padding: 0; flex: none; color: var(--txt2); }
+  .btn.icon-only:hover { color: #fca5a5; border-color: rgba(248, 113, 113, .4); background: rgba(248, 113, 113, .08); }
+  .btn.icon-only .ico { width: 14px; height: 14px; opacity: 1; }
+  .profile-info { display: none; }
+  .profile-info.show { display: block; }
+
   /* ---------- 开关 ---------- */
   .switch {
     display: flex;
@@ -786,10 +829,39 @@
     <aside id="panel">
       <div class="panel-scroll">
 
-        <!-- 01 摆位 -->
+        <!-- 01 参数配置 -->
         <details class="card" open>
           <summary>
             <span class="idx">01</span>
+            <h2>参数配置</h2>
+            <span class="sub">profiles</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="card-b">
+            <div class="lbl">应用已保存的配置</div>
+            <div class="row-inline">
+              <select class="sel" id="profileSelect" aria-label="已保存的参数配置">
+                <option value="">— 正在读取… —</option>
+              </select>
+              <button class="btn accent" id="btnApplyProfile" disabled title="把所选配置的工艺参数应用到当前界面（不会移动零件）">应用</button>
+              <button class="btn icon-only" id="btnDeleteProfile" disabled title="删除所选配置" aria-label="删除所选配置">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>
+              </button>
+            </div>
+            <div class="hint profile-info" id="profileInfo"></div>
+            <div class="lbl">保存当前参数为配置</div>
+            <div class="row-inline">
+              <input type="text" class="txt" id="profileName" maxlength="40" autocomplete="off" spellcheck="false" placeholder="配置1" aria-label="配置名称">
+              <button class="btn accent" id="btnSaveProfile" title="保存当前工艺参数为一份可复用配置">保存</button>
+            </div>
+            <div class="hint"></div>
+          </div>
+        </details>
+
+        <!-- 02 摆位 -->
+        <details class="card" open>
+          <summary>
+            <span class="idx">02</span>
             <h2>摆位</h2>
             <span class="sub">mm / °</span>
             <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
@@ -851,10 +923,10 @@
           </div>
         </details>
 
-        <!-- 02 支撑 -->
+        <!-- 03 支撑 -->
         <details class="card" open>
           <summary>
-            <span class="idx">02</span>
+            <span class="idx">03</span>
             <h2>支撑</h2>
             <span class="sub">tree / pillar</span>
             <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
@@ -893,10 +965,10 @@
           </div>
         </details>
 
-        <!-- 03 填充 -->
+        <!-- 04 填充 -->
         <details class="card" open>
           <summary>
-            <span class="idx">03</span>
+            <span class="idx">04</span>
             <h2>填充</h2>
             <span class="sub"></span>
             <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
@@ -936,10 +1008,10 @@
           </div>
         </details>
 
-        <!-- 04 切片 -->
+        <!-- 05 切片 -->
         <details class="card" open>
           <summary>
-            <span class="idx">04</span>
+            <span class="idx">05</span>
             <h2>切片</h2>
             <span class="sub">层参数</span>
             <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
@@ -963,10 +1035,10 @@
           </div>
         </details>
 
-        <!-- 05 模型 -->
+        <!-- 06 模型 -->
         <details class="card" open>
           <summary>
-            <span class="idx">05</span>
+            <span class="idx">06</span>
             <h2>模型</h2>
             <span class="sub">统计</span>
             <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
@@ -1060,6 +1132,7 @@
   var FOV = 35 * Math.PI / 180;
   var FOVK = 1 / Math.tan(FOV / 2);
   var rafId = 0, toastTimer = null;
+  var profiles = [], nextDefaultName = '配置1', profileBusy = false;
 
   var st = {
     off: [0, 0, 0], rot: [0, 0, 0],
@@ -1829,13 +1902,11 @@
   }
   setTimeout(resize, 30);
 
-   // ============================================================
-  // 保存 / 取消
   // ============================================================
-  function buildCfg() {
+  // 参数配置（保存 / 应用 / 删除；只含工艺参数，不含摆位）
+  // ============================================================
+  function buildProfileParams() {
     return {
-      offset: st.off.map(function (v) { return +v.toFixed(3); }),
-      rot: st.rot.map(function (v) { return +v.toFixed(2); }),
       layer_height: st.layerH, bead: st.bead, hatch: st.fillSpace, step: st.stepLen,
       fill: {
         type: st.fillType, spacing_mm: st.fillSpace, angle_deg: st.fillAngle,
@@ -1848,6 +1919,185 @@
       },
       contour: st.contour
     };
+  }
+
+  function findProfile(name) {
+    for (var i = 0; i < profiles.length; i++) {
+      if (profiles[i].name === name) return profiles[i];
+    }
+    return null;
+  }
+
+  function updateProfileButtons() {
+    var sel = $('profileSelect');
+    var item = findProfile(sel.value);
+    sel.disabled = profileBusy;
+    $('btnApplyProfile').disabled = profileBusy || !item;
+    $('btnDeleteProfile').disabled = profileBusy || !item;
+    $('btnSaveProfile').disabled = profileBusy;
+    var info = $('profileInfo');
+    if (profileBusy) return;
+    if (item) {
+      var p = item.params || {}, f = p.fill || {}, s = p.support || {};
+      info.textContent = '层高 ' + p.layer_height + ' mm · 带宽 ' + p.bead + ' mm · 填充 ' +
+        (f.type || '?') + ' ' + (f.spacing_mm != null ? f.spacing_mm : '?') + ' mm · 支撑 ' +
+        (s.enabled ? (s.algorithm || '开') : '关');
+      info.classList.add('show');
+    } else {
+      info.textContent = '';
+      info.classList.remove('show');
+    }
+  }
+
+  function renderProfiles(j, selectName) {
+    profiles = (j && j.profiles) || [];
+    if (j && j.next_name) nextDefaultName = j.next_name;
+    var sel = $('profileSelect');
+    var keep = (selectName !== undefined) ? selectName : sel.value;
+    sel.innerHTML = '';
+    var o0 = document.createElement('option');
+    o0.value = '';
+    o0.textContent = profiles.length ? ('选择已保存的配置（' + profiles.length + '）') : '暂无配置';
+    sel.appendChild(o0);
+    for (var i = 0; i < profiles.length; i++) {
+      var o = document.createElement('option');
+      o.value = profiles[i].name;
+      o.textContent = profiles[i].name;
+      sel.appendChild(o);
+    }
+    sel.value = (keep && findProfile(keep)) ? keep : '';
+    $('profileName').placeholder = '' + nextDefaultName;
+    updateProfileButtons();
+  }
+
+  function loadProfiles(selectName) {
+    fetch('profiles', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) throw new Error(j.error || '读取失败');
+      renderProfiles(j, selectName);
+    }).catch(function (e) {
+      var sel = $('profileSelect');
+      sel.innerHTML = '';
+      var o = document.createElement('option');
+      o.value = '';
+      o.textContent = '读取配置失败';
+      sel.appendChild(o);
+      sel.disabled = true;
+      $('btnApplyProfile').disabled = true;
+      $('btnDeleteProfile').disabled = true;
+      $('btnSaveProfile').disabled = true;
+      var info = $('profileInfo');
+      info.textContent = '参数配置读取失败：' + (e && e.message ? e.message : e);
+      info.classList.add('show');
+    });
+  }
+
+  function setProfileBusy(on) {
+    profileBusy = on;
+    var b = $('btnSaveProfile');
+    if (b) b.textContent = on ? '处理中…' : '保存';
+    updateProfileButtons();
+  }
+
+  function numOr(v, dflt) {
+    var n = parseFloat(v);
+    return isFinite(n) ? n : dflt;
+  }
+
+  // 只应用工艺参数；不触碰 st.off / st.rot（零件摆位保持不变）
+  function applyProfileParams(p) {
+    if (!p || typeof p !== 'object') return false;
+    var f = p.fill || {}, s = p.support || {};
+    st.layerH = clamp(numOr(p.layer_height, st.layerH), 0.02, 2);
+    st.bead = clamp(numOr(p.bead, st.bead), 0.2, 10);
+    st.stepLen = clamp(numOr(p.step, st.stepLen), 0.1, 5);
+    if (fillNotes[f.type]) st.fillType = f.type;
+    st.fillSpace = clamp(numOr(f.spacing_mm != null ? f.spacing_mm : p.hatch, st.fillSpace), 0.3, 5);
+    st.fillAngle = clamp(numOr(f.angle_deg, st.fillAngle), -180, 180);
+    st.fillPer = clamp(numOr(f.per_layer_deg, st.fillPer), -180, 180);
+    st.fillDens = clamp(numOr(f.density, st.fillDens), 0.2, 3);
+    if (typeof s.enabled === 'boolean') st.supOn = s.enabled;
+    if (s.algorithm === 'tree' || s.algorithm === 'pillar') st.supAlgo = s.algorithm;
+    st.supOver = clamp(numOr(s.overhang_deg, st.supOver), 10, 80);
+    st.supSpace = clamp(numOr(s.spacing_mm, st.supSpace), 1, 10);
+    st.supMargin = clamp(numOr(s.foot_margin_mm, st.supMargin), 0.1, 5);
+    if (typeof p.contour === 'boolean') st.contour = p.contour;
+    syncUI();
+    return true;
+  }
+
+  $('profileSelect').addEventListener('change', updateProfileButtons);
+
+  $('btnApplyProfile').addEventListener('click', function () {
+    var item = findProfile($('profileSelect').value);
+    if (!item) return;
+    if (applyProfileParams(item.params)) {
+      toast('已应用配置' + item.name + '');
+    } else {
+      toast('配置内容无效');
+    }
+    updateProfileButtons();
+  });
+
+  $('btnSaveProfile').addEventListener('click', function () {
+    if (profileBusy) return;
+    var input = $('profileName');
+    var name = input.value.trim();
+    if (name && findProfile(name) && !confirm('已存在同名配置，是否覆盖')) return;
+    setProfileBusy(true);
+    fetch('profiles/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: name, params: buildProfileParams() })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) throw new Error(j.error || '保存失败');
+      setProfileBusy(false);
+      input.value = '';
+      renderProfiles(j, j.name);
+      toast(j.overwritten ? ('已覆盖配置' + j.name + '') : ('已保存配置' + j.name + ''));
+    }).catch(function (e) {
+      setProfileBusy(false);
+      toast('保存配置失败：' + (e && e.message ? e.message : e), 4200);
+    });
+  });
+
+  $('profileName').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      $('btnSaveProfile').click();
+    }
+  });
+
+  $('btnDeleteProfile').addEventListener('click', function () {
+    var name = $('profileSelect').value;
+    var item = findProfile(name);
+    if (!item || profileBusy) return;
+    if (!confirm('删除参数配置' + name + '？此操作不可撤销')) return;
+    setProfileBusy(true);
+    fetch('profiles/delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: name })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) throw new Error(j.error || '删除失败');
+      setProfileBusy(false);
+      renderProfiles(j, '');
+      toast('已删除配置' + name + '');
+    }).catch(function (e) {
+      setProfileBusy(false);
+      toast('删除配置失败：' + (e && e.message ? e.message : e), 4200);
+    });
+  });
+
+  loadProfiles();
+
+  // ============================================================
+  // 保存 / 取消
+  // ============================================================
+  function buildCfg() {
+    var cfg = buildProfileParams();
+    cfg.offset = st.off.map(function (v) { return +v.toFixed(3); });
+    cfg.rot = st.rot.map(function (v) { return +v.toFixed(2); });
+    return cfg;
   }
 
   function setBusy(on) {
@@ -1889,7 +2139,7 @@
   }
 
   $('btnSave').addEventListener('click', function () {
-    if (!st.bbox) { toast('模型还没载入完成'); return; }
+    if (!st.bbox) { toast('模型未载入完成'); return; }
     if (!st.inside && !confirm('模型超出工作区，仍要保存吗？')) return;
     setBusy(true);
     fetch('/save', {

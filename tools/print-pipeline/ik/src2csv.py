@@ -377,7 +377,7 @@ def check_scene(scene_path):
         print('  %-20s %s 场景%s  内置%s  差 %.4f mm'
               % (name, 'OK ' if d < 1e-3 else 'DIFF', np.round(n['pos'], 3), want, d))
         ok &= d < 1e-3
-    print('  → %s' % ('内置链与场景一致 ✓' if ok else '不一致 ✗：请更新 NODE_T / TOOLS_* / NOZZLE_POS'))
+    print('  → %s' % ('内置链与场景一致' if ok else '不一致：请更新 NODE_T / TOOLS_* / NOZZLE_POS'))
     return ok
 
 
@@ -501,13 +501,13 @@ def main():
     ap.add_argument('--vel', type=float, default=1.7)
     ap.add_argument('--check-scene', default=None)
     ap.add_argument('--dry-run', action='store_true')
-    ap.add_argument('--range', default=None, help='只处理 a:b 范围内的 LIN 点（便于分段跑）')
-    ap.add_argument('--seed-in', default=None, help='从 JSON 读首帧解（分段续跑用）')
-    ap.add_argument('--seed-out', default=None, help='把末帧解写 JSON，供下一段接着跑')
+    ap.add_argument('--range', default=None, help='只处理 a:b 范围内的 LIN 点')
+    ap.add_argument('--seed-in', default=None, help='从 JSON 读首帧解')
+    ap.add_argument('--seed-out', default=None, help='把末帧解写 JSON，供下一段使用')
     ap.add_argument('--append', action='store_true', help='追加写入（不写表头）')
-    ap.add_argument('--nx-out', default=None, help='同时写 NX MCD 轨迹 CSV（t_s,q1..q6）')
-    ap.add_argument('--nx-start', type=float, default=None, help='NX 输出窗口起点（秒；缺省=全程起点）')
-    ap.add_argument('--nx-end', type=float, default=None, help='NX 输出窗口终点（秒；缺省=全程终点）')
+    ap.add_argument('--nx-out', default=None, help='写 NX MCD 轨迹 CSV（t_s,q1..q6）')
+    ap.add_argument('--nx-start', type=float, default=None, help='NX 输出窗口起点')
+    ap.add_argument('--nx-end', type=float, default=None, help='NX 输出窗口终点')
     args = ap.parse_args()
 
     base_off = np.array([float(v) for v in args.base_offset.split(',')], float)
