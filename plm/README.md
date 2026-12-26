@@ -1,65 +1,97 @@
 # plm —— 产品主数据（PLM 的"数据库"层）
 
 > 一句话：**一件（或一个装配体）一份 YAML**；YAML 是机器可读的源，`generated/` 里的表和图都由脚本派生，不手写。
-> 2026-12-26 起按学员校对后的口径：去掉 `print_profile`（打印参数归 print-pipeline 管）；新增 `number`（数量）；`type` 增加 `mbdpart`。
+> 更新 2026-12-27（P5 后）：`print_profiles.yml` 已移交 print-pipeline 并从 `plm/` 删除（字段 `print_profile` 自 2026-12-26 起不在主数据里）；新增 `assets.yml`、`requirements.csv`；索引器升到 v5（`registry` / `requirements` 两表）。
 
 ## 目录
 
-| 路径 | 内容 |
-|---|---|
-| `parts/<ID>.yml` | 零件/装配体主数据（文件名 = `id`） |
-| `parts/_review.csv` | 人工校对表（唯一手写入口；`rebuild`/`apply` 读它；**不入库**） |
-| `changes/CHG-*.md` | 变更记录（一次变更一份；P4 起由 `plm.ps1 change finish` 生成） |
-| `baselines/BL-*.yaml` | 基线清单（打 tag 时生成：全部 id + rev + 模型 sha256） |
-| `generated/` | 派生：partmaster.csv / bom.csv / kanban.html（不入库） |
-| `data_lineage.md` | 参数血缘（贯穿证据） |
-| `requirements.csv` | 需求 → 零件 |
-| `print_profiles.yml` | **暂留、不引用**：打印参数移交 print-pipeline 负责（PLM 不校验它） |
+| 路径 | 内容 | 入库？ |
+|---|---|---|
+| `parts/<ID>.yml` | 零件/装配体主数据（文件名 = `id`，**63 份**） | ✅ |
+| `parts/_review.csv` | 人工校对表（yamlkit review 导出；**不是主数据**） | ❌ 忽略 |
+| `assets.yml` | 系统/软件资产登记（**11 项**：Unity、PLC、MCD导出、MBD、print-pipeline、plm工具、HMI(pending)、docs、report、experiments、old） | ✅ |
+| `requirements.csv` | 需求 → 零件 → 证据（**10 条**，6 列：`req_id,requirement,source,part_no,evidence,status`；`part_no` 可为空=系统级） | ✅ |
+| `data_lineage.md` | 核心参数血缘（7 个参数；v3 按梯形图核实温度/频率行） | ✅ |
+| `changes/CHG-YYYYMMDD-NN.md` | 变更记录（`plm.ps1 change finish` 生成；`-aborted.md` = 放弃记录） | ✅ |
+| `baselines/BL-vX.Y.yaml` | 基线清单（`plm.ps1 baseline` 生成：全部 id/name/type/rev/status/number + 模型 sha256） | ✅ |
+| `generated/` | 派生：`partmaster.csv`、`bom.csv`、`bom_flat.csv`、`plm_index.sqlite`、`kanban.html` | ❌ 忽略，随时重生成 |
 
-## 字段（v2）
+## 字段（parts v2）
 
 | 字段 | 说明 |
 |---|---|
 | `id` | 零件号 `PREFIX-NNN`；前缀：`ASM` 装配体 / `EXE` 执行端件 / `FSU` 送料供料单元件 / `LIN` 库卡机械臂段件 / `REU` 跨装配复用件；**发号后不改** |
-| `name` | 名称（与 CAD 文件主干名一致；改名须同步改 CAD，否则 rebuild 会报"缺模型"） |
-| `type` | `part` / `mbdpart`（有关键 MBD 标注成品）/ `assembly` |
-| `category` | `总装配体` / `子装配体LIN` / `子装配体FSU` / `子装配体EXE` / `打印件` / `CNC件` / `标准件` / `外购件`（其他值只告警） |
-| `rev` | 版次 `A01` 起；发布递增 |
+| `name` | 名称（与 CAD 文件主干名一致；改名须同步改 CAD，否则 yamlkit 报"缺模型"） |
+| `type` | `part` / `mbdpart`（有关键 MBD 标注成品，EXE-001~003）/ `assembly` |
+| `category` | `总装配体` / `子装配体LIN` / `子装配体FSU` / `子装配体EXE` / `打印件` / `CNC件` / `标准件` / `外购件` |
+| `rev` | 版次 `A01` 起；人工递增 |
 | `status` | `draft` / `in_review` / `released` / `obsolete` |
 | `owner` | 责任人（现为"团队"） |
-| `number` | 数量（整机单台用量，正整数） |
+| `number` | 整机单台用量（正整数） |
 | `material` `process` `mass_g` | 材料 / 工艺 / 质量（可空） |
-| `models.sw` | SW 设计件（cad/sw-parts/…） |
-| `models.sw_mbd` | SW MBD 标注成品（mbd/…） |
-| `models.nx` | NX 对照件（cad/nx-parts/…） |
-| `models.nx_instances` | 同件在 NX 里的多实例文件（如 L型连接件_1.._5） |
-| `children` | **只对装配体**：`{ 子件id: 数量 }`，BOM 的源（**必填**，P2 待填） |
-| `tags` | 标签（可空） |
-| `requires` | 依赖的其他件 id（可空） |
-| `refs.experiments/reports/docs` | 关联实验/报告/文档路径（可空） |
-| `notes` | 一句话说明 / 待办 |
-| `updated` | 最后人工确认日期 |
+| `models.sw` / `models.sw_mbd` / `models.nx` / `models.nx_instances` | SW 件 / MBD 成品 / NX 件 / NX 多实例（如 `L型连接件_1.._5`） |
+| `children` | **只对装配体**：`{ 子件id: 数量 }`，BOM 的唯一来源 |
+| `tags` `requires` `refs.{experiments,reports,docs}` | 可空 |
+| `notes` | 一句话说明（34 条为空，仅 warning） |
+| `updated` | 最后修改日期 |
 
-## 工具（tools/plm/yamlkit.mjs v2）
+## 工具（tools/plm/）
+
+| 工具 | 版本 | 干什么 |
+|---|---|---|
+| `yamlkit.mjs` | v2 | `rebuild [--write]`（以 `_review.csv` + 当前 CAD 重建全部 YAML；自动识别 UTF-8/GBK）· `check`（必填/枚举/路径存在/children 引用）· `review`（导出校对表）· `apply`（写回） |
+| `plm_index.mjs` | **v5** | 读 `parts/*.yml` + `assets.yml` + `requirements.csv` → 写 `generated/`：`partmaster.csv`、`bom.csv`、`bom_flat.csv`、`plm_index.sqlite`、`kanban.html`。`--check` 只校验；`--out <目录>` 换输出目录 |
+| `plm_query.mjs` | — | 对 sqlite 执行一条 SQL 并打印表格（`--db <path> "SQL"`） |
+| `plm.ps1` | P4 | 变更流程：`status · check · bom [id] · show <id> · change start/status/finish/abort · baseline -Tag rel/vX.Y` |
 
 ```powershell
-# ① 以 _review.csv（自动识别 UTF-8 / GBK）+ cad 现状 重新生成全部 YAML
-node tools\plm\yamlkit.mjs rebuild            # 演练：看将生成/删除哪些、有无缺模型/未认领的 NX
-node tools\plm\yamlkit.mjs rebuild --write    # 写盘（删掉表里没有的旧 YAML）
-node tools\plm\yamlkit.mjs check              # 校验：errors 必须 0；warnings 看一遍
-
-# ② 日常小改：改 _review.csv → apply（不动 models/children）
-node tools\plm\yamlkit.mjs review             # 从 YAML 导出 _review.csv（UTF-8 BOM）
-node tools\plm\yamlkit.mjs apply
-node tools\plm\yamlkit.mjs check
+# 日常
+node tools\plm\plm_index.mjs                 # 重建 generated/（看板/CSV/SQLite）
+node tools\plm\plm_index.mjs --check         # 校验（必须 ok:true / errors []）
+node tools\plm\plm_query.mjs --db plm\generated\plm_index.sqlite "SELECT ..."
+# 主数据校对（改 _review.csv 后）
+node tools\plm\yamlkit.mjs rebuild [--write] # 或 review → 改 → apply → check
 ```
 
-- `_review.csv` 编码：UTF-8 或 GBK 都能读（Excel 另存成 GBK 也行；不会出现上次那样的乱码/幽灵行）。
-- `rebuild` 会按 `name` 去当前 `cad/sw-parts` 找模型、按 `NX_ALIAS`（改名对照）找 NX 件；找不到会列出来。
-- `children` 目前只能在 YAML 里直接填（或按约定给表格由脚本写入）。
+### plm_index.sqlite 里的表 / 视图（schema v5）
+
+| 对象 | 说明 |
+|---|---|
+| `parts` | 63 件主数据（part_no/name/type/category/rev/status/owner/number/material/process/mass_g/notes/updated） |
+| `assets` | 每件的模型文件（part_no/role=sw\|sw_mbd\|nx\|nx_instance/path/exists_in_repo/size_bytes） |
+| `bom` | 直接装配边（parent, child, qty） |
+| `bom_flat` | 从顶层展开（root,depth,parent,child,child_name,qty_per,total_qty） |
+| `registry` | 系统/软件资产登记（来自 `assets.yml`；含 `path_exists`） |
+| `requirements` | 需求（req_id, part_no, description, source, evidence, status） |
+| `meta` | generated_at / git_head / schema_version / 计数 |
+| 视图 | `v_part_overview`（每件：资产数、断链数、子件种数/总件数、被几处引用）· `v_bom_children`（带名称）· `v_mbd_keys` · `v_requirement_trace`（需求+零件名+状态） |
+
+## 变更流程（plm.ps1，P4 起）
+
+```powershell
+pwsh -File tools\plm\plm.ps1 change start <name>      # 要求：在 main 且工作区干净 → 建并切入 change/<name>（只允许字母数字._-）
+pwsh -File tools\plm\plm.ps1 change status            # 列改动；模型变了→列出必须同步的 YAML（[已改]/[待改]/无引用→需新建）
+pwsh -File tools\plm\plm.ps1 change finish -Summary .. -Why .. -Impact .. -Verified .. [-Tag rel/vX.Y] [-Note ..]
+#   = 跑 check（不通过则停）→ git add -A → 写 plm/changes/CHG-YYYYMMDD-NN.md → commit "change: <Summary>"
+#     → 切回 main → git merge --no-ff → 删分支 →（若给 -Tag）生成 plm/baselines/BL-vX.Y.yaml → commit "release: 基线清单…" → tag
+pwsh -File tools\plm\plm.ps1 change abort -Reason ..  # 切回 main（丢弃已跟踪改动）→ 写 CHG-…-aborted.md 并提交 → 删分支（未跟踪文件保留）
+pwsh -File tools\plm\plm.ps1 baseline -Tag rel/vX.Y -Note ..   # 单独打基线（必须在 main、干净、tag 不存在、形如 rel/vN.N）
+```
+
+- `finish` 不带参数会逐项 `Read-Host` 询问；`Summary/Why/Impact` 必填。
+- 提交后 **`git push` 要单独做**；`baseline` 会产生新提交（“release: 基线清单 …”），所以推完分支再推一次；**tag 不随 `git push` 走**：`git push origin rel/vX.Y`。
+- **CHG 编号**：`CHG-YYYYMMDD-NN`（当天序号自增；abort 也占号，文件名带 `-aborted`）。
+- 基线 `BL-vX.Y.yaml` 每行：`{ id, name, type, rev, status, number, sw_sha256?, sw_mbd_sha256?, nx_sha256? }`。
+- 已发布：
+  | tag | commit | 说明 |
+  |---|---|---|
+  | `rel/v1.0` | `ae6956c` | P2：63 份 YAML + BOM children 合计 76 + ASM-005 并入 ASM-001.models.nx |
+  | `rel/v1.1` | `a730c2b` | P4 pilot：EXE-003 补 notes；`plm/changes/CHG-20261227-01.md` + `BL-v1.1.yaml` |
+  （P5：`97be51d` → 合并 `ab5e210`，`CHG-20261227-02.md`；未打 tag）
 
 ## 铁律
 
-1. **改模型必须同批改清单**（模型 → YAML `models.*` / `rev` / `notes`）。
-2. 一个事实只有一处手写：`children` 决定 BOM；`partmaster.csv`、`bom.csv` 都是派生物。
-3. 发布 = tag `rel/vX.Y` + `baselines/BL-*.yaml`；`status: released` 只是声明。
+1. **改模型必须同批改清单**（`models.*` / `rev` / `notes`）。
+2. **一个事实只有一处手写**：BOM 只认 `children`；零件事实只在 `parts/*.yml`；资产只在 `assets.yml`；信号只在 `signals/signal_map.csv`。其他表/CSV/SQLite/看板全是派生。
+3. 发布 = tag `rel/vX.Y` + 基线清单；`status: released` 只是声明，**以 tag + BL 为准**。
+4. 待核/待定必须如实写进 `verified` / `status` / notes，核对后才改"已核"。
