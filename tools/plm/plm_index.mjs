@@ -1,273 +1,228 @@
 #!/usr/bin/env node
 /**
- * plm_index.mjs —— 从 git 仓库生成「PLM 只读索引」（SQLite）+ 追溯体检
+ * tools/plm/plm_index.mjs (v3, 2026-12-26) —— YAML 主数据 → 派生索引/视图（零依赖）
  *
- * 设计原则：
- *   1) git 是唯一真源；本脚本只读取 git 跟踪的文件与 git log，不写回仓库数据；
- *   2) 输出 SQLite（可用 DB Browser for SQLite / Grafana / metabase 直接看，
- *      也可由 CI 转成网页看板），满足大赛“构建数据库”的字面要求；
- *   3) 同时做“清单-文件”对账：manifest 里写了但仓库里没有的路径会被报出来。
+ * 输入（真源）：plm/parts/*.yml（yamlkit v2 生成的 63 份）
+ * 输出（全部派生，重生成覆盖，均可删）：
+ *   plm/generated/partmaster.csv   一行一零件（给评审/Excel）
+ *   plm/generated/bom.csv          直接装配边（parent,child,qty,...）
+ *   plm/generated/bom_flat.csv     从每个顶层装配展开的全量清单（含 total_qty）
+ *   plm/generated/plm_index.sqlite 查询库（表+视图，见 --help）
+ *   plm/generated/kanban.html      静态看板（双击打开，无外网依赖）
  *
- * 依赖：Node.js >= 22.5（使用内置 node:sqlite，零第三方依赖）
- * 用法：
- *   node tools/plm_index.mjs                    # 默认 repo=. out=plm/plm_index.sqlite
- *   node tools/plm_index.mjs --check            # 只体检，不写库；有问题 exit 1
- *   node tools/plm_index.mjs --repo . --out plm/plm_index.sqlite --parts plm/parts
- *
- * 退出码：0 正常；1 有缺失文件/清单不合规；2 运行错误。
+ * 用法（仓库根目录）：
+ *   node tools/plm/plm_index.mjs                 生成到 plm/generated/
+ *   node tools/plm/plm_index.mjs --out <目录>    生成到指定目录（测试用）
+ *   node tools/plm/plm_index.mjs --check         只校验不写盘；有错 exit 1
  */
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync, statSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { readFileSync, existsSync, mkdirSync, statSync, openSync, closeSync, mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
-const ROLES = ['source_model', 'related_mbd', 'related_sim', 'process_params', 'experiments', 'reports'];
+const REPO = process.cwd();
+const PARTS_DIR = join(REPO, 'plm', 'parts');
+const argv = process.argv.slice(2);
+const CHECK = argv.includes('--check');
+const outIdx = argv.indexOf('--out');
+const OUT = outIdx >= 0 ? argv[outIdx + 1] : join(REPO, 'plm', 'generated');
+const TODAY = new Date().toISOString();
 
-function parseArgs(argv) {
-  const a = { repo: '.', out: 'plm/plm_index.sqlite', parts: 'plm/parts', check: false };
-  for (let i = 2; i < argv.length; i++) {
-    const k = argv[i];
-    if (k === '--repo') a.repo = argv[++i];
-    else if (k === '--out') a.out = argv[++i];
-    else if (k === '--parts') a.parts = argv[++i];
-    else if (k === '--check') a.check = true;
-    else if (k === '--help' || k === '-h') { console.log(readFileSync(new URL(import.meta.url)).toString().split('*/')[0]); process.exit(0); }
-    else { console.error(`未知参数: ${k}`); process.exit(2); }
-  }
-  return a;
-}
+const OK_TYPES = ['part', 'mbdpart', 'assembly'];
 
-/**
- * 运行 git 并捕获 stdout。
- * 用“临时文件 + 文件描述符”而非管道：某些受限环境（企业策略 / DSH 沙箱）
- * 会禁止子进程创建命名管道，spawnSync(stdio:'pipe') 直接 EPERM；
- * 写文件描述符的方式在这些环境里仍可用（本仓库实测）。
- */
-function git(repo, args) {
-  const dir = mkdtempSync(join(tmpdir(), 'plm-index-'));
-  const f = join(dir, 'out.txt');
-  const fd = openSync(f, 'w+');
-  let r;
-  try {
-    r = spawnSync('git', args, { cwd: repo, stdio: ['ignore', fd, fd] });
-  } finally {
-    closeSync(fd);
-  }
-  const out = readFileSync(f, 'utf8');
-  try { rmSync(dir, { recursive: true, force: true }); } catch { /* 忽略清理失败 */ }
-  if (r.error) throw r.error;
-  if (r.status !== 0) {
-    const e = new Error(`git ${args.join(' ')} 失败(status=${r.status}): ${out.trim()}`);
-    e.status = r.status;
-    throw e;
-  }
-  return out.trim();
-}
-
-function splitFrontMatter(text) {
-  const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-  return m ? m[1] : null;
-}
-
-/** 极简 YAML front-matter 解析：只支持 key: value、[a, b]、"- " 列表 */
-function parseFM(fm) {
-  const obj = {};
-  let current = null;
-  for (const raw of fm.split(/\r?\n/)) {
-    const line = raw.replace(/\t/g, '  ');
+function parse(text) {
+  const o = { models: {}, refs: {}, children: {} };
+  let sect = null;
+  const j = (s) => { try { return JSON.parse(s); } catch { return s; } };
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trimEnd();
     if (!line.trim() || line.trim().startsWith('#')) continue;
-    const listItem = line.match(/^\s*-\s+(.*)$/);
-    if (listItem && current) {
-      if (!Array.isArray(obj[current])) obj[current] = [];
-      obj[current].push(unquote(listItem[1]));
-      continue;
-    }
-    const kv = line.match(/^([A-Za-z_][\w-]*)\s*:\s*(.*)$/);
-    if (!kv) continue;
-    const key = kv[1];
-    let val = kv[2].trim();
-    if (val === '') { obj[key] = []; current = key; continue; }
-    if (val.startsWith('[') && val.endsWith(']')) {
-      obj[key] = val.slice(1, -1).split(',').map(s => unquote(s.trim())).filter(Boolean);
-    } else {
-      obj[key] = unquote(val);
-      current = null;
+    if (!line.startsWith(' ')) {
+      const i = line.indexOf(':'); if (i < 0) continue;
+      const k = line.slice(0, i).trim(), v = line.slice(i + 1).trim();
+      if (v === '') { sect = k; continue; }
+      sect = null; o[k] = j(v);
+    } else if (sect) {
+      const i = line.indexOf(':'); if (i < 0) continue;
+      o[sect][line.slice(0, i).trim()] = j(line.slice(i + 1).trim());
     }
   }
-  return obj;
+  if (o.number !== undefined && /^\d+$/.test(String(o.number))) o.number = parseInt(o.number, 10);
+  return o;
 }
 
-function unquote(s) {
-  s = s.trim();
-  if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) return s.slice(1, -1);
-  return s;
-}
-
-function validate(m, warnings) {
-  const errs = [];
-  for (const k of ['part_no', 'name', 'rev', 'owner', 'status', 'source_model']) {
-    if (m[k] === undefined || m[k] === '' || (Array.isArray(m[k]) && m[k].length === 0)) errs.push(`缺字段 ${k}`);
-  }
-  if (m.part_no && !/^[A-Z]{2,4}-[0-9]{3,4}$/.test(String(m.part_no))) errs.push(`part_no 格式不合规: ${m.part_no}`);
-  if (m.rev && !/^[A-Z][0-9]{2}$/.test(String(m.rev))) errs.push(`rev 格式不合规: ${m.rev}`);
-  if (m.status && !['draft', 'in_review', 'released', 'obsolete'].includes(m.status)) errs.push(`status 非法: ${m.status}`);
-  for (const r of ['related_mbd', 'related_sim', 'process_params', 'experiments', 'reports']) {
-    if (m[r] !== undefined && !Array.isArray(m[r])) errs.push(`${r} 应为数组`);
-  }
-  if (!m.notes) warnings.push('notes 为空（评审会问“为什么改”）');
-  return errs;
-}
-
-function lastCommit(repo, path) {
+function git(args) {
   try {
-    const out = git(repo, ['log', '-1', '--format=%h%x09%an%x09%aI', '--', path]);
-    if (!out) return { last_commit: null, last_author: null, last_date: null };
-    const [h, an, ai] = out.split('\t');
-    return { last_commit: h, last_author: an, last_date: ai };
-  } catch {
-    return { last_commit: null, last_author: null, last_date: null };
-  }
+    const r = spawnSync('git', args, { cwd: REPO, encoding: 'utf8' });
+    return r.status === 0 ? r.stdout.trim() : '';
+  } catch { return ''; }
 }
 
-function main() {
-  const args = parseArgs(process.argv);
-  const repo = resolve(args.repo);
-  const outPath = resolve(repo, args.out);
-  const partsDir = args.parts.replace(/\/+$/, '');
-  if (!existsSync(join(repo, '.git'))) { console.error(`不是 git 仓库: ${repo}`); process.exit(2); }
+const files = existsSync(PARTS_DIR) ? readdirSync(PARTS_DIR).filter((f) => f.endsWith('.yml') && !f.startsWith('_')).sort() : [];
+const parts = files.map((f) => ({ file: f, ...parse(readFileSync(join(PARTS_DIR, f), 'utf8')) }));
+const byId = new Map(parts.map((p) => [p.id, p]));
 
-  const tracked = new Set(git(repo, ['ls-files']).split('\n').filter(Boolean).map(s => s.replace(/\\/g, '/')));
-  const partFiles = [...tracked].filter(p => p.startsWith(partsDir + '/') && p.endsWith('.md') && !p.split('/').pop().startsWith('_')).sort();  // [教练补丁] 跳过 _TEMPLATE.md 等以 _ 开头的模板文件，否则模板里的占位值会被当成违规清单
-  if (partFiles.length === 0) { console.error(`在 ${partsDir}/ 下没有找到已被 git 跟踪的 .md manifest`); process.exit(2); }
-
-  const parts = [];
-  const assets = [];
-  const missing = [];
-  const violations = [];
-  const warnings = [];
-
-  for (const pf of partFiles) {
-    const text = readFileSync(join(repo, pf), 'utf8');
-    const fm = splitFrontMatter(text);
-    if (!fm) { violations.push({ file: pf, errors: ['没有 YAML front-matter（--- ... ---）'] }); continue; }
-    const m = parseFM(fm);
-    const errs = validate(m, warnings);
-    if (errs.length) violations.push({ file: pf, part_no: m.part_no || null, errors: errs });
-    if (!m.part_no) continue;
-    parts.push({
-      part_no: m.part_no, name: m.name || '', rev: m.rev || '', owner: m.owner || '',
-      status: m.status || '', manifest_path: pf, notes: m.notes || '',
-    });
-    for (const role of ROLES) {
-      const v = m[role];
-      if (v === undefined) continue;
-      const list = Array.isArray(v) ? v : [v];
-      for (const p of list) {
-        if (!p) continue;
-        const norm = p.replace(/\\/g, '/').replace(/\/+$/, '');
-        const isDir = tracked.has(norm) || [...tracked].some(t => t.startsWith(norm + '/'));
-        const exists = tracked.has(norm) || isDir;
-        if (!exists) missing.push({ part_no: m.part_no, role, path: norm });
-        const size = exists && tracked.has(norm) ? (() => { try { return statSync(join(repo, norm)).size; } catch { return null; } })() : null;
-        const lc = exists ? lastCommit(repo, norm) : { last_commit: null, last_author: null, last_date: null };
-        assets.push({ part_no: m.part_no, role, path: norm, exists_in_repo: exists ? 1 : 0, size_bytes: size, ...lc });
-      }
-    }
+// ---------- 校验 ----------
+const errors = [], warns = [];
+for (const p of parts) {
+  const E = (m) => errors.push(`${p.file}: ${m}`), W = (m) => warns.push(`${p.file}: ${m}`);
+  if (p.id + '.yml' !== p.file) E(`文件名与 id 不一致：${p.id}`);
+  for (const k of ['id', 'name', 'type', 'category', 'rev', 'status', 'owner']) if (!p[k]) E(`缺字段 ${k}`);
+  if (!OK_TYPES.includes(p.type)) E(`type 非法：${p.type}`);
+  if (!['draft', 'in_review', 'released', 'obsolete'].includes(p.status)) E(`status 非法：${p.status}`);
+  if (!/^[A-Z]\d{2}$/.test(p.rev || '')) E(`rev 非法：${p.rev}`);
+  if (!Number.isInteger(p.number) || p.number < 1) E(`number 非法：${p.number}`);
+  for (const k of ['sw', 'sw_mbd', 'nx']) { const path = p.models[k]; if (path && !existsSync(join(REPO, path))) E(`models.${k} 不存在：${path}`); }
+  for (const x of p.models.nx_instances || []) if (!existsSync(join(REPO, x))) E(`nx_instances 不存在：${x}`);
+  if (!p.models.sw && !p.models.nx) E('既无 sw 也无 nx 模型');
+  for (const [cid, q] of Object.entries(p.children || {})) {
+    if (!byId.has(cid)) E(`children 引用不存在：${cid}`);
+    if (!Number.isInteger(q) || q < 1) E(`children.${cid} 数量非法：${q}`);
   }
-
-  // 可选：读取 plm/bom.csv（parent,child,qty）
-  let bom = [];
-  const bomPath = 'plm/bom.csv';
-  if (tracked.has(bomPath)) {
-    const rows = readFileSync(join(repo, bomPath), 'utf8').split(/\r?\n/).filter(l => l.trim() && !l.startsWith('#'));
-    for (const row of rows.slice(1)) {
-      const c = row.split(',').map(s => s.trim());
-      if (c[0]) bom.push({ parent: c[0], child: c[1], qty: Number(c[2]) || 1 });
-    }
-  }
-
-  // 可选：读取 plm/requirements.csv（req_id,part_no,description）：需求→零件
-  let reqs = [];
-  const reqPath = 'plm/requirements.csv';
-  if (tracked.has(reqPath)) {
-    const rows = readFileSync(join(repo, reqPath), 'utf8').split(/\r?\n/).filter(l => l.trim() && !l.startsWith('#'));
-    for (const row of rows.slice(1)) {
-      const c = row.split(',').map(s => s.trim());
-      if (c[0] && c[1]) reqs.push({ req_id: c[0], part_no: c[1], description: c.slice(2).join(',') });
-    }
-  }
-
-  let head = '(no commits)';
-  try { head = git(repo, ['rev-parse', '--short', 'HEAD']); } catch { /* 空仓库 */ }
-  const now = new Date().toISOString();
-  const summary = {
-    ok: missing.length === 0 && violations.length === 0,
-    repo, head, parts: parts.length, assets: assets.length, bom_rows: bom.length, req_rows: reqs.length,
-    missing, violations, warnings, out: args.check ? null : outPath, generated_at: now,
-  };
-
-  if (!args.check) {
-    mkdirSync(dirname(outPath), { recursive: true });
-    const db = new DatabaseSync(outPath);
-    db.exec(`
-      PRAGMA journal_mode=WAL;
-      CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
-      CREATE TABLE IF NOT EXISTS parts (
-        part_no TEXT PRIMARY KEY, name TEXT NOT NULL, rev TEXT NOT NULL,
-        owner TEXT, status TEXT CHECK (status IN ('draft','in_review','released','obsolete')),
-        manifest_path TEXT NOT NULL, notes TEXT
-      );
-      CREATE TABLE IF NOT EXISTS assets (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        part_no TEXT NOT NULL REFERENCES parts(part_no),
-        role TEXT NOT NULL,
-        path TEXT NOT NULL,
-        exists_in_repo INTEGER NOT NULL,
-        size_bytes INTEGER,
-        last_commit TEXT, last_author TEXT, last_date TEXT
-      );
-      CREATE TABLE IF NOT EXISTS bom (
-        parent TEXT NOT NULL, child TEXT NOT NULL, qty INTEGER NOT NULL DEFAULT 1,
-        PRIMARY KEY (parent, child)
-      );
-      CREATE TABLE IF NOT EXISTS requirements (
-        req_id TEXT NOT NULL, part_no TEXT NOT NULL, description TEXT,
-        PRIMARY KEY (req_id, part_no)
-      );
-      CREATE VIEW IF NOT EXISTS v_part_overview AS
-        SELECT p.part_no, p.name, p.rev, p.status, p.owner,
-               COUNT(a.id) AS asset_count,
-               SUM(CASE WHEN a.exists_in_repo = 0 THEN 1 ELSE 0 END) AS broken_links,
-               MAX(a.last_date) AS last_change
-        FROM parts p LEFT JOIN assets a ON a.part_no = p.part_no
-        GROUP BY p.part_no;
-      CREATE VIEW IF NOT EXISTS v_requirement_trace AS
-        SELECT r.req_id, r.description, r.part_no, p.name, p.status, p.rev
-        FROM requirements r LEFT JOIN parts p ON p.part_no = r.part_no;
-    `);
-    db.exec('DELETE FROM parts; DELETE FROM assets; DELETE FROM bom; DELETE FROM requirements; DELETE FROM meta;');
-    const insPart = db.prepare('INSERT INTO parts (part_no,name,rev,owner,status,manifest_path,notes) VALUES (?,?,?,?,?,?,?)');
-    const insAsset = db.prepare(`INSERT INTO assets (part_no,role,path,exists_in_repo,size_bytes,last_commit,last_author,last_date)
-                                 VALUES (?,?,?,?,?,?,?,?)`);
-    const insBom = db.prepare('INSERT OR REPLACE INTO bom (parent,child,qty) VALUES (?,?,?)');
-    const insReq = db.prepare('INSERT OR REPLACE INTO requirements (req_id,part_no,description) VALUES (?,?,?)');
-    const insMeta = db.prepare('INSERT OR REPLACE INTO meta (key,value) VALUES (?,?)');
-    for (const p of parts) insPart.run(p.part_no, p.name, p.rev, p.owner, p.status, p.manifest_path, p.notes);
-    for (const a of assets) insAsset.run(a.part_no, a.role, a.path, a.exists_in_repo, a.size_bytes, a.last_commit, a.last_author, a.last_date);
-    for (const b of bom) insBom.run(b.parent, b.child, b.qty);
-    for (const r of reqs) insReq.run(r.req_id, r.part_no, r.description);
-    for (const [k, v] of Object.entries({ generated_at: now, git_head: head, schema_version: '1' })) insMeta.run(k, v);
-    db.close();
-  }
-
-  console.log(JSON.stringify(summary, null, 2));
-  process.exit(summary.ok ? 0 : 1);
+  if (p.type !== 'assembly' && Object.keys(p.children || {}).length) W('非 assembly 却有 children');
+  if (!p.notes) W('notes 为空');
 }
 
-try {
-  main();
-} catch (e) {
-  console.error('plm_index 运行失败:', e && e.stack ? e.stack : e);
-  process.exit(2);
+// ---------- BOM 展开 ----------
+const bom = [];
+for (const p of parts) for (const [cid, q] of Object.entries(p.children || {})) if (byId.has(cid)) bom.push({ parent: p.id, child: cid, qty: q });
+const referenced = new Set(bom.map((e) => e.child));
+const roots = parts.filter((p) => p.type === 'assembly' && !referenced.has(p.id)).map((p) => p.id).sort();
+const flat = [];
+function walk(root, p, qtyPer, total, depth, path, chain) {
+  for (const [cid, q] of Object.entries(p.children || {})) {
+    const c = byId.get(cid); if (!c) continue;
+    const t = total * q;
+    flat.push({ root, depth, parent: p.id, child: cid, child_name: c.name, qty_per: q, total_qty: t, path: path + ' > ' + cid + (q > 1 ? ' ×' + q : '') });
+    if (chain.has(cid)) { errors.push(`BOM 循环：${root} 里再次遇到 ${cid}`); continue; }
+    if (c.type === 'assembly') walk(root, c, q, t, depth + 1, path + ' > ' + cid, new Set([...chain, cid]));
+  }
 }
+for (const r of roots) walk(r, byId.get(r) || {}, 1, 1, 1, r, new Set([r]));
+
+const summary = {
+  ok: errors.length === 0,
+  parts: parts.length,
+  by_type: Object.fromEntries([...new Set(parts.map((p) => p.type))].map((t) => [t, parts.filter((p) => p.type === t).length])),
+  by_category: Object.fromEntries([...new Set(parts.map((p) => p.category))].map((t) => [t, parts.filter((p) => p.category === t).length])),
+  bom_edges: bom.length,
+  roots,
+  flat_rows: flat.length,
+  errors, warnings: warns.length,
+};
+console.log(JSON.stringify(summary, null, 1));
+if (CHECK) process.exit(errors.length ? 1 : 0);
+if (errors.length) { console.error('校验有错，不写盘。'); process.exit(1); }
+
+// ---------- 写派生文件 ----------
+mkdirSync(OUT, { recursive: true });
+const esc = (v) => { v = v === null || v === undefined ? '' : String(v); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+const toCsv = (rows) => '\uFEFF' + rows.map((r) => r.map(esc).join(',')).join('\r\n') + '\r\n';
+
+const partRows = [['part_no', 'name', 'type', 'category', 'rev', 'status', 'owner', 'number', 'material', 'process', 'sw_model', 'sw_mbd_model', 'nx_model', 'nx_instances', 'children', 'tags', 'updated', 'notes']];
+for (const p of parts) partRows.push([p.id, p.name, p.type, p.category, p.rev, p.status, p.owner, p.number, p.material, p.process, p.models.sw, p.models.sw_mbd, p.models.nx, (p.models.nx_instances || []).join(';'), Object.entries(p.children || {}).map(([k, v]) => `${k}:${v}`).join(';'), (p.tags || []).join(';'), p.updated, p.notes]);
+writeFileSync(join(OUT, 'partmaster.csv'), toCsv(partRows), 'utf8');
+
+const bomRows = [['parent', 'parent_name', 'child', 'child_name', 'qty']];
+for (const e of bom) bomRows.push([e.parent, byId.get(e.parent)?.name || '', e.child, byId.get(e.child)?.name || '', e.qty]);
+writeFileSync(join(OUT, 'bom.csv'), toCsv(bomRows), 'utf8');
+
+const flatRows = [['root', 'root_name', 'depth', 'parent', 'child', 'child_name', 'qty_per', 'total_qty', 'path']];
+for (const f of flat) flatRows.push([f.root, byId.get(f.root)?.name || '', f.depth, f.parent, f.child, f.child_name, f.qty_per, f.total_qty, f.path]);
+writeFileSync(join(OUT, 'bom_flat.csv'), toCsv(flatRows), 'utf8');
+
+// ---------- SQLite ----------
+const dbPath = join(OUT, 'plm_index.sqlite');
+for (const ext of ['', '-wal', '-shm', '-journal']) { try { if (existsSync(dbPath + ext)) rmSync(dbPath + ext); } catch {} }
+const db = new DatabaseSync(dbPath);
+db.exec(`
+PRAGMA journal_mode=DELETE;
+CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE parts(part_no TEXT PRIMARY KEY, name TEXT NOT NULL, type TEXT NOT NULL, category TEXT, rev TEXT, status TEXT, owner TEXT, number INTEGER, material TEXT, process TEXT, mass_g REAL, notes TEXT, updated TEXT);
+CREATE TABLE assets(id INTEGER PRIMARY KEY AUTOINCREMENT, part_no TEXT NOT NULL, role TEXT NOT NULL, kind TEXT, path TEXT NOT NULL, exists_in_repo INTEGER NOT NULL, size_bytes INTEGER);
+CREATE TABLE bom(parent TEXT NOT NULL, child TEXT NOT NULL, qty INTEGER NOT NULL, PRIMARY KEY(parent, child));
+CREATE TABLE bom_flat(root TEXT NOT NULL, depth INTEGER, parent TEXT, child TEXT, child_name TEXT, qty_per INTEGER, total_qty INTEGER);
+CREATE VIEW v_part_overview AS
+  SELECT p.part_no, p.name, p.type, p.category, p.rev, p.status, p.owner, p.number,
+         (SELECT COUNT(*) FROM assets a WHERE a.part_no = p.part_no) AS asset_count,
+         (SELECT COALESCE(SUM(a.exists_in_repo = 0),0) FROM assets a WHERE a.part_no = p.part_no) AS broken_links,
+         (SELECT COUNT(*) FROM bom b WHERE b.parent = p.part_no) AS child_kinds,
+         (SELECT COALESCE(SUM(b.qty),0) FROM bom b WHERE b.parent = p.part_no) AS child_qty,
+         (SELECT COUNT(*) FROM bom b WHERE b.child = p.part_no) AS used_in
+  FROM parts p;
+CREATE VIEW v_bom_children AS
+  SELECT b.parent AS parent_no, pp.name AS parent_name, b.child AS child_no, cp.name AS child_name, b.qty
+  FROM bom b JOIN parts pp ON pp.part_no=b.parent JOIN parts cp ON cp.part_no=b.child;
+CREATE VIEW v_mbd_keys AS SELECT part_no, name, rev, status, number, notes FROM parts WHERE type='mbdpart';
+`);
+const insP = db.prepare('INSERT INTO parts VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)');
+for (const p of parts) insP.run(p.id, p.name, p.type, p.category || '', p.rev, p.status, p.owner, p.number, p.material || '', p.process || '', p.mass_g ?? null, p.notes || '', p.updated || '');
+const insA = db.prepare('INSERT INTO assets(part_no, role, kind, path, exists_in_repo, size_bytes) VALUES (?,?,?,?,?,?)');
+for (const p of parts) {
+  for (const k of ['sw', 'sw_mbd', 'nx']) {
+    const path = p.models[k]; if (!path) continue;
+    const exists = existsSync(join(REPO, path));
+    insA.run(p.id, k, p.type, path, exists ? 1 : 0, exists ? statSync(join(REPO, path)).size : null);
+  }
+  for (const path of p.models.nx_instances || []) {
+    const exists = existsSync(join(REPO, path));
+    insA.run(p.id, 'nx_instance', 'part', path, exists ? 1 : 0, exists ? statSync(join(REPO, path)).size : null);
+  }
+}
+const insB = db.prepare('INSERT OR REPLACE INTO bom VALUES (?,?,?)');
+for (const e of bom) insB.run(e.parent, e.child, e.qty);
+const insF = db.prepare('INSERT INTO bom_flat(root, depth, parent, child, child_name, qty_per, total_qty) VALUES (?,?,?,?,?,?,?)');
+for (const f of flat) insF.run(f.root, f.depth, f.parent, f.child, f.child_name, f.qty_per, f.total_qty);
+const insM = db.prepare('INSERT OR REPLACE INTO meta VALUES (?,?)');
+for (const [k, v] of Object.entries({ generated_at: TODAY, git_head: git(['rev-parse', '--short', 'HEAD']), schema_version: '3', parts: String(parts.length), bom_edges: String(bom.length) })) insM.run(k, v);
+db.close();
+
+// ---------- 静态看板 ----------
+const H = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const html = [];
+html.push('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>AMX-DT PLM 看板</title>');
+html.push('<style>body{font-family:system-ui,"Microsoft YaHei",sans-serif;margin:0;background:#f6f7f9;color:#222}header{background:#1f2937;color:#fff;padding:16px 24px}h1{font-size:20px;margin:0 0 4px}small{opacity:.75}main{padding:16px 24px}.grid{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 18px}.card{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:10px 14px;min-width:110px}.card b{display:block;font-size:20px}table{border-collapse:collapse;width:100%;background:#fff;font-size:13px}th,td{border-bottom:1px solid #e5e7eb;padding:5px 8px;text-align:left;vertical-align:top}th{background:#f3f4f6;position:sticky;top:0}.tag{display:inline-block;background:#eef2ff;border-radius:4px;padding:0 6px;margin:0 2px 2px 0;font-size:12px}.muted{color:#888}input{padding:6px 10px;width:320px;margin-bottom:8px}ul.tree{list-style:none;padding-left:18px;margin:4px 0}details{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:8px 12px;margin:8px 0}.bomroot{margin-top:16px}#q{max-width:100%}code{background:#eef0f3;padding:0 4px;border-radius:3px}</style>');
+html.push('<header><h1>AMX-DT · PLM 看板（由 plm/parts/*.yml 派生）</h1><small>generated ' + H(TODAY) + ' · git ' + H(git(['rev-parse', '--short', 'HEAD']) || '?') + ' · 源：plm/parts • 工具：tools/plm/plm_index.mjs</small></header><main>');
+const cnt = (arr, f) => arr.reduce((m, x) => (m[f(x)] = (m[f(x)] || 0) + 1, m), {});
+const bt = cnt(parts, (p) => p.type), bc = cnt(parts, (p) => p.category);
+html.push('<div class="grid">');
+html.push(`<div class="card"><b>${parts.length}</b>零件/装配体</div>`);
+for (const [k, v] of Object.entries(bt)) html.push(`<div class="card"><b>${v}</b>type: ${H(k)}</div>`);
+html.push(`<div class="card"><b>${bom.length}</b>BOM 直接边</div><div class="card"><b>${flat.length}</b>展平行</div>`);
+html.push('</div><div class="grid">');
+for (const [k, v] of Object.entries(bc)) html.push(`<div class="card"><b>${v}</b>${H(k)}</div>`);
+html.push('</div>');
+
+html.push('<h3>全量主数据</h3><input id="q" placeholder="筛选：id / 名称 / 分类 / 备注 / 状态…"><table id="pt"><thead><tr><th>id</th><th>名称</th><th>类型</th><th>分类</th><th>版次</th><th>状态</th><th>数量</th><th>模型(sw/mbd/nx)</th><th>备注</th></tr></thead><tbody>');
+for (const p of parts) {
+  const flags = [p.models.sw ? 'SW' : '', p.models.sw_mbd ? 'MBD' : '', p.models.nx ? 'NX' : '', (p.models.nx_instances || []).length ? 'NXinst×' + p.models.nx_instances.length : ''].filter(Boolean).map((x) => `<span class="tag">${H(x)}</span>`).join('');
+  html.push(`<tr data-k="${H([p.id, p.name, p.category, p.type, p.status, p.notes, (p.tags || []).join(' ')].join(' '))}"><td><code>${H(p.id)}</code></td><td>${H(p.name)}</td><td>${H(p.type)}</td><td>${H(p.category)}</td><td>${H(p.rev)}</td><td>${H(p.status)}</td><td>${p.number ?? ''}</td><td>${flags}</td><td>${H(p.notes || '')}</td></tr>`);
+}
+html.push('</tbody></table>');
+
+html.push('<h3>BOM 树（从顶层装配展开，×N = 直接子件用量，合计 = 连乘）</h3>');
+function tree(id, mult, seen) {
+  const p = byId.get(id); if (!p) return '';
+  const kids = Object.entries(p.children || {});
+  if (!kids.length) return '';
+  let s = '<ul class="tree">';
+  for (const [cid, q] of kids) {
+    const c = byId.get(cid); if (!c) continue;
+    const t = mult * q;
+    s += `<li><code>${H(cid)}</code> ${H(c.name)} <span class="muted">× ${q}${t > q ? '（全机 ' + t + '）' : ''}</span>`;
+    if (c.type === 'assembly' && !seen.has(cid)) s += tree(cid, t, new Set([...seen, cid]));
+    s += '</li>';
+  }
+  return s + '</ul>';
+}
+for (const r of roots) { const p = byId.get(r); html.push(`<details open><summary><b>${H(r)} ${H(p?.name || '')}</b> <span class="muted">— 子件合计 ${Object.values(p?.children || {}).reduce((a, b) => a + b, 0)} 件</span></summary>${tree(r, 1, new Set([r]))}</details>`); }
+
+html.push('<h3>关键件（mbdpart / 有 MBD 标注成品）</h3><table><thead><tr><th>id</th><th>名称</th><th>版次</th><th>状态</th><th>MBD 文件</th><th>备注</th></tr></thead><tbody>');
+for (const p of parts.filter((x) => x.type === 'mbdpart')) html.push(`<tr><td><code>${H(p.id)}</code></td><td>${H(p.name)}</td><td>${H(p.rev)}</td><td>${H(p.status)}</td><td>${H(p.models.sw_mbd || '')}</td><td>${H(p.notes || '')}</td></tr>`);
+html.push('</tbody></table>');
+html.push('<script>const q=document.getElementById("q");q.addEventListener("input",()=>{const v=q.value.trim().toLowerCase();document.querySelectorAll("#pt tbody tr").forEach(tr=>{tr.style.display=!v||tr.dataset.k.toLowerCase().includes(v)?"":"none"})});</script>');
+html.push('</main></html>');
+writeFileSync(join(OUT, 'kanban.html'), html.join('\n'), 'utf8');
+
+console.log(`\n写出：\n  ${join(OUT, 'partmaster.csv')} (${parts.length} 行)\n  ${join(OUT, 'bom.csv')} (${bom.length} 行)\n  ${join(OUT, 'bom_flat.csv')} (${flat.length} 行)\n  ${dbPath}\n  ${join(OUT, 'kanban.html')}`);
+console.log('查询示例：node tools\\plm\\plm_query.mjs --db plm\\generated\\plm_index.sqlite "SELECT part_no,name,category,number FROM parts WHERE type=\'mbdpart\'"');
