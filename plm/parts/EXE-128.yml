@@ -1,0 +1,26 @@
+# PLM 主数据（tools/plm/yamlkit.mjs v2 生成/维护）
+id: "EXE-128"
+name: "标准件-GB╱T 292-2007[锁口内圈型角接触球轴承[B70000C]B706 C]"
+type: "part"
+category: "标准件"
+rev: "A01"
+status: "draft"
+owner: "团队"
+number: 1
+material: ""
+process: ""
+mass_g: null
+models:
+  sw: "cad/sw-parts/标准件-GB╱T 292-2007[锁口内圈型角接触球轴承[B70000C]B706 C].SLDPRT"
+  sw_mbd: ""
+  nx: "cad/nx-parts/标准件-GB╱T 292-2007_锁口内圈型角接触球轴承_B70000C_B706 C__sldprt.prt"
+  nx_instances: []
+children: {}
+tags: []
+requires: []
+refs:
+  experiments: []
+  reports: []
+  docs: []
+notes: ""
+updated: "2026-12-26"

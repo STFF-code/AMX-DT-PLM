@@ -1,0 +1,26 @@
+# PLM 主数据（tools/plm/yamlkit.mjs v2 生成/维护）
+id: "EXE-123"
+name: "2.5cm风扇"
+type: "part"
+category: "外购件"
+rev: "A01"
+status: "draft"
+owner: "团队"
+number: 2
+material: ""
+process: ""
+mass_g: null
+models:
+  sw: "cad/sw-parts/2.5cm风扇.SLDPRT"
+  sw_mbd: ""
+  nx: "cad/nx-parts/2.5cm风扇_sldprt.prt"
+  nx_instances: ["cad/nx-parts/2.5cm风扇_1_sldprt.prt"]
+children: {}
+tags: []
+requires: []
+refs:
+  experiments: []
+  reports: []
+  docs: []
+notes: ""
+updated: "2026-12-26"

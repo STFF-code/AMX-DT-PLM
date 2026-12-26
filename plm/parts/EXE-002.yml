@@ -1,0 +1,26 @@
+# PLM 主数据（tools/plm/yamlkit.mjs v2 生成/维护）
+id: "EXE-002"
+name: "双螺旋加压送料螺杆改造"
+type: "mbdpart"
+category: "CNC件"
+rev: "A01"
+status: "draft"
+owner: "团队"
+number: 1
+material: ""
+process: ""
+mass_g: null
+models:
+  sw: "cad/sw-parts/双螺旋加压送料螺杆改造.SLDPRT"
+  sw_mbd: "mbd/EXE-002_双螺旋加压送料螺杆改造.SLDPRT"
+  nx: "cad/nx-parts/双螺旋加压送料螺杆改造_sldprt.prt"
+  nx_instances: []
+children: {}
+tags: []
+requires: []
+refs:
+  experiments: []
+  reports: []
+  docs: []
+notes: "此件与锥齿轮连接旋转，承担浸润结构"
+updated: "2026-12-25"

@@ -1,0 +1,26 @@
+# PLM 主数据（tools/plm/yamlkit.mjs v2 生成/维护）
+id: "ASM-004"
+name: "库卡机械臂"
+type: "assembly"
+category: "子装配体LIN"
+rev: "A01"
+status: "draft"
+owner: "团队"
+number: 1
+material: ""
+process: ""
+mass_g: null
+models:
+  sw: "cad/sw-parts/库卡机械臂.SLDASM"
+  sw_mbd: ""
+  nx: ""
+  nx_instances: []
+children: {"LIN-001":1,"LIN-002":1,"LIN-003":1,"LIN-004":1,"LIN-005":1,"LIN-006":1,"LIN-007":1}
+tags: []
+requires: []
+refs:
+  experiments: []
+  reports: []
+  docs: []
+notes: "子件7个"
+updated: "2026-12-26"

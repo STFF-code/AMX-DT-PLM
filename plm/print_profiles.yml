@@ -1,0 +1,12 @@
+profiles:
+  standard-3d:
+    note: 默认档
+    layer_height: 0.2
+    bead: 1.5
+    hatch: 1.2
+    step: 0.76
+    fill: { type: line, spacing_mm: 1.2, angle_deg: 0, per_layer_deg: 0, density: 1, margin_mm: 0.65 }
+    support: { enabled: false, algorithm: tree, overhang_deg: 45, spacing_mm: 3, foot_margin_mm: 1 }
+    contour: true
+  none:
+    note: 非 3D 打印件

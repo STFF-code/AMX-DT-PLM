@@ -1,0 +1,26 @@
+# PLM 主数据（tools/plm/yamlkit.mjs v2 生成/维护）
+id: "EXE-115"
+name: "喷头改造（无溢流阀）"
+type: "part"
+category: "CNC件"
+rev: "A01"
+status: "draft"
+owner: "团队"
+number: 1
+material: ""
+process: ""
+mass_g: null
+models:
+  sw: "cad/sw-parts/喷头改造（无溢流阀）.SLDPRT"
+  sw_mbd: ""
+  nx: "cad/nx-parts/喷头改造（无溢流阀）_sldprt.prt"
+  nx_instances: []
+children: {}
+tags: []
+requires: []
+refs:
+  experiments: []
+  reports: []
+  docs: []
+notes: "构成熔腔"
+updated: "2026-12-26"

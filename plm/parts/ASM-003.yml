@@ -1,0 +1,26 @@
+# PLM 主数据（tools/plm/yamlkit.mjs v2 生成/维护）
+id: "ASM-003"
+name: "执行端含滚轮版"
+type: "assembly"
+category: "子装配体EXE"
+rev: "A01"
+status: "draft"
+owner: "团队"
+number: 1
+material: ""
+process: ""
+mass_g: null
+models:
+  sw: "cad/sw-parts/执行端含滚轮版.SLDASM"
+  sw_mbd: ""
+  nx: "cad/nx-parts/装配体滚轮版_sldasm.prt"
+  nx_instances: []
+children: {"REU-001":1,"EXE-001":1,"EXE-002":1,"EXE-003":2,"EXE-101":4,"EXE-102":4,"EXE-103":2,"EXE-104":1,"EXE-105":1,"EXE-106":1,"EXE-107":1,"EXE-108":2,"EXE-109":1,"EXE-110":1,"EXE-111":1,"EXE-112":1,"EXE-113":1,"EXE-114":1,"EXE-115":1,"EXE-116":1,"EXE-117":1,"EXE-118":1,"EXE-119":1,"EXE-120":1,"EXE-121":1,"EXE-122":6,"EXE-123":2,"EXE-124":1,"EXE-125":1,"EXE-126":2,"EXE-127":1,"EXE-128":1,"EXE-129":1,"EXE-130":1,"EXE-131":1,"EXE-132":1,"EXE-133":1,"EXE-134":1,"EXE-135":1,"EXE-136":1,"EXE-137":1,"EXE-138":1,"EXE-139":1,"EXE-140":1,"EXE-141":1}
+tags: []
+requires: []
+refs:
+  experiments: []
+  reports: []
+  docs: []
+notes: "子件61个，与机械臂Link6连接。对应nx内“装配体滚轮版”"
+updated: "2026-12-26"

@@ -1,0 +1,26 @@
+# PLM 主数据（tools/plm/yamlkit.mjs v2 生成/维护）
+id: "REU-001"
+name: "螺杆电机42×50"
+type: "part"
+category: "标准件"
+rev: "A01"
+status: "draft"
+owner: "团队"
+number: 2
+material: ""
+process: ""
+mass_g: null
+models:
+  sw: "cad/sw-parts/螺杆电机42×50.SLDPRT"
+  sw_mbd: ""
+  nx: "cad/nx-parts/螺杆电机42×50_sldprt.prt"
+  nx_instances: ["cad/nx-parts/螺杆电机42×50_1_sldprt.prt"]
+children: {}
+tags: []
+requires: []
+refs:
+  experiments: []
+  reports: []
+  docs: []
+notes: "同时被FSU与EXE复用"
+updated: "2026-12-26"

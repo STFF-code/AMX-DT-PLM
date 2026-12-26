@@ -1,0 +1,26 @@
+# PLM 主数据（tools/plm/yamlkit.mjs v2 生成/维护）
+id: "ASM-002"
+name: "电机驱动机构装配"
+type: "assembly"
+category: "子装配体FSU"
+rev: "A01"
+status: "draft"
+owner: "团队"
+number: 1
+material: ""
+process: ""
+mass_g: null
+models:
+  sw: "cad/sw-parts/电机驱动机构装配.SLDASM"
+  sw_mbd: ""
+  nx: "cad/nx-parts/电机驱动机构装配_sldasm.prt"
+  nx_instances: []
+children: {"REU-001":1,"FSU-001":1,"FSU-002":1,"FSU-003":1,"FSU-004":1,"FSU-005":1,"FSU-006":1,"FSU-007":1}
+tags: []
+requires: []
+refs:
+  experiments: []
+  reports: []
+  docs: []
+notes: "子件8个，固定在机械臂Link5"
+updated: "2026-12-26"

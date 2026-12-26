@@ -1,0 +1,26 @@
+# PLM 主数据（tools/plm/yamlkit.mjs v2 生成/维护）
+id: "ASM-001"
+name: "00喷头加机械臂总成"
+type: "assembly"
+category: "总装配体"
+rev: "A01"
+status: "draft"
+owner: "团队"
+number: 1
+material: ""
+process: ""
+mass_g: null
+models:
+  sw: "cad/sw-parts/00喷头加机械臂总成.SLDASM"
+  sw_mbd: ""
+  nx: "cad/nx-parts/0复合材料打印机械臂.prt"
+  nx_instances: []
+children: {"ASM-002":1,"ASM-003":1,"ASM-004":1}
+tags: []
+requires: []
+refs:
+  experiments: []
+  reports: []
+  docs: []
+notes: "子件76个，由LIN、FSU、EXE三个子装配体组成"
+updated: "2026-12-25"

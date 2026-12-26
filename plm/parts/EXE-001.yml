@@ -1,0 +1,26 @@
+# PLM 主数据（tools/plm/yamlkit.mjs v2 生成/维护）
+id: "EXE-001"
+name: "滚轮"
+type: "mbdpart"
+category: "打印件"
+rev: "A01"
+status: "draft"
+owner: "团队"
+number: 1
+material: ""
+process: ""
+mass_g: null
+models:
+  sw: "cad/sw-parts/滚轮.SLDPRT"
+  sw_mbd: "mbd/EXE-001_滚轮.SLDPRT"
+  nx: "cad/nx-parts/滚轮_sldprt.prt"
+  nx_instances: []
+children: {}
+tags: []
+requires: []
+refs:
+  experiments: []
+  reports: []
+  docs: []
+notes: "用于张紧碳纤维丝"
+updated: "2026-12-25"

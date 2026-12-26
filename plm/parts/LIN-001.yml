@@ -1,0 +1,26 @@
+# PLM 主数据（tools/plm/yamlkit.mjs v2 生成/维护）
+id: "LIN-001"
+name: "机械臂第一段"
+type: "part"
+category: "外购件"
+rev: "A01"
+status: "draft"
+owner: "团队"
+number: 1
+material: ""
+process: ""
+mass_g: null
+models:
+  sw: "cad/sw-parts/机械臂第一段.SLDPRT"
+  sw_mbd: ""
+  nx: "cad/nx-parts/执行端第一段_sldprt.prt"
+  nx_instances: []
+children: {}
+tags: []
+requires: []
+refs:
+  experiments: []
+  reports: []
+  docs: []
+notes: "库卡机械臂Link0，对应nx内“执行端*”，下同"
+updated: "2026-12-26"

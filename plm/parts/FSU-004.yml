@@ -1,0 +1,26 @@
+# PLM 主数据（tools/plm/yamlkit.mjs v2 生成/维护）
+id: "FSU-004"
+name: "angular contact ball bearings gb"
+type: "part"
+category: "标准件"
+rev: "A01"
+status: "draft"
+owner: "团队"
+number: 1
+material: ""
+process: ""
+mass_g: null
+models:
+  sw: ""
+  sw_mbd: ""
+  nx: "cad/nx-parts/angular contact ball bearings gb_sldprt.prt"
+  nx_instances: []
+children: {}
+tags: []
+requires: []
+refs:
+  experiments: []
+  reports: []
+  docs: []
+notes: "一个工具箱轴承零件，不可重命名"
+updated: "2026-12-26"

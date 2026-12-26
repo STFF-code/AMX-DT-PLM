@@ -1,0 +1,26 @@
+# PLM 主数据（tools/plm/yamlkit.mjs v2 生成/维护）
+id: "EXE-122"
+name: "L型连接件"
+type: "part"
+category: "CNC件"
+rev: "A01"
+status: "draft"
+owner: "团队"
+number: 6
+material: ""
+process: ""
+mass_g: null
+models:
+  sw: "cad/sw-parts/L型连接件.SLDPRT"
+  sw_mbd: ""
+  nx: "cad/nx-parts/L型连接件_sldprt.prt"
+  nx_instances: ["cad/nx-parts/L型连接件_1_sldprt.prt","cad/nx-parts/L型连接件_2_sldprt.prt","cad/nx-parts/L型连接件_3_sldprt.prt","cad/nx-parts/L型连接件_4_sldprt.prt","cad/nx-parts/L型连接件_5_sldprt.prt"]
+children: {}
+tags: []
+requires: []
+refs:
+  experiments: []
+  reports: []
+  docs: []
+notes: ""
+updated: "2026-12-26"
