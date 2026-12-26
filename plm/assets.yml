@@ -1,0 +1,17 @@
+# 系统 / 软件资产登记（非零件：Unity 工程、PLC 程序、工具链、文档、HMI…）
+# 由 tools/plm/plm_index.mjs 读取：校验 path 存在 → 入 plm_index.sqlite 的 registry 表 → 看板展示
+# 字段：name / kind / path / owner / status（active|pending|archived）/ notes
+# 零件（YAML 主数据）不在这里，在 plm/parts/<id>.yml
+version: 1
+assets:
+  AST-UNITY: {"name": "执行端 Unity 数字孪生工程", "kind": "unity", "path": "unity/", "owner": "团队", "status": "active", "notes": "Assets/Script 数字孪生脚本（PlcLink/PlcBevelDriver/PlcHmiBridge/PlcPrintBridge/TrajectoryPlayer…）；模型 fbx 走 LFS"}
+  AST-PLC: {"name": "打印喷头 PLC 程序（GX Works）", "kind": "plc", "path": "plc/print-head.gxw", "owner": "团队", "status": "active", "notes": "AMX-FX3U-M32MT-E；Modbus TCP 502（服务器、0 基）；两路温度 PID + 三轴脉冲"}
+  AST-MCD-EXPORT: {"name": "NX MCD 导出物（对象清单 + 信号表）", "kind": "mcd-export", "path": "nx-mcd/exports/", "owner": "团队", "status": "active", "notes": "16 刚体/12 铰链/4 固定/2 速度/6 位置/4 齿轮/6 信号；重新导出用 tools/nx/nx_mcd_export.py"}
+  AST-MBD: {"name": "MBD 标注成品三件（EXE-001/002/003）", "kind": "model-set", "path": "mbd/", "owner": "团队", "status": "active", "notes": "SW MBD 交付物；详见 mbd/README.md"}
+  AST-PIPELINE: {"name": "打印链 tools/print-pipeline（STL→KRL/轨迹 CSV→打印）", "kind": "tool", "path": "tools/print-pipeline/", "owner": "团队", "status": "active", "notes": "配置 output/config、源码 src；产物 csv/nx_traj 不入库"}
+  AST-PLM-TOOLS: {"name": "PLM 工具集（yamlkit / plm_index / plm_query / plm.ps1）", "kind": "tool", "path": "tools/plm/", "owner": "团队", "status": "active", "notes": "主数据 YAML ↔ 校验/索引/看板/变更流程"}
+  AST-HMI: {"name": "HMI 触控屏工程（未到货）", "kind": "hmi", "path": "plc/hmi/", "owner": "团队", "status": "pending", "notes": "接口已预留：M600–M603 / D7100–D7105，见 plc/hmi/README.md"}
+  AST-DOCS: {"name": "技术文档与报告骨架", "kind": "docs", "path": "docs/", "owner": "团队", "status": "active", "notes": ""}
+  AST-REPORT: {"name": "研究报告与提交材料", "kind": "report", "path": "report/", "owner": "团队", "status": "active", "notes": "第一项任务：研究报告 + 2 分钟视频"}
+  AST-EXPERIMENTS: {"name": "实验与验证产出", "kind": "experiments", "path": "experiments/", "owner": "团队", "status": "active", "notes": ""}
+  AST-ARCHIVE: {"name": "历史版本归档（不参与发布）", "kind": "archive", "path": "old/", "owner": "团队", "status": "archived", "notes": "旧版 MBD/旧 NX STEP/旧 md 清单；只读留根"}

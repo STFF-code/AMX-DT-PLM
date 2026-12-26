@@ -1,0 +1,65 @@
+signal_id,area,name,direction,modbus_type,modbus_addr,plc_device,mcd_signal,unity_member,unit,scale,meaning,source,verified
+SG-01,HMI按钮,开始送料（点动按钮；Unity 内部起保停）,HMI/MCD→PLC线圈→Unity 读,coil,600,M600,btn_feed,PlcHmiBridge.feedCoil=600,,,HMI/虚拟按钮写 1 后 Unity 读并写回 0；Unity 本地切换送料开/关（开=M10/M12=1 且 D301=D302=feedHz）,PlcHmiBridge.cs；nx-mcd/exports/signals.csv；梯形图无 M600,Unity 字段已核；MCD 地址已核对（学员 2026-12-27）
+SG-02,HMI按钮,开始运动（点动按钮）,HMI/MCD→PLC线圈→Unity 读,coil,601,M601,btn_motion,PlcHmiBridge.motionCoil=601,,,切换「运动」开/关：开=TrajectoryPlayer 继续走轨迹；关=停住保持位置,PlcHmiBridge.cs；signal.csv；梯形图无 M601,Unity 字段已核；MCD 地址已核对（学员 2026-12-27）
+SG-03,HMI按钮,停止/继续（点动按钮）,HMI/MCD→PLC线圈→Unity 读,coil,602,M602,btn_stop,PlcHmiBridge.stopCoil=602,,,切换暂停/继续；暂停=齿轮停+机械臂停（位置不复位）,PlcHmiBridge.cs；signal.csv；梯形图无 M602,Unity 字段已核；MCD 地址已核对（学员 2026-12-27）
+SG-04,HMI按钮,复位（点动按钮）,HMI/MCD→PLC线圈→Unity 读,coil,603,M603,btn_reset,PlcHmiBridge.resetCoil=603,,,清空轨迹+回初始位姿+停运动/送料（回待机）,PlcHmiBridge.cs；signal.csv；梯形图无 M603,Unity 字段已核；MCD 地址已核对（学员 2026-12-27）
+SG-05,频率,锥齿轮1频率（轴1 驱动）,Unity/MCD→PLC 写,holding,301,D301,plc_hz_drive,PlcHmiBridge.axis1FreqReg=301；PlcBevelDriver.bevelSpeedRegister=301,Hz,0.225 °/s per Hz（360/1600，bevelDegPerHz）,PLSY D301 K0 Y001 的源频率（步340）；输出脉冲 Y001,梯形图步340；PlcBevelDriver.cs；PlcHmiBridge.cs,梯形图已核＋实测（写300读回300）；MCD 地址已核对（学员 2026-12-27）
+SG-06,频率,送料齿轮2频率（轴2 送料）,Unity/MCD→PLC 写,holding,302,D302,plc_hz_feed,PlcHmiBridge.axis2FreqReg=302；PlcBevelDriver.gearSpeedRegister=302,Hz,0.225 °/s per Hz（360/1600，gearDegPerHz）,PLSY D302 K0 Y003 的源频率（步353）；输出脉冲 Y003,梯形图步353；PlcBevelDriver.cs；PlcHmiBridge.cs,梯形图已核＋实测；MCD 地址已核对（学员 2026-12-27）
+SG-07,频率,第三轴频率（轴3）,外部→PLC 写,holding,303,D303,,,Hz,,PLSY D303 K0 Y002 的源频率（由 M14 启动，步377）；程序确有第三轴；是否接线/使用待定（第二阶段）,梯形图步377,梯形图已核；是否接线/使用待定（第二阶段）
+SG-08,电机控制,轴1启动,外部→PLC,coil,10,M10,,PlcHmiBridge.axis1StartCoil=10；PlcBevelDriver.bevelRunCoil=10,bit,,步340：(M10 或 M21) 且 非M18 → PLSY D301→Y001；实测 M10=M12=1 时两轴转,梯形图步340；06-PLC 实测,梯形图已核＋实测
+SG-09,电机控制,轴1方向/使能,外部→PLC,coil,11,M11,,PlcHmiBridge.axis1EnableCoil=11,bit,,步350：(M11 或 M17) → Y005,梯形图步350,梯形图已核
+SG-10,电机控制,轴2启动,外部→PLC,coil,12,M12,,PlcHmiBridge.axis2StartCoil=12；PlcBevelDriver.gearRunCoil=12,bit,,步353：(M12 或 M21) 且 非T1 且 非M18 → PLSY D302→Y003,梯形图步353；06-PLC 实测,梯形图已核＋实测
+SG-11,电机控制,轴2方向/使能,外部→PLC,coil,13,M13,,PlcHmiBridge.axis2EnableCoil=13,bit,,步365：(M13 或 M17) → Y006,梯形图步365,梯形图已核
+SG-12,电机控制,轴3启动,外部→PLC,coil,14,M14,,,bit,,步377：M14 → PLSY D303 K0 Y002（启动位）,梯形图步377,梯形图已核
+SG-13,电机控制,轴3控制位,外部→PLC,coil,15,M15,,,bit,,步385：M15 → Y004,梯形图步385,梯形图已核
+SG-14,内部继电器,双电机启动信号,外部→PLC,coil,22,M22,,—,bit,,步329：M22 → M21（双电机启动）,梯形图步329,梯形图已核
+SG-15,内部继电器,双电机启动缓存（M21）,—（PLC 内部）,coil,21,M21,,—,bit,,步329：M22→M21；步340/353 与 M10/M12 并联：M21 通 → 两轴同时 PLSY,梯形图步329/340/353,梯形图已核
+SG-16,内部继电器,打印中暂停电机信号,外部→PLC,coil,16,M16,,—,bit,,步331：M16 → M17,梯形图步331,梯形图已核
+SG-17,内部继电器,暂停缓存（M17）,—（PLC 内部）,coil,17,M17,,—,bit,,步350/365 并入 Y005/Y006；步372 M17 且 非T11 → T11 K150；步333 M17 且 T11>20 → M18,梯形图步331/350/365/372/333,梯形图已核
+SG-18,内部继电器,暂停延时停脉冲（M18）,—（PLC 内部）,coil,18,M18,,—,bit,,串入步340/353 常闭：M18 通 → PLSY 停止,梯形图步333/340/353,梯形图已核
+SG-19,内部继电器,PID 启动/使能输入（M100）,外部→PLC？,coil,100,M100,,—,bit,,步132：M100 → M0；M100 来源梯形图未交代（待查）,梯形图步132,梯形图已核（来源待查）
+SG-20,内部继电器,路1 PID 运算使能（M0）,—（PLC 内部）,coil,0,M0,,—,bit,,步134 并联支路条件；步132 M100→M0；步11 M20 时 RST M0,梯形图步11/132/134,梯形图已核
+SG-21,内部继电器,温度读取触发（M20）,—（PLC 内部）,coil,20,M20,,—,bit,,步5：D9<K10 → M20；步11：M20 时执行 RD3A×2、RST M0、RST D9,梯形图步0/5/11,梯形图已核
+SG-22,内部继电器,路1 升温近目标（加热门控 M90）,—（PLC 内部）,coil,90,M90,,—,bit,,D2<D6 且 D5<60 → M90；Y000 支路串 M90 常闭,梯形图步134,梯形图已核
+SG-23,内部继电器,路1 降温中（强制加热 M93）,—（PLC 内部）,coil,93,M93,,—,bit,,D6>D2 且 D5>20 → M93；M93 触发 Y000,梯形图步134,梯形图已核
+SG-24,内部继电器,路2 升温近目标（加热门控 M240）,—（PLC 内部）,coil,240,M240,,—,bit,,D152<D156 且 D155<100 → M240；Y007 支路串 M240 常闭,梯形图步134,梯形图已核
+SG-25,内部继电器,路2 降温中（强制加热 M243）,—（PLC 内部）,coil,243,M243,,—,bit,,D156>D152 且 D155>-40 → M243；M243 触发 Y007,梯形图步134,梯形图已核
+SG-26,打印桥,打印命令字,面板/HMI↔Unity,holding,7100,D7100,,PlcPrintBridge.cmdReg=7100,—,,0=无/1=启动(继续)/2=暂停/3=复位；梯形图未引用 D7100 区（面板↔Unity 共享寄存器）,PlcPrintBridge.cs；梯形图无引用,代码已核
+SG-27,打印桥,打印命令序号,面板/HMI→Unity 读,holding,7101,D7101,,PlcPrintBridge.seqReg=7101,—,,每点一次 +1（0..32767 循环）；Unity 凭此识别新命令,PlcPrintBridge.cs,代码已核
+SG-28,打印桥,已执行序号（回显）,Unity→PLC 写,holding,7102,D7102,,PlcPrintBridge.ackReg=7102,—,,执行后把 D7101 的值回显,PlcPrintBridge.cs,代码已核
+SG-29,打印桥,打印状态,Unity→PLC 写,holding,7103,D7103,,PlcPrintBridge.stateReg=7103,—,,0=待机/1=运行中/2=已暂停/3=已完成,PlcPrintBridge.cs,代码已核
+SG-30,打印桥,打印进度千分比,Unity→PLC 写,holding,7104,D7104,,PlcPrintBridge.progressReg=7104,—,,0..1000（‰）,PlcPrintBridge.cs,代码已核
+SG-31,打印桥,心跳,Unity→PLC 写,holding,7105,D7105,,PlcPrintBridge.heartbeatReg=7105,—,,每 200 ms +1（看门狗预留）,PlcPrintBridge.cs,代码已核
+SG-32,温度/PID,温度设定值·路1,外部（面板/RD3A 读入）,holding,0,D0,,—,0.1℃（推定）,,步11 RD3A K0 读入；M8002 初始 6200；下限 D1=-1475,梯形图步11/31,梯形图已核（量纲待核）
+SG-33,温度/PID,温度设定值·路2,外部（面板/RD3A 读入）,holding,150,D150,,—,0.1℃（推定）,,步11 RD3A K1 读入；M8002 初始 6100；下限 D151=-1425,梯形图步11/31,梯形图已核（量纲待核）
+SG-34,温度/PID,温度测量值·路1（PID 的 PV）,→PID,holding,2,D2,,—,0.1℃（推定）,,RD3A K0 读入测量值；PID(D4 D2 D10 D100) 的 PV；D5=D4-D2,梯形图步11/134,梯形图已核（量纲待核）
+SG-35,温度/PID,温度测量值·路2（PID 的 PV）,→PID,holding,152,D152,,—,0.1℃（推定）,,RD3A K1 读入；PID(D154 D152 D160 D250) 的 PV；D155=D154-D152,梯形图步11/134,梯形图已核（量纲待核）
+SG-36,温度/PID,目标温度设定·路1（PID SV）,M8002 初始化,holding,4,D4,,—,0.1℃（推定）,,PID 给定；初始 3200,梯形图步31/134,梯形图已核（量纲待核）
+SG-37,温度/PID,目标温度设定·路2（PID SV）,M8002 初始化,holding,154,D154,,—,0.1℃（推定）,,PID 给定；初始 3100,梯形图步31/134,梯形图已核（量纲待核）
+SG-38,温度/PID,PID 输出占空比·路1,PLC 内部,holding,100,D100,,—,—,,PID 输出（输出上限 D32=100/下限 D33=0）；D62=D100×D60÷50 为比较阈值,梯形图步134,梯形图已核
+SG-39,温度/PID,PID 输出占空比·路2,PLC 内部,holding,250,D250,,—,—,,D212=D250×D210÷50,梯形图步134,梯形图已核
+SG-40,温度/PID,温差·路1,PLC 内部,holding,5,D5,,—,—,,D5 = D4 - D2（SUB）,梯形图步134,梯形图已核
+SG-41,温度/PID,温差·路2,PLC 内部,holding,155,D155,,—,—,,D155 = D154 - D152,梯形图步134,梯形图已核
+SG-42,温度/PID,输出阈值·路1,PLC 内部,holding,62,D62,,—,—,,D62 = D100×D60÷50（MUL 后 DDIV K50 双字除）,梯形图步134,梯形图已核
+SG-43,温度/PID,输出阈值·路2,PLC 内部,holding,212,D212,,—,—,,D212 = D250×D210÷50,梯形图步134,梯形图已核
+SG-44,温度/PID,上一秒温度·路1,PLC 内部（T3 每秒）,holding,6,D6,,—,0.1℃（推定）,,步134：T3 常通 → MOV D2 → D6；与 D2 比较判升温/降温,梯形图步134,梯形图已核
+SG-45,温度/PID,上一秒温度·路2,PLC 内部,holding,156,D156,,—,0.1℃（推定）,,MOV D152 → D156,梯形图步134,梯形图已核
+SG-46,温度/PID,PID 参数区·路1（占用 D10~D38）,M8002 初始化,holding,10~38,D10~D38,,—,—,,D10=500ms 采样周期；D13=2500% 比例增益；D14=500 积分常数；D16=50 微分常数；D32=100 输出上限；D33=0 输出下限；D60=1 输出周期,梯形图步31,梯形图已核
+SG-47,温度/PID,PID 参数区·路2（占用 D160~D188）,M8002 初始化,holding,160~188,D160~D188,,—,—,,D160=500ms；D163=2500%；D164=500；D166=50；D182=100；D183=0；D210=1,梯形图步31,梯形图已核
+SG-48,温度/PID,温度设定最低值·路1（下限钳位）,M8002 初始化,holding,1,D1,,—,0.1℃（推定）,,M8002 初始 -1475,梯形图步31,梯形图已核
+SG-49,温度/PID,温度设定最低值·路2（下限钳位）,M8002 初始化,holding,151,D151,,—,0.1℃（推定）,,M8002 初始 -1425,梯形图步31,梯形图已核
+SG-50,温度/PID,分频计数（D9）,M8012 脉冲,holding,9,D9,,—,—,,步0：M8012 每脉冲 INC D9；步5：D9<K10 → M20；步11：M20 时 RST D9,梯形图步0/5/11,梯形图已核
+SG-51,输出,发热管·路1,PLC 输出,—,—,Y000,,—,bit,,步134：(D62>0 且 T0<D62 且 非M90) 或 M93 → Y000,梯形图步134,梯形图已核
+SG-52,输出,加热棒发热·路2,PLC 输出,—,—,Y007,,—,bit,,步134：(D212>0 且 T0<D212 且 非M240 且 非T10) 或 M243 → Y007,梯形图步134,梯形图已核
+SG-53,输出,脉冲输出·轴1,PLC 输出,—,—,Y001,,—,bit,,步340：PLSY D301 K0 Y001（频率 D301）,梯形图步340,梯形图已核
+SG-54,输出,脉冲输出·轴2,PLC 输出,—,—,Y003,,—,bit,,步353：PLSY D302 K0 Y003,梯形图步353,梯形图已核
+SG-55,输出,脉冲输出·轴3,PLC 输出,—,—,Y002,,—,bit,,步377：M14 → PLSY D303 K0 Y002,梯形图步377,梯形图已核
+SG-56,输出,轴1 方向/使能,PLC 输出,—,—,Y005,,—,bit,,步350：(M11 或 M17) → Y005,梯形图步350,梯形图已核
+SG-57,输出,轴2 方向/使能,PLC 输出,—,—,Y006,,—,bit,,步365：(M13 或 M17) → Y006,梯形图步365,梯形图已核
+SG-58,输出,轴3 控制输出,PLC 输出,—,—,Y004,,—,bit,,步385：M15 → Y004（方向/使能？待核）,梯形图步385,梯形图已核
+SG-59,定时器,轴2 脉冲阻断时基（T1）,PLC 内部,—,—,T1,,—,100 ms 时基,,步368：非T1 → T1 K5（0.5 s）；步353 常闭串入 Y003 支路,梯形图步353/368,梯形图已核
+SG-60,定时器,暂停延时（T11）,PLC 内部,—,—,T11,,—,100 ms 时基,,步372：M17 且 非T11 → T11 K150（15 s）；步333：M17 且 T11>20 → M18,梯形图步333/372,梯形图已核
+SG-61,定时器,路1 自复位振荡（T0）,PLC 内部,—,—,T0,,—,设定 D60=1,,步134：T0 常闭 → (T0 D60)；Y000 比较 T0<D62,梯形图步134,梯形图已核
+SG-62,定时器,路2 时基（T10 / T12 / T13）,PLC 内部,—,—,T10；T12；T13,,—,100 ms 时基,,T10 常闭→(T10 K200)；T12 常闭 且 T10→(T12 K50)；T13 常闭→(T13 K10)；Y007 支路串 T10 常闭,梯形图步134,梯形图已核（用意待核）
+SG-63,定时器,1 秒时基（T3）,PLC 内部,—,—,T3,,—,100 ms 时基,,步134：T3 常闭→(T3 K10)；T3 常通→MOV D2→D6（每秒存上一秒温度）,梯形图步134,梯形图已核
+SG-64,通讯,通讯格式设置（M8411）,PLC 内部,holding,8200,D8200,,—,—,,步387：M8411 → MOV K2 D8200；另有 D8420=H181（步394）、D8434=K1（步401）；语义待核,梯形图步387/394/401,梯形图已核（语义待核）

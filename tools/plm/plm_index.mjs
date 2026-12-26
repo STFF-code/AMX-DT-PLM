@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * tools/plm/plm_index.mjs (v3, 2026-12-26) —— YAML 主数据 → 派生索引/视图（零依赖）
+ * tools/plm/plm_index.mjs (v5, 2026-12-27) —— YAML 主数据 + assets.yml + requirements.csv → 派生索引/视图（零依赖）
  *
  * 输入（真源）：plm/parts/*.yml（yamlkit v2 生成的 63 份）
  * 输出（全部派生，重生成覆盖，均可删）：
@@ -40,7 +40,7 @@ function parse(text) {
     if (!line.startsWith(' ')) {
       const i = line.indexOf(':'); if (i < 0) continue;
       const k = line.slice(0, i).trim(), v = line.slice(i + 1).trim();
-      if (v === '') { sect = k; continue; }
+      if (v === '') { sect = k; if (o[sect] === undefined) o[sect] = {}; continue; }
       sect = null; o[k] = j(v);
     } else if (sect) {
       const i = line.indexOf(':'); if (i < 0) continue;
@@ -62,6 +62,41 @@ const files = existsSync(PARTS_DIR) ? readdirSync(PARTS_DIR).filter((f) => f.end
 const parts = files.map((f) => ({ file: f, ...parse(readFileSync(join(PARTS_DIR, f), 'utf8')) }));
 const byId = new Map(parts.map((p) => [p.id, p]));
 
+// ---------- 可选输入：plm/requirements.csv（需求→零件）、plm/assets.yml（系统/软件资产登记） ----------
+function parseCsv(text) {
+  text = text.replace(/^\uFEFF/, '');
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(cur); cur = ''; }
+    else if (c === '\n') { row.push(cur); cur = ''; rows.push(row); row = []; }
+    else if (c !== '\r') cur += c;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter((r) => r.length > 1 || (r[0] || '').trim());
+}
+const REQ_FILE = join(REPO, 'plm', 'requirements.csv');
+let reqs = [];
+if (existsSync(REQ_FILE)) {
+  // 表头驱动：req_id, requirement, source, part_no, evidence, status（列序可变）
+  const rr = parseCsv(readFileSync(REQ_FILE, 'utf8'));
+  const rh = (rr.shift() || []).map((x) => x.trim().toLowerCase());
+  const ri = (k) => rh.indexOf(k);
+  for (const r of rr) {
+    const g = (k) => (ri(k) >= 0 ? (r[ri(k)] || '').trim() : '');
+    if (!g('req_id')) continue;
+    reqs.push({ req_id: g('req_id'), part_no: g('part_no'), description: g('requirement'), source: g('source'), evidence: g('evidence'), status: g('status') });
+  }
+}
+const ASSET_FILE = join(REPO, 'plm', 'assets.yml');
+let registry = [];
+if (existsSync(ASSET_FILE)) {
+  const a = parse(readFileSync(ASSET_FILE, 'utf8'));
+  for (const [id, v] of Object.entries(a.assets || {})) registry.push({ id, ...v });
+}
+
 // ---------- 校验 ----------
 const errors = [], warns = [];
 for (const p of parts) {
@@ -81,6 +116,11 @@ for (const p of parts) {
   }
   if (p.type !== 'assembly' && Object.keys(p.children || {}).length) W('非 assembly 却有 children');
   if (!p.notes) W('notes 为空');
+}
+for (const r of reqs) if (r.part_no && !byId.has(r.part_no)) errors.push(`requirements.csv: ${r.req_id} 引用了不存在的零件 ${r.part_no}`);
+for (const g of registry) {
+  if (!g.name || !g.kind || !g.path) { errors.push(`assets.yml: ${g.id || '?'} 缺 name/kind/path`); continue; }
+  if (!existsSync(join(REPO, g.path))) errors.push(`assets.yml: ${g.id} 路径不存在：${g.path}`);
 }
 
 // ---------- BOM 展开 ----------
@@ -108,6 +148,8 @@ const summary = {
   bom_edges: bom.length,
   roots,
   flat_rows: flat.length,
+  registry: registry.length,
+  requirements: reqs.length,
   errors, warnings: warns.length,
 };
 console.log(JSON.stringify(summary, null, 1));
@@ -154,6 +196,9 @@ CREATE VIEW v_bom_children AS
   SELECT b.parent AS parent_no, pp.name AS parent_name, b.child AS child_no, cp.name AS child_name, b.qty
   FROM bom b JOIN parts pp ON pp.part_no=b.parent JOIN parts cp ON cp.part_no=b.child;
 CREATE VIEW v_mbd_keys AS SELECT part_no, name, rev, status, number, notes FROM parts WHERE type='mbdpart';
+CREATE TABLE requirements(req_id TEXT PRIMARY KEY, part_no TEXT, description TEXT, source TEXT, evidence TEXT, status TEXT);
+CREATE TABLE registry(id TEXT PRIMARY KEY, name TEXT, kind TEXT, path TEXT, owner TEXT, status TEXT, notes TEXT, path_exists INTEGER);
+CREATE VIEW v_requirement_trace AS SELECT r.req_id, r.part_no, p.name AS part_name, p.category, p.rev, r.description, r.source, r.evidence, r.status FROM requirements r LEFT JOIN parts p ON p.part_no = r.part_no;
 `);
 const insP = db.prepare('INSERT INTO parts VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)');
 for (const p of parts) insP.run(p.id, p.name, p.type, p.category || '', p.rev, p.status, p.owner, p.number, p.material || '', p.process || '', p.mass_g ?? null, p.notes || '', p.updated || '');
@@ -174,7 +219,11 @@ for (const e of bom) insB.run(e.parent, e.child, e.qty);
 const insF = db.prepare('INSERT INTO bom_flat(root, depth, parent, child, child_name, qty_per, total_qty) VALUES (?,?,?,?,?,?,?)');
 for (const f of flat) insF.run(f.root, f.depth, f.parent, f.child, f.child_name, f.qty_per, f.total_qty);
 const insM = db.prepare('INSERT OR REPLACE INTO meta VALUES (?,?)');
-for (const [k, v] of Object.entries({ generated_at: TODAY, git_head: git(['rev-parse', '--short', 'HEAD']), schema_version: '3', parts: String(parts.length), bom_edges: String(bom.length) })) insM.run(k, v);
+for (const [k, v] of Object.entries({ generated_at: TODAY, git_head: git(['rev-parse', '--short', 'HEAD']), schema_version: '5', parts: String(parts.length), bom_edges: String(bom.length), registry: String(registry.length), requirements: String(reqs.length) })) insM.run(k, v);
+const insR = db.prepare('INSERT INTO requirements VALUES (?,?,?,?,?,?)');
+for (const r of reqs) insR.run(r.req_id, r.part_no || '', r.description || '', r.source || '', r.evidence || '', r.status || '');
+const insG = db.prepare('INSERT INTO registry VALUES (?,?,?,?,?,?,?,?)');
+for (const g of registry) insG.run(g.id, g.name || '', g.kind || '', g.path || '', g.owner || '', g.status || '', g.notes || '', existsSync(join(REPO, g.path || '_')) ? 1 : 0);
 db.close();
 
 // ---------- 静态看板 ----------
@@ -219,6 +268,12 @@ for (const r of roots) { const p = byId.get(r); html.push(`<details open><summar
 
 html.push('<h3>关键件（mbdpart / 有 MBD 标注成品）</h3><table><thead><tr><th>id</th><th>名称</th><th>版次</th><th>状态</th><th>MBD 文件</th><th>备注</th></tr></thead><tbody>');
 for (const p of parts.filter((x) => x.type === 'mbdpart')) html.push(`<tr><td><code>${H(p.id)}</code></td><td>${H(p.name)}</td><td>${H(p.rev)}</td><td>${H(p.status)}</td><td>${H(p.models.sw_mbd || '')}</td><td>${H(p.notes || '')}</td></tr>`);
+html.push('</tbody></table>');
+html.push('<h3>系统 / 软件资产登记（plm/assets.yml）</h3><table><thead><tr><th>id</th><th>名称</th><th>kind</th><th>路径</th><th>状态</th><th>备注</th></tr></thead><tbody>');
+for (const g of registry) html.push(`<tr><td><code>${H(g.id)}</code></td><td>${H(g.name)}</td><td>${H(g.kind)}</td><td><code>${H(g.path)}</code></td><td>${H(g.status)}</td><td>${H(g.notes || '')}</td></tr>`);
+html.push('</tbody></table>');
+html.push('<h3>需求 → 零件（plm/requirements.csv）</h3><table><thead><tr><th>需求</th><th>要求</th><th>来源</th><th>零件</th><th>名称</th><th>证据</th><th>状态</th></tr></thead><tbody>');
+for (const r of reqs) { const p = byId.get(r.part_no); html.push(`<tr><td><code>${H(r.req_id)}</code></td><td>${H(r.description)}</td><td>${H(r.source || '')}</td><td><code>${H(r.part_no || '—')}</code></td><td>${H(p ? p.name : (r.part_no ? '?' : '（系统级）'))}</td><td>${H(r.evidence || '')}</td><td>${H(r.status || '')}</td></tr>`); }
 html.push('</tbody></table>');
 html.push('<script>const q=document.getElementById("q");q.addEventListener("input",()=>{const v=q.value.trim().toLowerCase();document.querySelectorAll("#pt tbody tr").forEach(tr=>{tr.style.display=!v||tr.dataset.k.toLowerCase().includes(v)?"":"none"})});</script>');
 html.push('</main></html>');
