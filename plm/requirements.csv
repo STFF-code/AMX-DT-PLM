@@ -1,0 +1,11 @@
+req_id,requirement,source,part_no,evidence,status
+REQ-01,整机：六轴机械臂末端集成自研执行端（连续碳纤维+树脂原位浸渍加压共混挤出）,作品定义（整机）,ASM-001,总装 00喷头加机械臂总成.SLDASM；BOM 三层 76 件（ASM-001→ASM-002/003/004）；NX 总装 0复合材料打印机械臂.prt,已对应（模型层）
+REQ-02,MBD 关键零件之一（运动件·张紧滚轮）：需有 MBD 标注成品与模型对照,数字孪生·MBD 关键件,EXE-001,mbd/EXE-001_滚轮.SLDPRT（type=mbdpart）；SW/NX 两套模型：cad/sw-parts/滚轮.SLDPRT 与 cad/nx-parts/滚轮_sldprt.prt,已对应
+REQ-03,MBD 关键零件之二（双螺旋加压送料螺杆改造，CNC 件）,数字孪生·MBD 关键件,EXE-002,mbd/EXE-002_双螺旋加压送料螺杆改造.SLDPRT；notes：与锥齿轮连接旋转，承担浸润结构,已对应
+REQ-04,MBD 关键零件之三（锥齿轮，运动件，整机 x2）,数字孪生·MBD 关键件,EXE-003,mbd/EXE-003_锥齿轮.SLDPRT；BOM：ASM-003 下 x2；notes：传动限位锥齿轮,已对应
+REQ-05,MCD 空间模型：数字孪生体可动作（刚体/运动副/速度控制/位置控制/齿轮/碰撞体）,数字孪生·MCD 空间模型,ASM-001,NX MCD 总装：16 刚体/12 铰链/4 固定/2 速度控制/6 位置控制/4 齿轮/1 碰撞体（Floor）/6 信号；nx-mcd/exports/mcd_objects.csv,已对应
+REQ-06,两路温度闭环：设定/测量/PID/时间比例加热（Y000 发热管与 Y007 加热棒）,PLC 程序（梯形图步 11/31/132/134）,EXE-134,PLC：目标 D4/D154（初始 3200/3100）；测量 D2/D152；PID 输出占空比 D100/D250；输出 Y000/Y007；plc/program_ladder.txt,待定：零件归属不明（第二阶段）
+REQ-07,送料与驱动两轴脉冲：D301→Y001、D302→Y003；支持双电机启动（M21）与打印中暂停延时停脉冲（M17→M18）,PLC 程序（步 329~372）+ Unity 桥,REU-001,梯形图步 340/353/372/333；PlcBevelDriver.cs；实测 D301=D302=5 且 M10=M12=1 保持 36.35 s,待定：零件归属不明（第二阶段）
+REQ-08,六轴机械臂运动：6 铰链 + 6 位置控制；Unity 用 TrajectoryPlayer 播放 traj CSV,数字孪生·机械臂运动,ASM-004,MCD：铰链 Link1~Link6 + FixedJoint Link0 + 位置控制 POS_J1~POS_J6；Script/TrajectoryPlayer.cs,已对应
+REQ-09,信号映射（三方）：HMI 四按钮 M600~M603 / 频率 D301~D303 / 打印桥 D7100~D7105 ↔ MCD 6 信号 ↔ Unity 字段,数字孪生·信号映射 + Unity 桥,,signals/signal_map.csv（64 条 SG-01~SG-64）；MCD 地址为推定待核对；梯形图确认 M600~M603 与 D7100~D7105 未被 PLC 引用,已建表；MCD 6 信号地址已核对（2026-12-27）；温度/第三轴待定
+REQ-10,数据库贯穿生命周期（PLM）：YAML 主数据单一真源 + 变更记录 + 基线 tag,PLM 方案（自定）,,plm/parts/*.yml（63 份）；tools/plm/{yamlkit、plm_index、plm_query、plm.ps1}；plm/changes/CHG-20261227-01.md；plm/baselines/BL-v1.1.yaml；tag rel/v1.1,已实现

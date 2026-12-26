@@ -1,53 +1,46 @@
 # 数据血缘：设计参数的一生
 
 > **用途**：回应大赛「使设计数据贯穿于产品生命周期（PLM）」——这张表逐行证明：一个参数**从哪产生、被哪些阶段引用、最后有没有影响下一版设计**。评审问「你们的数据是改完就丢吗」，翻这一页就够了。
-> **只登记 5–8 个**对作品性能有显著影响的核心参数，不要贪多。
-> **填表纪律**：①「①产生」列必须指到仓库里的真实文件；还没有就写 `待建` 并写清缺什么 ②不知道写「待定」，**不许留空** ③一行只有一位责任人 ④参数名与 PLC/MCD 里的变量名**必须一字不差**，否则这张表是废纸。
+> **只登记对作品性能有显著影响的 7 个核心参数**。
+> **填表纪律**：①「①产生」必须指到仓库里的真实文件/字段；还没有就写 `待建` 并写清缺什么 ②不知道写 `待定`/`未接入`，**不许留空** ③变量名与 PLC/MCD/Unity 里的**一字不差**。
+> **修订记录**：2026-12-27 v3——按学员提供的 PLC 梯形图纯文本（`plc/program_ladder.txt`，步 0~408）重写第 1、2、3 行；第 2、3 行由"推定"升为"梯形图已核＋实测"。v2（v1 的空想名 `sig_melt_temp`/`MELT_TEMP_SP`/`DBx.DBDy` 已删）。信号全表见 `signals/signal_map.csv`。
 
-## 一、贯穿链（一句话版本）
+## 一、贯穿链（本仓库实际版）
 
 ```
-MBD 模型（几何/公差/材料）
-      ↓  设计依据
-工艺参数表 process/*.csv|json  ←—— 本表的主角
-      ↓  变量注入
-NX MCD 工程（刚体/运动副/传感器/信号 sig_*）
-      ↓  信号
-Unity 场景（对象树 + 变量，可视化与动画）
-      ↓  通讯
-PLC 程序（GX Works，信号地址 DBx.DBDy）
-      ↓  实测
-实验数据 experiments/YYYYMMDD_runNN/
-      ↓  结论
-下一版设计（改了什么、为什么改 → 回到 ①）
+MBD 模型（mbd/EXE-001~003，几何/公差/材料）
+      ↓ 设计依据
+工艺参数：tools/print-pipeline/output/config/<零件>.config.json（layer_height…）
+           └→ tools/print-pipeline 生成轨迹 traj_*.csv
+      ↓ 轨迹 × PLC 频率
+NX MCD（cad/nx-parts/0复合材料打印机械臂.prt：16 刚体/12 铰链/2 速度控制/6 位置控制/4 齿轮/6 信号）
+      ↓ Modbus TCP（0 基；线圈 N⇄M N，保持寄存器 N⇄D N）
+PLC 程序（plc/print-head.gxw ↔ plc/program_ladder.txt：D301/D302 → Y001/Y003 PLSY；PID 两路 → Y000/Y007）
+      ↕ 同一 Modbus（Unity 为客户端）
+Unity 场景（Assets/Script/PlcLink/*：PlcBevelDriver、PlcHmiBridge、PlcPrintBridge、TrajectoryPlayer）
+      ↓ 实测
+实验数据 experiments/（待补）
+      ↓ 结论
+下一版设计（rev A01→A02，记 plm/changes/CHG-*.md + plm/baselines/BL-*.yaml）
 ```
 
 ## 二、核心参数血缘表
 
-| # | 参数 | 单位 | ①产生（源文件） | ②设计依据 | ③MCD 变量 | ④Unity 变量 | ⑤PLC 信号 | ⑥验证实验 | ⑦第二阶段决策 | 责任 |
+| # | 参数 | 单位 | ①产生（源文件/字段） | ②设计依据 | ③MCD 变量 | ④Unity 变量/字段 | ⑤PLC 信号（软元件/步号） | ⑥验证实验 | ⑦第二阶段决策 | 责任 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 融腔温度 T_melt | ℃ | `process/`（待建：挤出口温度参数表） | 树脂熔融窗口（牌号待定）+ MBD 热态 | `sig_melt_temp` | `MeltTemp` | `MELT_TEMP_SP`（地址待定） | `experiments/`（待补） | 温度窗口决定浸润质量与拉丝缺陷 → 调温策略 | 罗雨田 |
-| 2 | 螺杆转速 n_screw | r/min | `process/`（待建：挤出参数表） | 挤出量 Q≈k·n；EXE-002 几何 | `sig_screw_rpm` | `ScrewRpm` | `SCREW_RPM_SP`（待定） | `experiments/`（待补） | 影响共混均匀度与纤维损伤 | 罗雨田 |
-| 3 | 加压压力 p_press | MPa | `process/`（待建） | 浸渍压力窗（防树脂反溢/防空隙） | `sig_press` | `PressForce` | `PRESS_SP`（待定） | `experiments/`（孔隙率测量，待补） | 决定孔隙率与层间结合强度 | 罗雨田 |
-| 4 | 碳纤维张紧力 F_tension | N | `process/`（待建） | EXE-001 滚轮机构（张紧臂几何） | `sig_tension` | `TensionN` | 无闭环信号（人工设定，待确认） | 打印件拉断强度（待补） | 决定纤维伸直度与含胶量 | 郑俊灏（待确认） |
-| 5 | 第六轴进给速度 v_tcp | mm/s | `process/`（待建：切片/路径文件） | KUKA 速度上限 + 轨迹曲率 | `sig_tcp_speed` | `TcpSpeed` | `ARM_SPEED`（KUKA↔GX 通讯，待定） | 层间结合/节拍（待补） | 决定热积累与打印节拍 | 郑俊灏 |
-| 6 | 层高 h_layer | mm | `process/`（待建：切片参数） | 喷嘴直径（0.4/0.6 待确认） | `sig_layer_h` | `LayerHeight` | 离线参数（无 PLC 信号） | 尺寸精度/表面粗糙度（待补） | 决定打印时间与外观质量 | 罗雨田 |
+| 1 | 融腔温度 T_melt | 0.1 ℃（推定） | PLC 目标温度 `D4`=3200（路1）/`D154`=3100（路2）（M8002 初始化，步31）；设定值 `D0`=6200 / `D150`=6100（RD3A 读入，步11） | 树脂熔融窗口（牌号待定） | 未建模（MCD 6 信号中无温度） | 未读取（PlcLink 未接 D2/D152） | SV `D4`/`D154`；PV `D2`/`D152`；PID 输出占空比 `D100`/`D250`；输出 `Y000`（发热管）/`Y007`（加热棒）；门控 `M90`/`M93`/`M240`/`M243`（步134） | 待补（`experiments/`） | 温度窗口→浸润质量/拉丝缺陷 → 调温策略 | 罗雨田 |
+| 2 | 锥齿轮1频率（轴1 驱动）f_drive | Hz | 运行设定：Unity `PlcHmiBridge.axis1FreqReg=301`（feedHz 默认 300）；MCD 信号 `plc_hz_drive` | 挤出量 Q≈k·f；EXE-002 几何 | `plc_hz_drive` → 推定接 `SPD_DRIVE`（待 NX 内核对） | `PlcBevelDriver.bevelSpeedRegister=301`；0.225°/s per Hz（360/1600） | **`D301`**（Modbus 301）→ `PLSY D301 K0 Y001`；启动 `(M10 或 M21) 且 非M18`（步340） | 实测写 300 读回 300；`D301=D302=5、M10=M12=1` 保持 36.35 s | 转速→共混均匀度/纤维损伤 → 转速窗口 | 团队 |
+| 3 | 送料齿轮2频率（轴2 送料）f_feed | Hz | 运行设定：Unity `PlcHmiBridge.axis2FreqReg=302`；MCD 信号 `plc_hz_feed` | 送料量匹配挤出量；`D302` 与 `D301` 关系 | `plc_hz_feed` → 推定接 `SPD_FEED`（待核对） | `PlcBevelDriver.gearSpeedRegister=302`；`PlcHmiBridge.feedHz=300` | **`D302`**（Modbus 302）→ `PLSY D302 K0 Y003`；启动 `(M12 或 M21) 且 非T1 且 非M18`（步353）；`非T1→T1 K5`（步368） | 同上实测 | 送料/驱动转速比→出料稳定性 | 团队 |
+| 4 | 第六轴进给速度 v_tcp | mm/s | `tools/print-pipeline` 生成的轨迹 `traj_*.csv`（时间—关节角序列） | KUKA 速度上限 + 轨迹曲率 | `POS_J1`~`POS_J6`（6 位置控制，轨迹驱动） | `TrajectoryPlayer`（`speed` 倍率，读 traj CSV） | 无 PLC 信号（不走 PLC；MCD 虚拟轴） | 待补 | 节拍/层间热积累 | 团队 |
+| 5 | 层高 h_layer | mm | `tools/print-pipeline/output/config/锥齿轮1.config.json` → `layer_height`（0.2）；同文件 `bead` 1.5、`hatch` 1.2、`step` 0.76 | 喷嘴直径（待确认） | 未建模 | `TrajectoryPlayer` 播放的轨迹 | 无 | 试打印件（待补） | 外观/尺寸精度/时间 | 团队 |
+| 6 | 碳纤维张紧力 F_tension | N | 待建 `process/`（机械设定：EXE-001 滚轮 + 滚轮弹簧 EXE-108） | EXE-001 张紧机构几何 | 未建模（无张力信号） | 无 | 无闭环信号（人工设定） | 打印件拉伸强度（待补） | 纤维伸直度/含胶量 | 团队 |
+| 7 | 加压压力 p_press | MPa | 待建 `process/`（机械/结构决定，无传感器） | 浸渍压力窗（防树脂反溢/防空隙） | 未建模 | 无 | 无 | 待补（孔隙率） | 孔隙率与层间结合 | 团队 |
 
-> 表格里的 `待建` / `待定` 不是偷懒：**它们就是当前的真实状态**。每补一格，就在 `change_log` 里记一行"某参数已贯通到某环节"——这是三个月后写报告最值钱的素材。
+> `未建模` / `未接入` / `待补` 不是偷懒——就是当前真实状态。每补一格，在 `plm/changes/` 记一条变更，这是报告里最值钱的素材。
 
 ## 三、怎么用这张表（反向查）
 
-- **从参数找零件**：表里每行的 ②/③ 列写了零件号或变量名，`grep -r "EXE-002" plm/` 就能反查。
-- **从零件找参数**：打开 `plm/parts/EXE-00x.md`，`notes` / `变更记录` 里应写明"本次改动影响哪些参数"。
-- **评审现场演示**（L7 之后）：一句 SQL 把「参数 → 零件 → 实验」串起来，配四张图讲。
-
-## 四、填表流程（别一个人硬填）
-
-1. 罗定参数清单（上表 1–6 为起点，可增删）。
-2. 每行交给对应责任人补 ③④⑤ 三列（MCD/Unity/PLC 的真实变量名与地址）。
-3. 补完各自提交：`data(plm): 补 T_melt 的 MCD/Unity/PLC 映射（郑）`
-4. 罗在每次 milestone 前跑一遍：哪几行还是「待定」→ 那就是第二阶段的欠账。
-
-## 五、变更记录
-
-- 2026-11-22 建表（罗雨田）：6 个核心参数，先定链结构，变量名按 `sig_<模块>_<参数>` 约定占位
+- **从参数找零件**：`grep -n "EXE-002\|D301" plm/parts/EXE-002.yml`、`grep -rn "D301" --include=*.cs unity/`、`grep -n "D301" plc/program_ladder.txt`。
+- **从信号找三方**：`signals/signal_map.csv`（SG-01~SG-64；列 `plc_device` / `mcd_signal` / `unity_member` / `verified`）。
+- **看某参数改过几版**：`plm/changes/CHG-*.md`；当前基线指纹：`plm/baselines/BL-*.yaml`（含模型 sha256）。
+- **PLC 程序细节**：`plc/program_notes.md`（结构化阅读稿，含步号）↔ `plc/program_ladder.txt`（原始文本）。
