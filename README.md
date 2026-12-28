@@ -116,7 +116,7 @@ SELECT id,kind,status,path FROM registry ORDER BY id;
 | PLC 程序 | MAIN 388 步（步 0~408）；两路温度 PID；三轴 PLSY | `plc/program_ladder.txt` |
 | 系统资产登记 | 11 项（含 HMI：active，`hmi/`） | `plm/assets.yml` |
 | 需求 | 10 条（8 条已对应/已实现，2 条归属待定） | `plm/requirements.csv` |
-| 变更记录 / 基线 | CHG 记录（01 notes 补全、02 P5 收口、03 P6 收尾、04 本轮同步与整理）；tag `rel/v1.0`、`rel/v1.1`、`rel/v1.2` | `plm/changes/` `plm/baselines/` |
+| 变更记录 / 基线 | CHG 4 条（20261227-01 notes 补全、-02 P5 收口、-03 P6 收尾；20261228-01 P7 同步与整理）；tag `rel/v1.0`、`rel/v1.1`、`rel/v1.2`、`rel/v1.3`（BL-v1.3） | `plm/changes/` `plm/baselines/` |
 | 已知 warnings | yamlkit：34 条 notes 为空（不影响校验） | `plm.ps1 check` |
 
 ---
@@ -163,7 +163,7 @@ git push                                                # baseline 建了新 com
 git push origin rel/v1.x                                # tag 要单独推（push 分支不会推 tag）
 ```
 
-- 发布 = **tag `rel/vX.Y`** + `plm/baselines/BL-vX.Y.yaml`（全部 id/rev/status/number + 模型 sha256）。已发布：`rel/v1.0`（首个主数据基线）、`rel/v1.1`（P4 pilot）、`rel/v1.2`（P5+P6 收口）。
+- 发布 = **tag `rel/vX.Y`** + `plm/baselines/BL-vX.Y.yaml`（全部 id/rev/status/number + 模型 sha256）。已发布：`rel/v1.0`（首个主数据基线）、`rel/v1.1`（P4 pilot）、`rel/v1.2`（P5+P6 收口）、`rel/v1.3`（P7 同步与整理）。
 - 规则细节（分支命名、CHG 模板、abort 语义、基线字段）：`plm/README.md` §变更流程。
 
 ---
