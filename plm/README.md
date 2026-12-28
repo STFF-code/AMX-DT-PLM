@@ -13,7 +13,7 @@
 | `requirements.csv` | 需求 → 零件 → 证据（**10 条**，6 列：`req_id,requirement,source,part_no,evidence,status`；`part_no` 可为空=系统级） | ✅ |
 | `data_lineage.md` | 核心参数血缘（7 个参数；v3 按梯形图核实温度/频率行） | ✅ |
 | `changes/CHG-YYYYMMDD-NN.md` | 变更记录（`plm.ps1 change finish` 生成；`-aborted.md` = 放弃记录） | ✅ |
-| `baselines/BL-vX.Y.yaml` | 基线清单（`plm.ps1 baseline` 生成：全部 id/name/type/rev/status/number + 模型 sha256） | ✅ |
+| `baselines/BL-vX.Y.yaml` | 基线清单（`plm.ps1 baseline` 生成：全部 id/name/type/rev/status/number + 模型 sha256；**P9 起另有 `assets_fingerprint` 全资产指纹**：PLC/HMI/MCD/Unity/print-pipeline/信号表/治理表/PLM 工具，逐文件 sha256） | ✅ |
 | `generated/` | 派生：`partmaster.csv`、`bom.csv`、`bom_flat.csv`、`plm_index.sqlite`、`kanban.html` | ❌ 忽略，随时重生成 |
 
 ## 字段（parts v2）
@@ -42,7 +42,8 @@
 | `yamlkit.mjs` | v2 | `rebuild [--write]`（以 `_review.csv` + 当前 CAD 重建全部 YAML；自动识别 UTF-8/GBK）· `check`（必填/枚举/路径存在/children 引用）· `review`（导出校对表）· `apply`（写回） |
 | `plm_index.mjs` | **v5** | 读 `parts/*.yml` + `assets.yml` + `requirements.csv` → 写 `generated/`：`partmaster.csv`、`bom.csv`、`bom_flat.csv`、`plm_index.sqlite`、`kanban.html`。`--check` 只校验；`--out <目录>` 换输出目录 |
 | `plm_query.mjs` | — | 对 sqlite 执行一条 SQL 并打印表格（`--db <path> "SQL"`） |
-| `plm.ps1` | P4 | 变更流程：`status · check · bom [id] · show <id> · change start/status/finish/abort · baseline -Tag rel/vX.Y` |
+| `plm.ps1` | P4→P9 | 变更流程：`status · check · bom [id] · show <id> · change start/status/finish/abort · baseline -Tag rel/vX.Y`；baseline 自 P9 起写 `assets_fingerprint`（全资产指纹） |
+| `plm.bat` | P9 | 双击菜单入口（cmd）：选项 1~11（刷新看板/体检/状态/校验/BOM/show/change start·status·finish·abort/baseline）；带参数透传 plm.ps1 |
 
 ```powershell
 # 日常
@@ -75,7 +76,8 @@ pwsh -File tools\plm\plm.ps1 change finish -Summary .. -Why .. -Impact .. -Verif
 #   = 跑 check（不通过则停）→ git add -A → 写 plm/changes/CHG-YYYYMMDD-NN.md → commit "change: <Summary>"
 #     → 切回 main → git merge --no-ff → 删分支 →（若给 -Tag）生成 plm/baselines/BL-vX.Y.yaml → commit "release: 基线清单…" → tag
 pwsh -File tools\plm\plm.ps1 change abort -Reason ..  # 切回 main（丢弃已跟踪改动）→ 写 CHG-…-aborted.md 并提交 → 删分支（未跟踪文件保留）
-pwsh -File tools\plm\plm.ps1 baseline -Tag rel/vX.Y -Note ..   # 单独打基线（必须在 main、干净、tag 不存在、形如 rel/vN.N）
+pwsh -File tools\plm\plm.ps1 baseline -Tag rel/vX.Y -Note ..   # 单独打基线（必须在 main、干净、tag 不存在、形如 rel/vN.N）；BL 含 63 件 + assets_fingerprint
+# 不想敲命令：双击 tools\plm\plm.bat → 菜单选 7/8/9/10/11（或 1~6 只读项）
 ```
 
 - `finish` 不带参数会逐项 `Read-Host` 询问；`Summary/Why/Impact` 必填。

@@ -4,7 +4,7 @@
 
 | 目录 | 用途 | 入口 |
 |---|---|---|
-| `plm/` | **PLM 工具链**：YAML 主数据校验/重建 · 索引/看板 · 变更流程 · SQL 查询 | `tools\plm\plm.ps1`、`node tools\plm\plm_index.mjs` |
+| `plm/` | **PLM 工具链**：YAML 主数据校验/重建 · 索引/看板 · 变更流程 · SQL 查询 | **`tools\plm\plm.bat`（双击菜单）**、`tools\plm\plm.ps1`、`node tools\plm\plm_index.mjs` |
 | `print-pipeline/` | **打印链**：STL → 网页摆位 → KRL `.src` → 关节角 `traj_*.csv` | `print-pipeline\run.ps1` |
 | `nx/` | NX Journal：重新导出 MCD 对象与信号表 | `tools\nx\nx_mcd_export.py`（在 NX 里播放） |
 | `dev/` | 开发辅助/体检：`repo_health.mjs`（全仓体检）、`check_cs.py`（C# 结构自检） | `node tools\dev\repo_health.mjs` |
@@ -16,11 +16,13 @@
 | `yamlkit.mjs` | `rebuild [--write]` / `check` / `review` / `apply` —— 以 `plm\parts\_review.csv` + CAD 现状重建/校对 63 份主数据 YAML（自动识别 UTF-8/GBK 的 CSV） |
 | `plm_index.mjs` | v5：读 `plm\parts\*.yml` + `plm\assets.yml` + `plm\requirements.csv` → 生成 `plm\generated\`：`partmaster.csv`、`bom.csv`、`bom_flat.csv`、`plm_index.sqlite`、`kanban.html`；`--check` 只校验 |
 | `plm_query.mjs` | `node tools\plm\plm_query.mjs --db plm\generated\plm_index.sqlite "SQL"` 打印一张表 |
-| `plm.ps1` | 变更流程：`status · check · bom [id] · show <id> · change start/status/finish/abort · baseline -Tag rel/vX.Y` |
+| `plm.ps1` | 变更流程：`status · check · bom [id] · show <id> · change start/status/finish/abort · baseline -Tag rel/vX.Y`（baseline 写 63 件 + `assets_fingerprint` 全资产指纹） |
+| `plm.bat` | **双击即用菜单**（cmd）：1 刷新看板 · 2 体检 · 3 状态 · 4 校验 · 5 BOM · 6 show · 7 开始变更 · 8 变更状态 · 9 完成变更 · 10 放弃 · 11 打基线 · 0 退出；带参数直接透传：`plm.bat status`、`plm.bat bom ASM-003` |
 
 ```powershell
 node tools\plm\plm_index.mjs               # 生成 plm\generated\（看板 + 3 CSV + SQLite）
 Start-Process plm\generated\kanban.html
+.\tools\plm\plm.bat                          # 双击菜单；或带参数：plm.bat bom / plm.bat status / plm.bat check
 pwsh -File tools\plm\plm.ps1 bom           # 整机 BOM 树（76 件）
 pwsh -File tools\plm\plm.ps1 check         # yamlkit check + plm_index --check
 node tools\dev\repo_health.mjs             # 全仓体检

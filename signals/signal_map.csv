@@ -1,59 +1,60 @@
 signal_id,area,name,direction,modbus_type,modbus_addr,plc_device,mcd_signal,unity_member,unit,scale,meaning,source,verified
-SG-01,频率,搅拌频率 D301（轴1 锥齿轮1/2 · 熔腔搅拌）,HMI→PLC 写（holding）；PLC/Unity/MCD 读,holding,301,D301,plc_hz_drive,PlcBevelDriver.bevelSpeedRegister=301,Hz,0.225 °/s per Hz（360/1600，bevelDegPerHz）,PLSY D301 K0 Y001 的源频率（步340）；输出脉冲 Y001,梯形图步340；PlcBevelDriver.cs；hmi/HMI界面注释说明.md,梯形图已核＋实测（写300读回300）；MCD 映射已核（2026-12-28 manifest）
-SG-02,频率,送料频率 D302（轴2 送料齿轮1..4）,HMI→PLC 写（holding）；PLC/Unity/MCD 读,holding,302,D302,plc_hz_feed,PlcBevelDriver.gearSpeedRegister=302,Hz,0.225 °/s per Hz（360/1600，gearDegPerHz）,PLSY D302 K0 Y003 的源频率（步353）；输出脉冲 Y003；M19 快速进丝也用此频率,梯形图步353；PlcBevelDriver.cs；hmi/HMI界面注释说明.md,梯形图已核＋实测；MCD 映射已核（2026-12-28 manifest）
-SG-03,频率,料盘频率 D303（轴3 纤维料盘）,HMI→PLC 写（holding）；PLC/Unity/MCD 读,holding,303,D303,plc_hz_spool,PlcBevelDriver.spoolSpeedRegister=303,Hz,,PLSY D303 K0 Y002 的源频率（由 M14 启动，步377）；程序第三轴=纤维料盘；是否接线待定（第二阶段）,梯形图步377；hmi/HMI界面注释说明.md；PlcBevelDriver.cs,梯形图已核＋MCD 映射已核（2026-12-28）；是否接线待定（第二阶段）
-SG-04,电机控制,搅拌启动（HMI：搅拌 / 熔腔搅拌电机）,HMI→PLC（coil）；PLC/Unity/MCD 读,coil,10,M10,plc_m10,PlcBevelDriver.bevelRunCoil=10；PlcHmiBridge.bevelCoil=10,bit,,步340：(M10 或 M21) 且 非M18 → PLSY D301→Y001；实测 M10=M12=1 时两轴转,梯形图步340；06-PLC 实测；hmi/HMI界面注释说明.md,梯形图已核＋实测；HMI 已绑定（2026-12-28）；MCD 映射已核（2026-12-28 manifest）
-SG-05,电机控制,轴1方向/使能,HMI→PLC（coil）,coil,11,M11,,PlcMotorPanel.dir1Coil=11（仅 hmiWriteEnabled 时写）,bit,,步350：(M11 或 M17) → Y005,梯形图步350,梯形图已核；HMI 已绑定（2026-12-28）
-SG-06,电机控制,送料启动（HMI：送料 / 树脂送料电机）,HMI→PLC（coil）；PLC/Unity/MCD 读,coil,12,M12,plc_m12,PlcBevelDriver.gearRunCoil=12；PlcHmiBridge.gearFeedCoil=12,bit,,步353：(M12 或 M21) 且 非T1 且 非M18 → PLSY D302→Y003,梯形图步353；06-PLC 实测；hmi/HMI界面注释说明.md,梯形图已核＋实测；HMI 已绑定（2026-12-28）；MCD 映射已核（2026-12-28 manifest）
-SG-07,电机控制,轴2方向/使能,HMI→PLC（coil）,coil,13,M13,,PlcMotorPanel.dir2Coil=13（仅 hmiWriteEnabled 时写）,bit,,步365：(M13 或 M17) → Y006,梯形图步365,梯形图已核；HMI 已绑定（2026-12-28）
-SG-08,电机控制,料盘启动（HMI：料盘 / 纤维料盘电机）,HMI→PLC（coil）；PLC/Unity/MCD 读,coil,14,M14,plc_m14,PlcBevelDriver.spoolRunCoil=14；PlcHmiBridge.spoolCoil=14,bit,,步377：M14 → PLSY D303 K0 Y002（启动位）,梯形图步377；hmi/HMI界面注释说明.md；PlcBevelDriver.cs,梯形图已核；HMI 已绑定（2026-12-28）；MCD 映射已核（2026-12-28 manifest）
-SG-09,电机控制,轴3控制位,HMI→PLC（coil）,coil,15,M15,,PlcMotorPanel.aux15Coil=15（仅 hmiWriteEnabled 时写）,bit,,步385：M15 → Y004,梯形图步385,梯形图已核；HMI 已绑定（2026-12-28）
-SG-10,内部继电器,双电机（HMI：双电机）,HMI→PLC（coil）；PLC/Unity/MCD 读,coil,22,M22,plc_m22,PlcBevelDriver.dualMotorCoil=22；PlcHmiBridge.dualMotorCoil=22,bit,,步329：M22 → M21（双电机启动）,梯形图步329；hmi/HMI界面注释说明.md；PlcBevelDriver.cs,梯形图已核；HMI 已绑定（2026-12-28）；MCD 映射已核（2026-12-28 manifest）
-SG-11,内部继电器,双电机启动缓存（M21）,—（PLC 内部）,coil,21,M21,,—,bit,,步329：M22→M21；步340/353 与 M10/M12 并联：M21 通 → 两轴同时 PLSY,梯形图步329/340/353,梯形图已核
-SG-12,内部继电器,打印中暂停（HMI：打印暂停）,HMI→PLC（coil）；PLC/Unity/MCD 读,coil,16,M16,plc_m16,PlcHmiBridge.pauseCoil=16（暂停臂演示）,bit,,步331：M16 → M17,梯形图步331；hmi/HMI界面注释说明.md；PlcHmiBridge.cs,梯形图已核；HMI 已绑定（2026-12-28）；MCD 映射已核（2026-12-28 manifest）
-SG-13,内部继电器,暂停缓存（M17）,—（PLC 内部）,coil,17,M17,,—,bit,,步350/365 并入 Y005/Y006；步372 M17 且 非T11 → T11 K150；步333 M17 且 T11>20 → M18,梯形图步331/350/365/372/333,梯形图已核
-SG-14,内部继电器,暂停延时停脉冲（M18）,PLC 内部（M16→M17→T11→M18）；Unity/MCD 只读,coil,18,M18,plc_m18,PlcBevelDriver.pauseGateCoil=18；PlcHmiBridge.pauseGateCoil=18,bit,,串入步340/353 常闭：M18 通 → PLSY 停止,梯形图步333/340/353,梯形图已核；MCD 映射已核（2026-12-28 manifest）
-SG-15,电机控制,快速进丝（HMI：快进）,HMI→PLC（coil）；PLC/Unity/MCD 读,coil,19,M19,plc_m19,PlcBevelDriver.fastFeedCoil=19；PlcHmiBridge.fastFeedCoil=19,bit,,步353：M19 为 Y003 的 OR 支路（绕过 T1，仍受 M18 限制）；速度仍用 D302,梯形图步353；hmi/HMI界面注释说明.md,梯形图已核；HMI 已绑定（2026-12-28）；MCD 映射已核（2026-12-28 manifest）
-SG-16,内部继电器,PID 总使能（HMI：总控 / PID 总使能）,HMI→PLC（coil）；PLC 内部 M100→M0,coil,100,M100,,PlcMotorPanel.mainEnableCoil=100（仅 hmiWriteEnabled 时写）,bit,,步132：M100 → M0；M100 来源梯形图未交代（待查）,梯形图步132；hmi/HMI界面注释说明.md；PlcMotorPanel.cs,梯形图已核；HMI 已绑定（2026-12-28）
-SG-17,内部继电器,路1 PID 运算使能（M0）,—（PLC 内部）,coil,0,M0,,—,bit,,步134 并联支路条件；步132 M100→M0；步11 M20 时 RST M0,梯形图步11/132/134,梯形图已核
-SG-18,内部继电器,温度读取触发（M20）,—（PLC 内部）,coil,20,M20,,—,bit,,步5：D9<K10 → M20；步11：M20 时执行 RD3A×2、RST M0、RST D9,梯形图步0/5/11,梯形图已核
-SG-19,内部继电器,路1 升温近目标（加热门控 M90）,—（PLC 内部）,coil,90,M90,,—,bit,,D2<D6 且 D5<60 → M90；Y000 支路串 M90 常闭,梯形图步134,梯形图已核
-SG-20,内部继电器,路1 降温中（强制加热 M93）,—（PLC 内部）,coil,93,M93,,—,bit,,D6>D2 且 D5>20 → M93；M93 触发 Y000,梯形图步134,梯形图已核
-SG-21,内部继电器,路2 升温近目标（加热门控 M240）,—（PLC 内部）,coil,240,M240,,—,bit,,D152<D156 且 D155<100 → M240；Y007 支路串 M240 常闭,梯形图步134,梯形图已核
-SG-22,内部继电器,路2 降温中（强制加热 M243）,—（PLC 内部）,coil,243,M243,,—,bit,,D156>D152 且 D155>-40 → M243；M243 触发 Y007,梯形图步134,梯形图已核
-SG-23,温度/PID,温度设定值·路1（RD3A 读入）,PLC 内部（RD3A 读入）；Unity 只读,holding,0,D0,,—,0.1℃（推定）,,步11 RD3A K0 读入；M8002 初始 6200；下限 D1=-1475,梯形图步11/31,梯形图已核（量纲待核）
-SG-24,温度/PID,温度设定值·路2（RD3A 读入）,PLC 内部（RD3A 读入）；Unity 只读,holding,150,D150,,—,0.1℃（推定）,,步11 RD3A K1 读入；M8002 初始 6100；下限 D151=-1425,梯形图步11/31,梯形图已核（量纲待核）
-SG-25,温度/PID,温度测量值·路1（铜圈 PV）,→PID,holding,2,D2,,PlcThermalSim.ringPvReg=2,0.1℃（推定）,,RD3A K0 读入测量值；PID(D4 D2 D10 D100) 的 PV；D5=D4-D2,梯形图步11/134,梯形图已核（量纲待核）；实机读数为 0（AD 无信号，PLC 校对报告 F01/F03 待修）
-SG-26,温度/PID,温度测量值·路2（加热棒/预热 PV）,→PID,holding,152,D152,,PlcThermalSim.rodPvReg=152,0.1℃（推定）,,RD3A K1 读入；PID(D154 D152 D160 D250) 的 PV；D155=D154-D152,梯形图步11/134,梯形图已核（量纲待核）；实机读数为 0（AD 无信号）
-SG-27,温度/PID,目标温度·路1（铜圈/熔腔，PID SV）,HMI→PLC 写（holding）；PLC 读；Unity 只读,holding,4,D4,,PlcThermalSim.ringSvReg=4；PlcMotorPanel.ringTargetReg=4,0.1℃（推定）,,PID 给定；初始 3200,梯形图步31/134；hmi/HMI界面注释说明.md；PlcThermalSim.cs,梯形图已核；HMI 已绑定（2026-12-28）；量纲待核
-SG-28,温度/PID,目标温度·路2（加热棒/树脂预热，PID SV）,HMI→PLC 写（holding）；PLC 读；Unity 只读,holding,154,D154,,PlcThermalSim.rodSvReg=154；PlcMotorPanel.rodTargetReg=154,0.1℃（推定）,,PID 给定；初始 3100,梯形图步31/134；hmi/HMI界面注释说明.md；PlcThermalSim.cs,梯形图已核；HMI 已绑定（2026-12-28）；量纲待核
-SG-29,温度/PID,PID 输出占空比·路1（铜圈 MV）,PLC 内部（PID 输出）；Unity 只读,holding,100,D100,,PlcThermalSim.ringMvReg=100,—,,PID 输出（输出上限 D32=100/下限 D33=0）；D62=D100×D60÷50 为比较阈值,梯形图步134,梯形图已核
-SG-30,温度/PID,PID 输出占空比·路2（加热棒 MV）,PLC 内部（PID 输出）；Unity 只读,holding,250,D250,,PlcThermalSim.rodMvReg=250,—,,D212=D250×D210÷50,梯形图步134,梯形图已核
-SG-31,温度/PID,温差·路1,PLC 内部,holding,5,D5,,—,—,,D5 = D4 - D2（SUB）,梯形图步134,梯形图已核
-SG-32,温度/PID,温差·路2,PLC 内部,holding,155,D155,,—,—,,D155 = D154 - D152,梯形图步134,梯形图已核
-SG-33,温度/PID,输出阈值·路1,PLC 内部,holding,62,D62,,—,—,,D62 = D100×D60÷50（MUL 后 DDIV K50 双字除）,梯形图步134,梯形图已核
-SG-34,温度/PID,输出阈值·路2,PLC 内部,holding,212,D212,,—,—,,D212 = D250×D210÷50,梯形图步134,梯形图已核
-SG-35,温度/PID,上一秒温度·路1,PLC 内部（T3 每秒）,holding,6,D6,,—,0.1℃（推定）,,步134：T3 常通 → MOV D2 → D6；与 D2 比较判升温/降温,梯形图步134,梯形图已核
-SG-36,温度/PID,上一秒温度·路2,PLC 内部,holding,156,D156,,—,0.1℃（推定）,,MOV D152 → D156,梯形图步134,梯形图已核
-SG-37,温度/PID,PID 参数区·路1（占用 D10~D38）,M8002 初始化,holding,10~38,D10~D38,,—,—,,D10=500ms 采样周期；D13=2500% 比例增益；D14=500 积分常数；D16=50 微分常数；D32=100 输出上限；D33=0 输出下限；D60=1 输出周期,梯形图步31,梯形图已核
-SG-38,温度/PID,PID 参数区·路2（占用 D160~D188）,M8002 初始化,holding,160~188,D160~D188,,—,—,,D160=500ms；D163=2500%；D164=500；D166=50；D182=100；D183=0；D210=1,梯形图步31,梯形图已核
-SG-39,温度/PID,温度设定最低值·路1（下限钳位）,M8002 初始化,holding,1,D1,,—,0.1℃（推定）,,M8002 初始 -1475,梯形图步31,梯形图已核
-SG-40,温度/PID,温度设定最低值·路2（下限钳位）,M8002 初始化,holding,151,D151,,—,0.1℃（推定）,,M8002 初始 -1425,梯形图步31,梯形图已核
-SG-41,温度/PID,分频计数（D9）,M8012 脉冲,holding,9,D9,,—,—,,步0：M8012 每脉冲 INC D9；步5：D9<K10 → M20；步11：M20 时 RST D9,梯形图步0/5/11,梯形图已核
-SG-42,输出,发热管·路1,PLC 输出,—,—,Y000,,—,bit,,步134：(D62>0 且 T0<D62 且 非M90) 或 M93 → Y000,梯形图步134,梯形图已核
-SG-43,输出,加热棒发热·路2,PLC 输出,—,—,Y007,,—,bit,,步134：(D212>0 且 T0<D212 且 非M240 且 非T10) 或 M243 → Y007,梯形图步134,梯形图已核
-SG-44,输出,脉冲输出·轴1,PLC 输出,—,—,Y001,,—,bit,,步340：PLSY D301 K0 Y001（频率 D301）,梯形图步340,梯形图已核
-SG-45,输出,脉冲输出·轴2,PLC 输出,—,—,Y003,,—,bit,,步353：PLSY D302 K0 Y003,梯形图步353,梯形图已核
-SG-46,输出,脉冲输出·轴3,PLC 输出,—,—,Y002,,—,bit,,步377：M14 → PLSY D303 K0 Y002,梯形图步377,梯形图已核
-SG-47,输出,轴1 方向/使能,PLC 输出,—,—,Y005,,—,bit,,步350：(M11 或 M17) → Y005,梯形图步350,梯形图已核
-SG-48,输出,轴2 方向/使能,PLC 输出,—,—,Y006,,—,bit,,步365：(M13 或 M17) → Y006,梯形图步365,梯形图已核
-SG-49,输出,轴3 控制输出,PLC 输出,—,—,Y004,,—,bit,,步385：M15 → Y004（方向/使能？待核）,梯形图步385,梯形图已核
-SG-50,定时器,轴2 脉冲阻断时基（T1）,PLC 内部,—,—,T1,,—,100 ms 时基,,步368：非T1 → T1 K5（0.5 s）；步353 常闭串入 Y003 支路,梯形图步353/368,梯形图已核
-SG-51,定时器,暂停延时（T11）,PLC 内部,—,—,T11,,—,100 ms 时基,,步372：M17 且 非T11 → T11 K150（15 s）；步333：M17 且 T11>20 → M18,梯形图步333/372,梯形图已核
-SG-52,定时器,路1 自复位振荡（T0）,PLC 内部,—,—,T0,,—,设定 D60=1,,步134：T0 常闭 → (T0 D60)；Y000 比较 T0<D62,梯形图步134,梯形图已核
-SG-53,定时器,路2 时基（T10 / T12 / T13）,PLC 内部,—,—,T10；T12；T13,,—,100 ms 时基,,T10 常闭→(T10 K200)；T12 常闭 且 T10→(T12 K50)；T13 常闭→(T13 K10)；Y007 支路串 T10 常闭,梯形图步134,梯形图已核（用意待核）
-SG-54,定时器,1 秒时基（T3）,PLC 内部,—,—,T3,,—,100 ms 时基,,步134：T3 常闭→(T3 K10)；T3 常通→MOV D2→D6（每秒存上一秒温度）,梯形图步134,梯形图已核
-SG-55,通讯,通讯格式设置（M8411）,PLC 内部,holding,8200,D8200,,—,—,,步387：M8411 → MOV K2 D8200；另有 D8420=H181（步394）、D8434=K1（步401）；语义待核,梯形图步387/394/401,梯形图已核（语义待核）
-SG-56,MCD 本地,机械臂演示·开始/继续（MCD 本地）,MCD 本地（不映射 Modbus）；NX 内部,local,—,—,btn_motion,—（NX 内部信号）,bit,,btn_motion 电平（TwinAutoStart=true 时 Start() 自动置 true；Stop→Play 重播）,nx-mcd/NxTrajectoryBehavior.cs；nx-mcd/exports/signals.csv,MCD 本地信号已核（2026-12-28 导出）
-SG-57,MCD 本地,机械臂演示·暂停/复位（MCD 本地）,MCD 本地（不映射 Modbus）；NX 内部,local,—,—,btn_stop,—（NX 内部信号）,bit,,btn_stop 电平=暂停；另 PLC M16=1 也冻结臂演示,nx-mcd/NxTrajectoryBehavior.cs；nx-mcd/exports/signals.csv,MCD 本地信号已核（2026-12-28 导出）
-SG-58,MCD 本地,机械臂演示·复位（MCD 本地）,MCD 本地（不映射 Modbus）；NX 内部,local,—,—,btn_reset,—（NX 内部信号）,bit,,btn_reset 上升沿→回 home 待机,nx-mcd/NxTrajectoryBehavior.cs；nx-mcd/exports/signals.csv,MCD 本地信号已核（2026-12-28 导出）
+SG-01,频率,搅拌频率 D301（轴1 锥齿轮1/2 · 熔腔搅拌）,HMI→PLC 写；PLC/Unity/MCD 读,holding,301,D301,plc_hz_drive,PlcBevelDriver.bevelSpeedRegister=301；PlcMotorPanel.bevelHzReg=301,Hz,0.225 °/s per Hz（360/1600）,步 393 PLSY D301 K0 Y1 的源频率（轴1）；实测写 300 读回 300；HMI 已绑定,plc/PLC_code.txt 步 393；PlcBevelDriver.cs；PlcMotorPanel.cs,新程序步号已核；实测；MCD 映射已核（2026-12-28 manifest）
+SG-02,频率,送料频率 D302（轴2 送料齿轮1..4）,HMI→PLC 写；PLC/Unity/MCD 读,holding,302,D302,plc_hz_feed,PlcBevelDriver.gearSpeedRegister=302；PlcMotorPanel.gearHzReg=302,Hz,0.225 °/s per Hz（360/1600）,步 408 PLSY D302 K0 Y3 的源频率（轴2）；M19 快速进丝也用它；HMI 已绑定,plc/PLC_code.txt 步 408；PlcBevelDriver.cs；PlcMotorPanel.cs,新程序步号已核；MCD 映射已核
+SG-03,频率,料盘频率 D303（轴3 纤维料盘）,HMI→PLC 写；PLC/Unity/MCD 读,holding,303,D303,plc_hz_spool,PlcBevelDriver.spoolSpeedRegister=303；PlcMotorPanel.spoolHzReg=303,Hz,0.225 °/s per Hz（360/1600）,步 428 PLSY D303 K0 Y2 的源频率（轴3，M14 启动）；HMI 已绑定,plc/PLC_code.txt 步 428；PlcBevelDriver.cs,新程序步号已核；MCD 映射已核；是否接线待定
+SG-04,电机控制,搅拌启动（M10）,HMI→PLC（coil）；PLC/Unity/MCD 读,coil,10,M10,plc_m10,PlcBevelDriver.bevelRunCoil=10；PlcHmiBridge.bevelCoil=10；PlcMotorPanel.bevelCoil=10,bit,,步 390~393：(M10 或 M21) 且 非M18 → PLSY D301→Y001,plc/PLC_code.txt 步 390~393；docs/HMI/HMI界面注释说明.md,新程序步号已核；HMI 已绑定；MCD 映射已核
+SG-05,电机控制,轴1方向/使能（M11）,HMI→PLC（coil）,coil,11,M11,,PlcMotorPanel.dir1Coil=11,bit,,步 400~402：(M11 或 M17) → Y005,plc/PLC_code.txt 步 400~402；HMI 已绑定,新程序步号已核
+SG-06,电机控制,送料启动（M12）,HMI→PLC（coil）；PLC/Unity/MCD 读,coil,12,M12,plc_m12,PlcBevelDriver.gearRunCoil=12；PlcHmiBridge.gearFeedCoil=12；PlcMotorPanel.gearFeedCoil=12,bit,,步 403~408：(M12 或 M21) 且 非T1（并 M19）且 非M18 → PLSY D302→Y003,plc/PLC_code.txt 步 403~408；HMI 已绑定,新程序步号已核；MCD 映射已核
+SG-07,电机控制,轴2方向/使能（M13）,HMI→PLC（coil）,coil,13,M13,,PlcMotorPanel.dir2Coil=13,bit,,步 415~417：(M13 或 M17) → Y006,plc/PLC_code.txt 步 415~417；HMI 已绑定,新程序步号已核
+SG-08,电机控制,料盘启动（M14）,HMI→PLC（coil）；PLC/Unity/MCD 读,coil,14,M14,plc_m14,PlcBevelDriver.spoolRunCoil=14；PlcHmiBridge.spoolCoil=14；PlcMotorPanel.fiberSpoolCoil=14,bit,,步 427~428：M14 → PLSY D303 K0 Y002（不受 M16/M18 门控）,plc/PLC_code.txt 步 427~428；HMI 已绑定,新程序步号已核；MCD 映射已核；是否接线待定
+SG-09,电机控制,轴3控制位（M15）,HMI→PLC（coil）,coil,15,M15,,PlcMotorPanel.aux15Coil=15,bit,,步 435~436：M15 → Y004（含义待核）,plc/PLC_code.txt 步 435~436；HMI 已绑定,新程序步号已核
+SG-10,电机控制,打印中暂停（M16）,HMI→PLC（coil）；PLC/Unity/MCD 读,coil,16,M16,plc_m16,PlcHmiBridge.pauseCoil=16；PlcMotorPanel.pauseCoil=16,bit,,步 381~382：M16 → M17（暂停缓存）,plc/PLC_code.txt 步 381~382；HMI 已绑定,新程序步号已核；MCD 映射已核
+SG-11,电机控制,快速进丝（M19）,HMI→PLC（coil）；PLC/Unity/MCD 读,coil,19,M19,plc_m19,PlcBevelDriver.fastFeedCoil=19；PlcHmiBridge.fastFeedCoil=19；PlcMotorPanel.fastFeedCoil=19,bit,,步 403~408：M19 并入轴2 PLSY 支路（绕过 T1；仍受 M18 限制；速度用 D302）,plc/PLC_code.txt 步 403~408；HMI 已绑定,新程序步号已核；MCD 映射已核
+SG-12,电机控制,双电机（M22）,HMI→PLC（coil）；PLC/Unity/MCD 读,coil,22,M22,plc_m22,PlcBevelDriver.dualMotorCoil=22；PlcHmiBridge.dualMotorCoil=22；PlcMotorPanel.dualMotorCoil=22,bit,,步 379~380：M22 → M21（双电机启动缓存；并入两轴启动）,plc/PLC_code.txt 步 379~380；HMI 已绑定,新程序步号已核；MCD 映射已核
+SG-13,电机控制,总控 / PID 总使能（M100）,HMI→PLC（coil）,coil,100,M100,,PlcMotorPanel.mainEnableCoil=100,bit,,步 74~76：M0 = M100 且 非T21（看门狗超时禁 M0）；M0=0 时 PI 状态与输出清零（步 81~117）,plc/PLC_code.txt 步 74~76；HMI 已绑定,新程序步号已核
+SG-14,温度/PI,目标温度·路1（铜圈/熔腔 SV）,HMI→PLC 写（holding）；PLC/Unity 读,holding,4,D4,,PlcMotorPanel.ringTargetReg=4；PlcThermalSim.ringSvReg=4,0.1℃,3200 = 320.0 ℃,M8002 初始化 D4=3200；路1 PI 的 SV,plc/PLC_code.txt 步 1/124,新程序步号已核
+SG-15,温度/PI,目标温度·路2（加热棒/树脂预热 SV）,HMI→PLC 写（holding）；PLC/Unity 读,holding,154,D154,,PlcMotorPanel.rodTargetReg=154；PlcThermalSim.rodSvReg=154,0.1℃,3100 = 310.0 ℃,M8002 初始化 D154=3100；路2 PI 的 SV,plc/PLC_code.txt 步 6/240,新程序步号已核
+SG-16,温度/PI,温度测量值·路1（PV）,→路1 PI,holding,2,D2,,PlcThermalSim.ringPvReg=2,0.1℃,,路1 PV；D324 = D4 − D2；Unity 仿真环境由 Unity 进程写模拟温度（不再是 0）；实机 AD 未接时读 0,plc/PLC_code.txt 步 124；PlcThermalSim.cs,新程序步号已核；Unity 仿真可写模拟温度（2026-12-29）；实机 AD 未接时读 0
+SG-17,温度/PI,温度测量值·路2（PV）,→路2 PI,holding,152,D152,,PlcThermalSim.rodPvReg=152,0.1℃,,路2 PV；D344 = D154 − D152；Unity 仿真环境由 Unity 进程写模拟温度；实机 AD 未接时读 0,plc/PLC_code.txt 步 240；PlcThermalSim.cs,新程序步号已核；Unity 仿真可写模拟温度（2026-12-29）；实机 AD 未接时读 0
+SG-18,温度/PI,输出百分比·路1（0..100 %）,→PWM,holding,100,D100,,PlcThermalSim.ringMvReg=100；PlcLink 读 D96..D103,%,0..100,PWM 占空比：M0 下 T200<D100 时 Y000 通（D100 = D320/10）,plc/PLC_code.txt 步 226~233/361~366,新程序步号已核
+SG-19,温度/PI,输出百分比·路2（0..100 %）,→PWM,holding,250,D250,,PlcThermalSim.rodMvReg=250；PlcLink 读 D248..D255,%,0..100,PWM 占空比：M0 下 T201<D250 时 Y007 通（D250 = D340/10）,plc/PLC_code.txt 步 342~349/368~378,新程序步号已核
+SG-20,温度/PI,OUT1 累计输出（0.1%）,—（PLC 内部）,holding,320,D320,,—,0.1%,0..1000 钳位,路1 PI 的 OUT1；每 1 s 加 delta1（D331）；上限 1000 / 下限 0,plc/PLC_code.txt 步 185~214,新程序步号已核
+SG-21,温度/PI,ePrev1（上一拍误差 整数℃）,—（PLC 内部）,holding,321,D321,,—,℃（整数）,,路1 PI：上一拍整数误差,plc/PLC_code.txt 步 143/221,新程序步号已核
+SG-22,温度/PI,eC1（本拍误差 整数℃）,—（PLC 内部）,holding,322,D322,,—,℃（整数）,,路1 PI：eC1 = eRaw1/10（取整）,plc/PLC_code.txt 步 131~138,新程序步号已核
+SG-23,温度/PI,eRaw1（0.1℃ 有符号误差）,—（PLC 内部）,holding,324,D324,,—,0.1℃,,路1 PI：eRaw1 = D4 − D2,plc/PLC_code.txt 步 124,新程序步号已核
+SG-24,温度/PI,D325 商（PI 中间量）,—（PLC 内部）,holding,325,D325,,—,—,,步 131 eC1 = eRaw1/10 的商（余数 D326）；步 226 复用为 D320/10 的商,plc/PLC_code.txt 步 131/226,新程序步号已核
+SG-25,温度/PI,dP1（= 6×dE1，0.1%）,—（PLC 内部）,holding,327,D327,,—,0.1%,32 位积 D327/D328,路1 PI 比例增量,plc/PLC_code.txt 步 150,新程序步号已核
+SG-26,温度/PI,dI1（积分增量）,—（PLC 内部）,holding,329,D329,,—,0.1%,dI1 = trunc((3×eRaw1+50)/100)；32 位 D329/D330,路1 PI 积分增量,plc/PLC_code.txt 步 157~171,新程序步号已核
+SG-27,温度/PI,delta1 / newOut1,—（PLC 内部）,holding,331,D331,,—,0.1%,delta1 = dP1+dI1；newOut1 = OUT1+delta1,路1 PI 合成增量,plc/PLC_code.txt 步 178~192,新程序步号已核
+SG-28,温度/PI,OUT2 累计输出（0.1%）,—（PLC 内部）,holding,340,D340,,—,0.1%,0..1000 钳位,路2 PI 的 OUT2；上限 1000 / 下限 0,plc/PLC_code.txt 步 301~330,新程序步号已核
+SG-29,温度/PI,ePrev2（上一拍误差 整数℃）,—（PLC 内部）,holding,341,D341,,—,℃（整数）,,路2 PI：上一拍整数误差,plc/PLC_code.txt 步 259/337,新程序步号已核
+SG-30,温度/PI,eC2（本拍误差 整数℃）,—（PLC 内部）,holding,342,D342,,—,℃（整数）,,路2 PI：eC2 = eRaw2/10（取整）,plc/PLC_code.txt 步 247~254,新程序步号已核
+SG-31,温度/PI,eRaw2（0.1℃ 有符号误差）,—（PLC 内部）,holding,344,D344,,—,0.1℃,,路2 PI：eRaw2 = D154 − D152,plc/PLC_code.txt 步 240,新程序步号已核
+SG-32,温度/PI,D345 商（PI 中间量）,—（PLC 内部）,holding,345,D345,,—,—,,步 247 eC2 = eRaw2/10 的商（余数 D346）；步 342 复用为 D340/10 的商,plc/PLC_code.txt 步 247/342,新程序步号已核
+SG-33,温度/PI,dP2（= 6×dE2，0.1%）,—（PLC 内部）,holding,347,D347,,—,0.1%,32 位积 D347/D348,路2 PI 比例增量,plc/PLC_code.txt 步 266,新程序步号已核
+SG-34,温度/PI,dI2（积分增量）,—（PLC 内部）,holding,349,D349,,—,0.1%,dI2 = trunc((3×eRaw2+50)/100)；32 位 D349/D350,路2 PI 积分增量,plc/PLC_code.txt 步 273~287,新程序步号已核
+SG-35,温度/PI,delta2 / newOut2,—（PLC 内部）,holding,351,D351,,—,0.1%,delta2 = dP2+dI2；newOut2 = OUT2+delta2,路2 PI 合成增量,plc/PLC_code.txt 步 294~308,新程序步号已核
+SG-36,温度/PI,心跳（看门狗输入 D402）,Unity→PLC 写；PLC 读,holding,402,D402,,PlcThermalSim.mirrorHeartbeatReg=402（mirrorHeartbeat 默认 true；每周期 +1 回绕 0x7FFF）,—,,心跳：D402 与 D403 比较；不等 → 判活并更新 D403；相等 → T21 计时,plc/PLC_code.txt 步 56~69；PlcThermalSim.cs,新程序步号已核
+SG-37,温度/PI,看门狗：上次心跳值（D403）,PLC 内部,holding,403,D403,,—,—,,M8002 清 0；心跳变化时 D403←D402,plc/PLC_code.txt 步 51/64~69,新程序步号已核
+SG-38,定时器,心跳超时（T21 K30）,PLC 内部,—,—,T21,,—,100 ms 时基,3.0 s,D402==D403 持续 3.0 s → T21 通 → 禁 M0；心跳变化才断电复位,plc/PLC_code.txt 步 56~63,新程序步号已核
+SG-39,定时器,1 s 采样脉冲（T20 K10）,PLC 内部,—,—,T20,,—,100 ms 时基,1.0 s,自复位；PI 两路仅在 M0=1 且 T20 时执行,plc/PLC_code.txt 步 77~78/122~123,新程序步号已核
+SG-40,定时器,路1 PWM 周期（T200 K100）,PLC 内部,—,—,T200,,—,10 ms 时基,1.0 s,M0 下自复位；T200 < D100 → Y000 通（占空比 D100/100）,plc/PLC_code.txt 步 354~366,新程序步号已核
+SG-41,定时器,路2 PWM 周期（T201 K100）,PLC 内部,—,—,T201,,—,10 ms 时基,1.0 s,M0 下自复位（独立于 T200）；T201 < D250 → Y007 通,plc/PLC_code.txt 步 367~378,新程序步号已核
+SG-42,定时器,轴2 脉冲阻断时基（T1 K5）,PLC 内部,—,—,T1,,—,100 ms 时基,0.5 s,自复位；¬T1 → T1 K5；串入轴2 PLSY 条件（M19 并支路绕过它）,plc/PLC_code.txt 步 418~419,新程序步号已核
+SG-43,定时器,暂停延时（T11 K150）,PLC 内部,—,—,T11,,—,100 ms 时基,15 s,M17 且 ¬T11 → T11 计时；步 384 用 T11>K20 → M18,plc/PLC_code.txt 步 383~389/422~424,新程序步号已核
+SG-44,内部继电器,主控（M0 = M100 且 非T21）,PLC 内部,coil,0,M0,,—,bit,,步 74~76：M0 = M100 ∧ ¬T21；M0=0 清 PI 状态与输出（步 81~117）；M0=1 且 T20 → PI 运算,plc/PLC_code.txt 步 74~76/81~117,新程序步号已核
+SG-45,内部继电器,双电机启动缓存（M21）,PLC 内部,coil,21,M21,,—,bit,,步 379~380：M22 → M21；并入 M10/M12 启动支路,plc/PLC_code.txt 步 379~380/390~393/403~408,新程序步号已核
+SG-46,内部继电器,暂停缓存（M17）,PLC 内部,coil,17,M17,,—,bit,,步 381~382：M16 → M17；并入 Y005/Y006；驱动 T11,plc/PLC_code.txt 步 381~382/400~402/415~417/422~424,新程序步号已核
+SG-47,内部继电器,暂停延时停脉冲（M18）,PLC 内部,coil,18,M18,,—,bit,,步 383~389：M17 ∧ T11>K20 → M18；M18 常闭串入两轴 PLSY 与 M19 支路,plc/PLC_code.txt 步 383~389/392/407,新程序步号已核
+SG-48,输出,铜圈发热输出（Y000 / 文中 Y0）,PLC 输出,—,—,Y000,,—,bit,,步 361~366：M0 下 T200 < D100 → Y000 通（PWM 周期 1.0 s；占空比 = D100/100）,plc/PLC_code.txt 步 354~366,新程序步号已核
+SG-49,输出,加热棒输出（Y007 / 文中 Y7）,PLC 输出,—,—,Y007,,—,bit,,步 373~378：M0 下 T201 < D250 → Y007 通（PWM 周期 1.0 s；占空比 = D250/100）,plc/PLC_code.txt 步 367~378,新程序步号已核
+SG-50,输出,脉冲输出·轴1（Y001）,PLC 输出,—,—,Y001,,—,bit,,步 393：PLSY D301 K0 Y001；条件 (M10 或 M21) 且 非M18,plc/PLC_code.txt 步 390~393,新程序步号已核
+SG-51,输出,脉冲输出·轴2（Y003）,PLC 输出,—,—,Y003,,—,bit,,步 408：PLSY D302 K0 Y003；条件 ((M12 或 M21) 且 非T1 或 M19) 且 非M18,plc/PLC_code.txt 步 403~408,新程序步号已核
+SG-52,输出,脉冲输出·轴3（Y002）,PLC 输出,—,—,Y002,,—,bit,,步 428：M14 → PLSY D303 K0 Y002（纤维料盘）,plc/PLC_code.txt 步 427~428,新程序步号已核
+SG-53,输出,轴1 方向/使能（Y005）,PLC 输出,—,—,Y005,,—,bit,,步 400~402：(M11 或 M17) → Y005,plc/PLC_code.txt 步 400~402,新程序步号已核
+SG-54,输出,轴2 方向/使能（Y006）,PLC 输出,—,—,Y006,,—,bit,,步 415~417：(M13 或 M17) → Y006,plc/PLC_code.txt 步 415~417,新程序步号已核
+SG-55,输出,轴3 控制输出（Y004）,PLC 输出,—,—,Y004,,—,bit,,步 435~436：M15 → Y004（含义待核）,plc/PLC_code.txt 步 435~436,新程序步号已核
+SG-56,通讯,通讯格式设置（M8411）,PLC 内部,holding,8200,D8200,,—,—,,步 437~453：M8411 → MOV K2 D8200；D8420=H181；D8434=K1；语义待核,plc/PLC_code.txt 步 437~453,新程序步号已核（语义待核）
+SG-57,MCD 本地,机械臂演示·开始/继续（MCD 本地）,MCD 本地（不映射 Modbus）；NX 内部,local,—,—,btn_motion,—（NX 内部信号）,bit,,btn_motion 电平（TwinAutoStart=true 时 Start() 自动置 true；Stop→Play 重播）,nx-mcd/NxTrajectoryBehavior.cs；nx-mcd/exports/signals.csv,MCD 本地信号已核（2026-12-28 导出）
+SG-58,MCD 本地,机械臂演示·暂停/复位（MCD 本地）,MCD 本地（不映射 Modbus）；NX 内部,local,—,—,btn_stop,—（NX 内部信号）,bit,,btn_stop 电平=暂停；另 PLC M16=1 也冻结臂演示,nx-mcd/NxTrajectoryBehavior.cs；nx-mcd/exports/signals.csv,MCD 本地信号已核（2026-12-28 导出）
+SG-59,MCD 本地,机械臂演示·复位（MCD 本地）,MCD 本地（不映射 Modbus）；NX 内部,local,—,—,btn_reset,—（NX 内部信号）,bit,,btn_reset 上升沿→回 home 待机,nx-mcd/NxTrajectoryBehavior.cs；nx-mcd/exports/signals.csv,MCD 本地信号已核（2026-12-28 导出）

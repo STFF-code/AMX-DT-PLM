@@ -10,10 +10,10 @@
 | `00-总体/` | 选题与总体设计 | `机创数字孪生挑战赛-第一阶段咨询报告-v0.4.md`（12 条结论 + Q1–Q5 + 路线图）、`第一阶段交付物结构-报告目录与视频分镜-v0.1.md` |
 | `01-MBD标注/` | MBD 标注（EXE-001/002/003） | 滚轮：`滚轮MBD检查与整改报告.md`；锥齿轮：`锥齿轮MBD标注审查报告.md`；双螺旋螺杆：`双螺旋螺杆MBD标注流程报告.md`、`双螺旋螺杆MBD执行手册-v2.md`、`双螺旋螺杆_技术要求_可粘贴.txt`；三件总审：`MBD标注审核报告.md`、`MBD整改执行指导_用户执行版.md`、`审核发现清单.csv`；三份一句话说明：`滚轮mbd.md`、`锥齿轮mbd.md`、`双螺旋加压送料螺杆改造mbd.md` |
 | `02-NX-MCD/` | NX 机电概念设计（MCD）与 HIL | `MCD-全量体检报告.md`（2026-12-27 对 .prt 的离线体检）、`v3重构说明-真实HMI-PLC逻辑.md`（MCD 只读镜像真实 PLC 状态）、`v3.1-臂演示自动启动.md`、`v2-平滑插值入出补丁说明.md`、`碰撞体与路径监测-排查与设计.md`、`碰撞体无法建立_根因与修复报告.md`、`暂不管登记-20261228.md` |
-| `03-PLC与HMI/` | PLC 程序、HMI、供电 | `打印喷头PLC程序校对报告.md`、`打印喷头PLC_解码指令表.md`、`PLC供电采购清单.md`、`数字孪生PLC教学案例-汇报稿.md`。HMI 工程与文档在仓库根 `hmi/`（`HMI软件理解报告.md`、`HMI界面注释说明.md`、`HMI实现方案与纯PC实验指南.md`、`附录-Macro内建函数速查.md`） |
+| `03-PLC与HMI/` | PLC 程序、HMI、供电 | `打印喷头PLC程序校对报告.md`、`打印喷头PLC_解码指令表.md`、`PLC供电采购清单.md`、`数字孪生PLC教学案例-汇报稿.md`。HMI 工程在仓库根 `hmi/`；HMI 说明文档已迁至 `docs/HMI/`（`HMI界面注释说明.md`、`HMI软件理解报告.md`、`HMI实现方案与纯PC实验指南.md`、`附录-Macro内建函数速查.md`） |
 | `04-Unity数字孪生/` | Unity 执行端 | `Unity线条锯齿诊断报告.md`、`Unity脚本整理与操作指南.md`（重构后的脚本清单与旧件清理步骤）、`Unity读回显示与写冲突排查.md`（v8 只读默认 + 读回显示） |
 | `05-逆运动学与打印管线/` | 逆解 / 切片 / 轨迹 | `模型切片到轨迹.md`、`机器人轨迹逆解流水线.md`、`extrude列与断段可视化.md`、`支撑算法_报告.md`、`填充策略_报告.md`、`逆解管线-交付说明.md`、`打印流水线UI修改说明.md` |
-| `06-PLM与数据治理/` | PLM 方法论 | `PLM-通俗说明与starter-v0.2.md`、`PLM方案讨论-v1.md`、`PLM实施方案-v2与阶段路径.md`、`盘点与整理方案.md` |
+| `HMI/` | HMI 工程与说明（2026-12-28 自 `hmi/` 迁入；工程本体仍在 `hmi/`） | `HMI界面注释说明.md`、`HMI软件理解报告.md`、`HMI实现方案与纯PC实验指南.md`、`附录-Macro内建函数速查.md` | `PLM-通俗说明与starter-v0.2.md`、`PLM方案讨论-v1.md`、`PLM实施方案-v2与阶段路径.md`、`盘点与整理方案.md` |
 
 ## 其他文档去哪找
 
@@ -21,7 +21,7 @@
 |---|---|
 | 主数据模型 / 字段 / 变更流程 / 发布基线 | `plm/README.md`、根 `README.md` |
 | 信号总表（PLC ↔ MCD ↔ Unity） | `signals/signal_map.csv`、`signals/README.md` |
-| PLC 梯形图整理、HMI 接口 | `plc/README.md`、`plc/program_notes.md`；HMI：`hmi/README.md` |
+| PLC 程序与指令表 | `plc/README.md`（摘要/新旧差异/待核）、`plc/PLC_code.txt`（130 条 / 459 步，2026-12-28 22:24 版）；HMI 工程：`hmi/README.md`；HMI 说明文档：`docs/HMI/` |
 | MCD 导出物与对象统计 | `nx-mcd/README.md`、`nx-mcd/exports/` |
 | MCD 运行时脚本（Runtime Behavior C#） | `nx-mcd/NxTrajectoryBehavior.cs`（= `.prt` 内嵌源码的入库副本）、`nx-mcd/exports/runtime_behavior_source.cs.txt` |
 | 打印链用法 | `tools/print-pipeline/README.md`、`tools/README.md` |
