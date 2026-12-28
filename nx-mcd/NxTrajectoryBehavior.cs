@@ -1,37 +1,40 @@
 // =====================================================================================
-// NxTrajectoryBehavior_ascii.cs -- NX MCD Runtime Behavior Code (NX 2512), ASCII-only
-// Status: v3.1 (2026-12-28) -- v3 + TwinAutoStart (arm demo runs on Play without any UI).
-// v3 -- PlcMode=true rewritten for the real HMI->PLC->MCD architecture.
-// v3.1 -- In PlcMode, Start() sets local btn_motion=true (and btn_stop=false) when TwinAutoStart=true,
-//         so the six-axis arm demo starts by itself on Play. HMI pause (M16) still freezes/resumes it.
-//         Stop then Play again replays from home. Set TwinAutoStart=false to use manual btn_motion.
+// NX MCD Runtime Behavior Code (NX 2512)
+// Keep this source ASCII-only: the NX C# compiler may read it with the system code page.
 //
-// v3 PlcMode=true (read-only mirror; MCD is a Modbus TCP CLIENT reading the real PLC):
-//   HMI (SmartManager / PlcMotorPanel) writes real PLC inputs M10/M12/M14/M16/M19/M22/M11/M13/M15,
-//   D301/D302/D303, D4, D154. The PLC program (print-head.gxw) owns the output logic. MCD reads
-//   the resulting PLC state and mirrors it (same as unity PlcHmiBridge + PlcBevelDriver v7):
-//     bevel (SPD_DRIVE) : (M10 || M22) && !M18          , speed = D301(Hz) * 0.225 deg/s
-//     feed  (SPD_FEED)  : ((M12 || M22) || M19) && !M18 , speed = D302(Hz) * 0.225 deg/s
-//     spool (SPD_SPOOL) : M14                           , speed = D303(Hz) * 0.225 deg/s  [optional, UseSpoolAxis]
-//   M18 is computed by the PLC (M16 -> M17 -> T11 ...); MCD reads M18 from the PLC, it does NOT
-//   re-time the pause here. T1 (0.5 s pulse restart on Y003) is visually negligible; ignored like Unity.
-//   M11/M13/M15 direction/enable bits are NOT used for gear rotation (Unity ignores them too).
-//   Six-axis arm is NOT PLC controlled: local demo buttons (Runtime Inspector, no Modbus mapping):
-//     btn_motion (level) : run/pause arm demo      (unity twinMotionOn)
-//     btn_stop   (level) : pause arm demo          (unity twinPaused)
-//     btn_reset  (edge)  : reset arm demo to home  (unity TwinReset(); also clears the two toggles above)
-//     arm advances only when btn_motion && !btn_stop && !M16   (pausedByPlc = raw M16)
-//   The MCD arm keeps v2 smooth APPROACH/PRINT/RETREAT; PlayRate=10 affects PRINT only.
+// PURPOSE
+//   Drives the six-axis arm demo from a CSV trajectory (t_s, q1..q6; seconds, degrees) and
+//   mirrors the PLC-controlled extrusion motors when PlcMode is true.
 //
-// Required MCD objects when PlcMode=true (names must match the Connect strings):
-//   PositionControl POS_J1..POS_J6 ; SpeedControl SPD_DRIVE, SPD_FEED
+// PLC MODE (PlcMode = true; read-only mirror)
+//   MCD is a Modbus TCP client and only reads PLC state. The HMI writes the real PLC inputs
+//   (M10/M12/M14/M16/M19/M22/M11/M13/M15 and D301/D302/D303/D4/D154); the PLC program owns
+//   the output logic. MCD mirrors the resulting state:
+//     bevel (SPD_DRIVE): (M10 || M22) && !M18           speed = D301(Hz) * 0.225 deg/s
+//     feed  (SPD_FEED) : ((M12 || M22) || M19) && !M18  speed = D302(Hz) * 0.225 deg/s
+//     spool (SPD_SPOOL): M14                            speed = D303(Hz) * 0.225 deg/s  [optional, UseSpoolAxis]
+//   M18 is produced by the PLC (M16 -> M17 -> T11). MCD reads M18 and does not re-time the pause.
+//   M11/M13/M15 direction/enable bits do not drive the MCD gear rotation.
+//   The six-axis arm is not controlled by the PLC. Its local demo controls are plain MCD
+//   signals (not mapped to Modbus; available in the Runtime Inspector):
+//     btn_motion (level): run the arm demo
+//     btn_stop   (level): pause the arm demo
+//     btn_reset  (edge) : return the arm to its home pose and clear the two toggles above
+//   The arm advances only when btn_motion && !btn_stop && !M16.
+//   The arm plays APPROACH -> PRINT -> RETREAT -> DONE with smooth lead-in/out. PlayRate
+//   applies to the PRINT phase only.
+//
+// REQUIRED MCD OBJECTS (names must match the Connect strings)
+//   PositionControl: POS_J1..POS_J6
+//   SpeedControl   : SPD_DRIVE, SPD_FEED
 //   MCDSignal BOOL : plc_m10 plc_m12 plc_m14 plc_m16 plc_m18 plc_m19 plc_m22
-//   MCDSignal INT  : plc_hz_drive (D301) plc_hz_feed (D302)   [+ plc_hz_spool (D303), SPD_SPOOL if UseSpoolAxis]
-//   MCDSignal BOOL (local, NOT in Modbus): btn_motion btn_stop btn_reset
-//   Old signals btn_feed is obsolete (not connected).
+//   MCDSignal INT  : plc_hz_drive (D301), plc_hz_feed (D302)
+//                    optional: plc_hz_spool (D303) and SpeedControl SPD_SPOOL if UseSpoolAxis
+//   MCDSignal BOOL (local, not in Modbus): btn_motion btn_stop btn_reset
 //
-// PlcMode=false (Level 1 standalone, kept for offline demo): auto APPROACH->PRINT->RETREAT->DONE,
-//   gears run at 67.5 deg/s only during PRINT.  To use standalone set PlcMode=false.
+// STANDALONE MODE (PlcMode = false; offline demo)
+//   APPROACH -> PRINT -> RETREAT -> DONE runs automatically; gears run at 67.5 deg/s only
+//   during PRINT.
 // =====================================================================================
 using System;
 using System.Globalization;
@@ -40,49 +43,42 @@ using NXOpen;
 public class UserBehavior : BehaviorDef
 {
     // ---------------- user parameters ----------------
-    const bool PlcMode = true;                    // v3: true = read-only mirror of the real PLC state (HMI->PLC->MCD)
-    // ASCII-only path. NX could not see C:\Users\stffs\nx_hil (FileNotFoundException while the file existed outside).
-    // Use the ASCII-renamed PLM folder on D:; copy the generated nx_traj_<part>.csv to nx_traj.csv (ASCII name) in output\nx_traj\
+    const bool PlcMode = true;                    // true: mirror the real PLC state (read-only); false: standalone demo
+    // CSV: t_s, q1..q6 (seconds, degrees). Keep the path ASCII-only (NX C# compiler encoding).
     const string CsvPath = @"D:\Users\stffs\file\AMX-DT-PLM\tools\print-pipeline\output\nx_traj\nx_traj.csv";
     const string DiagPlcPath = @"C:\Users\stffs\nx_hil\diag_plc.txt";
-    const double PlayRate = 10.0;                 // v2/v3: only the PRINT phase is sped up (arm demo)
-    const double SpeedPerHz = 0.225;              // deg/s per Hz (360/1600), same as unity PlcBevelDriver
-    const double MaxGearSpeed = 900.0;            // deg/s clamp, same as unity PlcBevelDriver.maxDegPerSecond
-    const double StandaloneDriveSpeed = 67.5;     // Level 1 only (PlcMode=false): 300 Hz * 0.225
-    const double StandaloneFeedSpeed = 67.5;      // Level 1 only
-    // Optional fiber-spool axis. MCD has no spool RigidBody/HingeJoint/SpeedControl by default.
-    // Set true ONLY after you create SPD_SPOOL (SpeedControl on a hinge joint of the fiber spool)
-    // AND the MCD signal plc_hz_spool (D303, Word).
-    const bool UseSpoolAxis = false;
-    // v3.1: auto-start the local arm demo on Play (writes local btn_motion=true, btn_stop=false at Start).
-    // No Runtime Inspector UI needed. HMI pause M16 still pauses/resumes it. Stop + Play replays from home.
-    // Set false if you want to toggle btn_motion/btn_stop manually in the Runtime Inspector.
+    const double PlayRate = 10.0;                 // PRINT phase speed multiplier (arm demo only)
+    const double SpeedPerHz = 0.225;              // deg/s per Hz (360/1600)
+    const double MaxGearSpeed = 900.0;            // Speed clamp, deg/s
+    const double StandaloneDriveSpeed = 67.5;     // Standalone demo speed: 300 Hz * 0.225 deg/s
+    const double StandaloneFeedSpeed = 67.5;      // Standalone demo speed
+    // Optional fiber-spool axis: set true only after creating SpeedControl SPD_SPOOL
+    // and MCD signal plc_hz_spool (D303, Word).
+    const bool UseSpoolAxis = true;
+    // Start the local arm demo automatically on Play (sets btn_motion=true, btn_stop=false).
+    // HMI pause (M16) still pauses and resumes it; Stop then Play replays from home.
+    // Set false to control btn_motion / btn_stop manually in the Runtime Inspector.
     const bool TwinAutoStart = true;
-    // Speed LIMIT of each PositionControl (same unit as Position, assumed deg/s).
-    // MUST be > 0, otherwise the position servo stays locked at the current position.
+    // Speed limit of each PositionControl (same unit as Position).
+    // Must be > 0; with 0 the servo stays locked at its current position.
     const double AxisMoveSpeed = 360.0;
-    // v2: smooth lead-in / lead-out (ported from unity Assets/Script/TrajectoryPlayer.cs).
-    //   Approach: saved home pose -> CSV row 0 over ApproachSeconds, per joint SmoothStep(0..1,u)
-    //   Retreat : CSV last row -> saved home pose over RetreatSeconds, same curve.
-    // These durations use raw simulation dt (NOT multiplied by PlayRate), like Unity's speed-independent phases.
+    // Smooth lead-in/out: saved home pose -> CSV row 0, and last row -> home pose.
+    // Each joint follows a cubic smoothstep. Durations use raw simulation dt (not PlayRate).
     const double ApproachSeconds = 2.5;
     const double RetreatSeconds = 2.5;
-    // NXOpen runtime API angles are in RADIANS (the NX dialogs show degrees).
-    // CSV and all constants above are in degrees, so convert when writing to API.
+    // NXOpen runtime API angles are in radians; CSV and constants above are in degrees.
     const double Deg2Rad = Math.PI / 180.0;
-    // Per-axis sign correction (start with +1). Only change if an axis turns the wrong way
-    // after the radian fix (NX hinge axis direction may differ from the Unity local axis).
+    // Per-axis sign correction. Change only if an axis turns the wrong way.
     static readonly double[] AxisSign = new double[] { 1, 1, 1, 1, 1, 1 };
     // ---------------- runtime objects ----------------
     PositionControl[] m_pos = new PositionControl[6];
     SpeedControl m_spdDrive, m_spdFeed, m_spdSpool;
-    // v3 PLC-state inputs, read from the real PLC (Modbus TCP client; all are INPUTS to MCD).
-    //   coils  (ReadCoils, 0-based address = M number): M10 M12 M14 M16 M18 M19 M22
-    //   holding (ReadHoldingRegisters, D number)     : D301 (bevel Hz) D302 (gear Hz) [D303 spool Hz optional]
+    // PLC state read from the real PLC (Modbus TCP client; all are inputs to MCD).
+    //   Coils (0-based address = M number): M10 M12 M14 M16 M18 M19 M22
+    //   Holding registers (D number)       : D301 bevel Hz, D302 gear Hz, D303 spool Hz (optional)
     MCDSignal m_m10, m_m12, m_m14, m_m16, m_m18, m_m19, m_m22;
     MCDSignal m_hzDrive, m_hzFeed, m_hzSpool;
-    // v3 local arm-demo controls (NOT mapped to Modbus; toggle them in the MCD Runtime Inspector).
-    // They mirror unity PlcHmiBridge: twinMotionOn / twinPaused / TwinReset(); the six-axis arm is NOT PLC-controlled.
+    // Local arm-demo controls (not mapped to Modbus; toggle in the Runtime Inspector).
     MCDSignal m_twinMotion, m_twinPause, m_twinReset;
     // ---------------- trajectory cache ----------------
     double[] m_t;            // seconds from 0
@@ -91,8 +87,8 @@ public class UserBehavior : BehaviorDef
     double m_tEnd;
     double m_simT;
     bool m_loaded;
-    // v2 phase state (same idea as Unity TrajectoryPlayer.Phase; pause is a gate, not a state):
-    //   0=IDLE (hold home) 1=APPROACH 2=PRINT 3=RETREAT 4=DONE (hold home)
+    // Arm phase: 0=IDLE (hold home) 1=APPROACH 2=PRINT 3=RETREAT 4=DONE (hold home).
+    // Pause is a gate, not a state.
     const int ST_IDLE = 0;
     const int ST_APPROACH = 1;
     const int ST_PRINT = 2;
@@ -101,7 +97,7 @@ public class UserBehavior : BehaviorDef
     int m_state;
     double[] m_homeRad = new double[6];   // saved/home pose in radians (read from PositionControl.Position before any target)
     double m_phaseT;                      // 0..1 progress inside APPROACH or RETREAT
-    // v3 PLC-mode state
+    // Runtime state
     bool m_prevTwinReset;
     double m_lastGearDrive = -1.0, m_lastGearFeed = -1.0, m_lastGearSpool = -1.0;
     bool m_firstStep = true;
@@ -168,7 +164,7 @@ public class UserBehavior : BehaviorDef
             try
             {
                 File.WriteAllText(DiagPlcPath,
-                    "start PlcMode=true (v3, read-only mirror); null? m10=" + (m_m10 == null) + " m12=" + (m_m12 == null) +
+                    "start PlcMode=true (read-only PLC mirror); null? m10=" + (m_m10 == null) + " m12=" + (m_m12 == null) +
                     " m14=" + (m_m14 == null) + " m16=" + (m_m16 == null) + " m18=" + (m_m18 == null) +
                     " m19=" + (m_m19 == null) + " m22=" + (m_m22 == null) +
                     " hzDrive=" + (m_hzDrive == null) + " hzFeed=" + (m_hzFeed == null) +
@@ -183,8 +179,8 @@ public class UserBehavior : BehaviorDef
                 if (m_twinMotion != null) m_twinMotion.BoolValue = true;
             }
         }
-        // IMPORTANT: only lock/activate the axes if the trajectory really loaded.
-        // If not loaded, leave them alone (diagnostic: free rigid bodies keep swinging).
+        // Activate the axes only if the trajectory loaded; otherwise leave them alone
+        // (free rigid bodies would keep swinging).
         if (!m_loaded) return;
         int mapped = 0;
         for (int i = 0; i < 6; i++) { if (m_pos[i] != null) mapped++; }
@@ -202,13 +198,13 @@ public class UserBehavior : BehaviorDef
         {
             try { File.AppendAllText(@"C:\Users\stffs\nx_hil\diag.txt", "axesErr=" + ex3.GetType().Name + ": " + ex3.Message + "\r\n"); } catch { }
         }
-        // PositionControl.Speed is the speed LIMIT used by the position servo.
-        // If it is 0 the axis is locked at its current position and never moves.
+        // PositionControl.Speed is the speed limit of the position servo.
+        // With 0 the axis stays locked at its current position and never moves.
         for (int i = 0; i < 6; i++)
         {
             if (m_pos[i] == null) continue;
-            // v2: capture the pose the assembly was saved in BEFORE any target is written.
-            // PositionControl.Position readback is wrapped to [0, 2*PI); WrapToPi makes it comparable to CSV degrees.
+            // Capture the saved/home pose before writing any target.
+            // PositionControl.Position is wrapped to [0, 2*PI); WrapToPi gives (-PI, PI].
             try { m_homeRad[i] = WrapToPi(m_pos[i].Position); } catch { m_homeRad[i] = 0.0; }
             m_pos[i].Speed = AxisMoveSpeed * Deg2Rad;
             m_pos[i].LimitAcceleration = false;
@@ -226,11 +222,11 @@ public class UserBehavior : BehaviorDef
             File.AppendAllText(@"C:\Users\stffs\nx_hil\diag.txt", "home_rad:" + hm + "\r\n");
         }
         catch { }
-        // v2: hold the saved pose at Start. Do NOT jump to the CSV first row.
+        // Hold the saved pose at Start; do not jump to the first CSV row.
         ApplyHome();
         if (!PlcMode)
         {
-            // v2 standalone: start with the smooth APPROACH; gears turn on only while printing (see Step).
+            // Standalone mode: start with the smooth APPROACH; gears turn on only during PRINT.
             m_state = ST_APPROACH;
             m_phaseT = 0.0;
             m_simT = 0.0;
@@ -263,11 +259,11 @@ public class UserBehavior : BehaviorDef
             bool m18 = SigBool(m_m18);
             bool m19 = SigBool(m_m19);
             bool m22 = SigBool(m_m22);
-            // Real PLC output logic (print-head.gxw steps 340/353/377; same as unity PlcBevelDriver v7):
-            //   Y001/PLSY D301 : (M10 || M22) && !M18                 -> bevel / stir (BevelGear1)
-            //   Y003/PLSY D302 : ((M12 || M22) || M19) && !M18       -> feed Gear1 (M19 = fast-feed OR branch)
-            //   Y002/PLSY D303 : M14                                   -> fiber spool (optional SPD_SPOOL)
-            // M18 is the PLC-derived pause gate (M16 -> M17 -> T11). Read it from the PLC; do NOT time it here.
+            // PLC output logic (print-head.gxw steps 340/353/377):
+            //   Y001 / PLSY D301 : (M10 || M22) && !M18            -> bevel / stir (BevelGear1)
+            //   Y003 / PLSY D302 : ((M12 || M22) || M19) && !M18   -> feed Gear1 (M19 = fast-feed branch)
+            //   Y002 / PLSY D303 : M14                             -> fiber spool (optional SPD_SPOOL)
+            // M18 is the PLC-derived pause gate (M16 -> M17 -> T11). Read it; do not time it here.
             bool bevelAllowed = (m10 || m22) && !m18;
             bool gearAllowed = ((m12 || m22) || m19) && !m18;
             bool spoolAllowed = m14;
@@ -285,7 +281,7 @@ public class UserBehavior : BehaviorDef
             bool bReset = SigBool(m_twinReset);
             if (bReset && !m_prevTwinReset)
             {
-                // Local arm-demo reset only (same as unity PlcHmiBridge.TwinReset): gears keep following the PLC.
+                // Arm demo reset only: gears keep following the PLC.
                 m_state = ST_IDLE;
                 m_phaseT = 0.0;
                 m_simT = 0.0;
@@ -307,8 +303,8 @@ public class UserBehavior : BehaviorDef
         bool advancing = true;
         if (PlcMode)
         {
-            // Six-axis arm demo is local (NOT PLC controlled), mirroring unity PlcHmiBridge v7:
-            //   wantRun = twinMotionOn && !twinPaused && !pausedByPlc(M16)
+            // Arm demo: local run/pause switches plus PLC pause (raw M16).
+            // The arm is not controlled by the PLC.
             bool twinMotion = SigBool(m_twinMotion);
             bool twinPause = SigBool(m_twinPause);
             bool pausedByPlc = SigBool(m_m16);
@@ -345,7 +341,7 @@ public class UserBehavior : BehaviorDef
     // ---------------- helpers ----------------
     static bool SigBool(MCDSignal s) { return (s != null) && s.BoolValue; }
     static int SigInt(MCDSignal s) { return (s == null) ? 0 : s.IntValue; }
-    // v2: wrapped angle (rad) to (-PI, PI]. HingeJoint.Angle / PositionControl.Position readback is in [0,2*PI).
+    // Wrap an angle in radians to (-PI, PI]. PositionControl / HingeJoint readback is in [0, 2*PI).
     static double WrapToPi(double a)
     {
         a = a % (2.0 * Math.PI);
@@ -353,7 +349,7 @@ public class UserBehavior : BehaviorDef
         if (a <= -Math.PI) a += 2.0 * Math.PI;
         return a;
     }
-    // Same curve as Unity Mathf.SmoothStep(0, 1, u): 3u^2 - 2u^3 after clamping.
+    // Cubic smoothstep 3u^2 - 2u^3 after clamping to [0, 1].
     static double Smooth01(double u)
     {
         if (u <= 0.0) return 0.0;
@@ -369,7 +365,7 @@ public class UserBehavior : BehaviorDef
             pc.Position = m_homeRad[i];
         }
     }
-    // APPROACH: saved home pose -> CSV row 0 (radians).
+    // APPROACH: saved home pose to CSV row 0 (radians).
     void BlendHomeToFirst(double s)
     {
         for (int i = 0; i < 6; i++)
@@ -381,7 +377,7 @@ public class UserBehavior : BehaviorDef
             pc.Position = m_homeRad[i] + (target0 - m_homeRad[i]) * s;
         }
     }
-    // RETREAT: CSV last row -> saved home pose (radians).
+    // RETREAT: CSV last row to saved home pose (radians).
     void BlendLastToHome(double s)
     {
         for (int i = 0; i < 6; i++)
@@ -393,7 +389,7 @@ public class UserBehavior : BehaviorDef
             pc.Position = last + (m_homeRad[i] - last) * s;
         }
     }
-    // v2 phase machine. Called from Step once per simulation step when advancing is allowed.
+    // Advance the arm phase machine by dt (raw simulation time).
     void Advance(double dt)
     {
         if (m_state == ST_IDLE) { m_state = ST_APPROACH; m_phaseT = 0.0; m_simT = 0.0; }
@@ -423,8 +419,9 @@ public class UserBehavior : BehaviorDef
             if (m_phaseT >= 1.0) { m_phaseT = 1.0; BlendLastToHome(1.0); m_state = ST_DONE; }
             else BlendLastToHome(Smooth01(m_phaseT));
         }
-        // ST_DONE: hold home targets (nothing to do).
+        // ST_DONE: hold home targets.
     }
+    // Write drive/feed speeds (deg/s) with clamping; update only on change.
     void SetGearSpeeds(double sDrive, double sFeed)
     {
         if (sDrive > MaxGearSpeed) sDrive = MaxGearSpeed;
@@ -442,6 +439,7 @@ public class UserBehavior : BehaviorDef
             if (m_spdFeed != null) m_spdFeed.Speed = sFeed * Deg2Rad;
         }
     }
+    // Write spool speed (deg/s) when the optional spool axis is enabled.
     void SetSpoolSpeed(double sSpool)
     {
         if (!UseSpoolAxis) return;
@@ -453,6 +451,7 @@ public class UserBehavior : BehaviorDef
             if (m_spdSpool != null) m_spdSpool.Speed = sSpool * Deg2Rad;
         }
     }
+    // Load CSV: optional "t_s" header, then rows of t_s,q1..q6; blank and '#' lines are skipped.
     void LoadCsv()
     {
         string[] lines = File.ReadAllLines(CsvPath);
@@ -500,6 +499,7 @@ public class UserBehavior : BehaviorDef
         if (!(m_tEnd > 0.0)) return;
         m_loaded = true;
     }
+    // Write interpolated position targets for trajectory time t (seconds).
     void Apply(double t)
     {
         int n = m_n;
@@ -518,6 +518,7 @@ public class UserBehavior : BehaviorDef
         if (u > 1.0) u = 1.0;
         SetTargets(lo, hi, u);
     }
+    // Linear interpolation between rows ia and ib; writes radians to PositionControl.
     void SetTargets(int ia, int ib, double u)
     {
         for (int i = 0; i < 6; i++)

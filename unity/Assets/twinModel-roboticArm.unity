@@ -11218,6 +11218,10 @@ MonoBehaviour:
   startChamberC: 25
   resinMeltC: 180
   chamberReadyC: 280
+  mirrorToPlc: 1
+  mirrorChamberReg: 2
+  mirrorResinReg: 152
+  mirrorIntervalS: 0.2
   showHud: 1
   showPlcReadback: 1
 --- !u!1001 &1443333365

@@ -1,16 +1,16 @@
 {
- "schema": "amx-mcd-export-v3",
- "script_version": "v3-2026-12-28",
+ "schema": "amx-mcd-export",
+ "script_version": "2026-12-28",
  "script_path": "D:\\Users\\stffs\\file\\AMX-DT-PLM\\tools\\nx\\nx_mcd_export.py",
- "exported_at": "2026-12-28T07:44:53+0800",
+ "exported_at": "2026-12-28T19:22:54+0800",
  "work_part": "D:\\Users\\stffs\\file\\AMX-DT-PLM\\cad\\nx-parts\\0复合材料打印机械臂.prt",
  "part_file": {
   "path": "D:\\Users\\stffs\\file\\AMX-DT-PLM\\cad\\nx-parts\\0复合材料打印机械臂.prt",
-  "size": 344493,
-  "mtime": "2026-12-28T07:44:21",
-  "sha256": "2724265fea3ebc316f35ba3b93c70e9d5d8d69f09358860de0546b4100175ace"
+  "size": 342590,
+  "mtime": "2026-12-28T19:04:14",
+  "sha256": "9416388c7fcedc69d71dd8815c8acebe450243f5167b3d398e1abdfea8663a99"
  },
- "script_sha256": "ac8ff2718bb733d2470b98ba0b73add1164b886ae886feab52f56c14fa183ac5",
+ "script_sha256": "7d028091689eff32ec79f3a70237fdfd2a9aebb524bd6c9d2bf08c728a5e09de",
  "collections": {
   "RigidBodies": {
    "count": 17,
@@ -25,7 +25,7 @@
       "JournalIdentifier": "RigidBody[RB(4)]",
       "LineWidth": "0",
       "Name": "RB(4)",
-      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>"
      }
     },
     {
@@ -38,7 +38,7 @@
       "JournalIdentifier": "RigidBody[RB(0)]",
       "LineWidth": "0",
       "Name": "RB(0)",
-      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>"
      }
     },
     {
@@ -51,7 +51,7 @@
       "JournalIdentifier": "RigidBody[RB(1)]",
       "LineWidth": "0",
       "Name": "RB(1)",
-      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>"
      }
     },
     {
@@ -64,7 +64,7 @@
       "JournalIdentifier": "RigidBody[RB(2)]",
       "LineWidth": "0",
       "Name": "RB(2)",
-      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>"
      }
     },
     {
@@ -77,7 +77,7 @@
       "JournalIdentifier": "RigidBody[RB(3)]",
       "LineWidth": "0",
       "Name": "RB(3)",
-      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>"
      }
     },
     {
@@ -90,7 +90,7 @@
       "JournalIdentifier": "RigidBody[RB(5)]",
       "LineWidth": "0",
       "Name": "RB(5)",
-      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>"
      }
     },
     {
@@ -103,7 +103,7 @@
       "JournalIdentifier": "RigidBody[RB(6)]",
       "LineWidth": "0",
       "Name": "RB(6)",
-      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>"
      }
     },
     {
@@ -116,7 +116,7 @@
       "JournalIdentifier": "RigidBody[执行端]",
       "LineWidth": "0",
       "Name": "执行端",
-      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>"
      }
     },
     {
@@ -129,7 +129,7 @@
       "JournalIdentifier": "RigidBody[主动轴齿轮BevelGear1]",
       "LineWidth": "0",
       "Name": "主动轴齿轮BevelGear1",
-      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>"
      }
     },
     {
@@ -142,7 +142,7 @@
       "JournalIdentifier": "RigidBody[从动轴齿轮BevelGear2]",
       "LineWidth": "0",
       "Name": "从动轴齿轮BevelGear2",
-      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>"
      }
     },
     {
@@ -155,7 +155,7 @@
       "JournalIdentifier": "RigidBody[双螺旋螺杆]",
       "LineWidth": "0",
       "Name": "双螺旋螺杆",
-      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>"
      }
     },
     {
@@ -168,7 +168,7 @@
       "JournalIdentifier": "RigidBody[送料齿轮Gear3]",
       "LineWidth": "0",
       "Name": "送料齿轮Gear3",
-      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>"
      }
     },
     {
@@ -181,7 +181,7 @@
       "JournalIdentifier": "RigidBody[送料齿轮副Gear4]",
       "LineWidth": "0",
       "Name": "送料齿轮副Gear4",
-      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>"
      }
     },
     {
@@ -194,7 +194,7 @@
       "JournalIdentifier": "RigidBody[送料齿轮1Gear2]",
       "LineWidth": "0",
       "Name": "送料齿轮1Gear2",
-      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>"
      }
     },
     {
@@ -207,7 +207,7 @@
       "JournalIdentifier": "RigidBody[送料齿轮2Gear1]",
       "LineWidth": "0",
       "Name": "送料齿轮2Gear1",
-      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>"
      }
     },
     {
@@ -220,7 +220,7 @@
       "JournalIdentifier": "RigidBody[电机驱动机构装配]",
       "LineWidth": "0",
       "Name": "电机驱动机构装配",
-      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>"
      }
     },
     {
@@ -233,7 +233,7 @@
       "JournalIdentifier": "RigidBody[纤维料盘]",
       "LineWidth": "0",
       "Name": "纤维料盘",
-      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>"
      }
     }
    ]
@@ -251,7 +251,7 @@
       "JournalIdentifier": "CollisionBody[Floor]",
       "LineWidth": "0",
       "Name": "Floor",
-      "Null": "<NXOpen.Mechatronics.CollisionBody object at 0x000002A3A27E0F00>"
+      "Null": "<NXOpen.Mechatronics.CollisionBody object at 0x0000020E093D1080>"
      }
     },
     {
@@ -264,7 +264,7 @@
       "JournalIdentifier": "CollisionBody[CB(0)]",
       "LineWidth": "0",
       "Name": "CB(0)",
-      "Null": "<NXOpen.Mechatronics.CollisionBody object at 0x000002A3A27E0F00>"
+      "Null": "<NXOpen.Mechatronics.CollisionBody object at 0x0000020E093D1080>"
      }
     },
     {
@@ -277,7 +277,7 @@
       "JournalIdentifier": "CollisionBody[CB(1)]",
       "LineWidth": "0",
       "Name": "CB(1)",
-      "Null": "<NXOpen.Mechatronics.CollisionBody object at 0x000002A3A27E0F00>"
+      "Null": "<NXOpen.Mechatronics.CollisionBody object at 0x0000020E093D1080>"
      }
     },
     {
@@ -290,7 +290,7 @@
       "JournalIdentifier": "CollisionBody[CB(2)]",
       "LineWidth": "0",
       "Name": "CB(2)",
-      "Null": "<NXOpen.Mechatronics.CollisionBody object at 0x000002A3A27E0F00>"
+      "Null": "<NXOpen.Mechatronics.CollisionBody object at 0x0000020E093D1080>"
      }
     },
     {
@@ -303,7 +303,7 @@
       "JournalIdentifier": "CollisionBody[CB(3)]",
       "LineWidth": "0",
       "Name": "CB(3)",
-      "Null": "<NXOpen.Mechatronics.CollisionBody object at 0x000002A3A27E0F00>"
+      "Null": "<NXOpen.Mechatronics.CollisionBody object at 0x0000020E093D1080>"
      }
     },
     {
@@ -316,7 +316,7 @@
       "JournalIdentifier": "CollisionBody[CB(4)]",
       "LineWidth": "0",
       "Name": "CB(4)",
-      "Null": "<NXOpen.Mechatronics.CollisionBody object at 0x000002A3A27E0F00>"
+      "Null": "<NXOpen.Mechatronics.CollisionBody object at 0x0000020E093D1080>"
      }
     },
     {
@@ -329,7 +329,7 @@
       "JournalIdentifier": "CollisionBody[CB(5)]",
       "LineWidth": "0",
       "Name": "CB(5)",
-      "Null": "<NXOpen.Mechatronics.CollisionBody object at 0x000002A3A27E0F00>"
+      "Null": "<NXOpen.Mechatronics.CollisionBody object at 0x0000020E093D1080>"
      }
     },
     {
@@ -342,7 +342,7 @@
       "JournalIdentifier": "CollisionBody[CB(6)]",
       "LineWidth": "0",
       "Name": "CB(6)",
-      "Null": "<NXOpen.Mechatronics.CollisionBody object at 0x000002A3A27E0F00>"
+      "Null": "<NXOpen.Mechatronics.CollisionBody object at 0x0000020E093D1080>"
      }
     },
     {
@@ -355,7 +355,7 @@
       "JournalIdentifier": "CollisionBody[CB(8)]",
       "LineWidth": "0",
       "Name": "CB(8)",
-      "Null": "<NXOpen.Mechatronics.CollisionBody object at 0x000002A3A27E0F00>"
+      "Null": "<NXOpen.Mechatronics.CollisionBody object at 0x0000020E093D1080>"
      }
     }
    ]
@@ -373,7 +373,7 @@
       "JournalIdentifier": "HingeJoint[Link1]",
       "LineWidth": "0",
       "Name": "Link1",
-      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>"
+      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x0000020E094A5C50>"
      }
     },
     {
@@ -386,7 +386,7 @@
       "JournalIdentifier": "HingeJoint[Link2]",
       "LineWidth": "0",
       "Name": "Link2",
-      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>"
+      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x0000020E094A5C50>"
      }
     },
     {
@@ -399,7 +399,7 @@
       "JournalIdentifier": "HingeJoint[Link3]",
       "LineWidth": "0",
       "Name": "Link3",
-      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>"
+      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x0000020E094A5C50>"
      }
     },
     {
@@ -412,7 +412,7 @@
       "JournalIdentifier": "HingeJoint[Link4]",
       "LineWidth": "0",
       "Name": "Link4",
-      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>"
+      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x0000020E094A5C50>"
      }
     },
     {
@@ -425,7 +425,7 @@
       "JournalIdentifier": "HingeJoint[Link5]",
       "LineWidth": "0",
       "Name": "Link5",
-      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>"
+      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x0000020E094A5C50>"
      }
     },
     {
@@ -438,7 +438,7 @@
       "JournalIdentifier": "HingeJoint[Link6]",
       "LineWidth": "0",
       "Name": "Link6",
-      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>"
+      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x0000020E094A5C50>"
      }
     },
     {
@@ -451,7 +451,7 @@
       "JournalIdentifier": "HingeJoint[主动轴齿轮BevelGear1铰链副]",
       "LineWidth": "0",
       "Name": "主动轴齿轮BevelGear1铰链副",
-      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>"
+      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x0000020E094A5C50>"
      }
     },
     {
@@ -464,7 +464,7 @@
       "JournalIdentifier": "HingeJoint[从动轴齿轮BevelGear2铰链副]",
       "LineWidth": "0",
       "Name": "从动轴齿轮BevelGear2铰链副",
-      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>"
+      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x0000020E094A5C50>"
      }
     },
     {
@@ -477,7 +477,7 @@
       "JournalIdentifier": "HingeJoint[送料齿轮2Gear1铰链副]",
       "LineWidth": "0",
       "Name": "送料齿轮2Gear1铰链副",
-      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>"
+      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x0000020E094A5C50>"
      }
     },
     {
@@ -490,7 +490,7 @@
       "JournalIdentifier": "HingeJoint[送料齿轮1Gear2铰链副]",
       "LineWidth": "0",
       "Name": "送料齿轮1Gear2铰链副",
-      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>"
+      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x0000020E094A5C50>"
      }
     },
     {
@@ -503,7 +503,7 @@
       "JournalIdentifier": "HingeJoint[送料齿轮副Gear4铰链副]",
       "LineWidth": "0",
       "Name": "送料齿轮副Gear4铰链副",
-      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>"
+      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x0000020E094A5C50>"
      }
     },
     {
@@ -516,7 +516,7 @@
       "JournalIdentifier": "HingeJoint[送料齿轮Gear3铰链副]",
       "LineWidth": "0",
       "Name": "送料齿轮Gear3铰链副",
-      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>"
+      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x0000020E094A5C50>"
      }
     },
     {
@@ -529,7 +529,7 @@
       "JournalIdentifier": "HingeJoint[纤维料盘铰链副]",
       "LineWidth": "0",
       "Name": "纤维料盘铰链副",
-      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>"
+      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x0000020E094A5C50>"
      }
     }
    ]
@@ -563,7 +563,7 @@
       "JournalIdentifier": "FixedJoint[Link0]",
       "LineWidth": "0",
       "Name": "Link0",
-      "Null": "<NXOpen.Mechatronics.FixedJoint object at 0x000002A3A2877900>"
+      "Null": "<NXOpen.Mechatronics.FixedJoint object at 0x0000020E09463A80>"
      }
     },
     {
@@ -576,7 +576,7 @@
       "JournalIdentifier": "FixedJoint[电机驱动机构固定]",
       "LineWidth": "0",
       "Name": "电机驱动机构固定",
-      "Null": "<NXOpen.Mechatronics.FixedJoint object at 0x000002A3A2877900>"
+      "Null": "<NXOpen.Mechatronics.FixedJoint object at 0x0000020E09463A80>"
      }
     },
     {
@@ -589,7 +589,7 @@
       "JournalIdentifier": "FixedJoint[执行端固定]",
       "LineWidth": "0",
       "Name": "执行端固定",
-      "Null": "<NXOpen.Mechatronics.FixedJoint object at 0x000002A3A2877900>"
+      "Null": "<NXOpen.Mechatronics.FixedJoint object at 0x0000020E09463A80>"
      }
     },
     {
@@ -602,7 +602,7 @@
       "JournalIdentifier": "FixedJoint[双螺旋螺杆连接]",
       "LineWidth": "0",
       "Name": "双螺旋螺杆连接",
-      "Null": "<NXOpen.Mechatronics.FixedJoint object at 0x000002A3A2877900>"
+      "Null": "<NXOpen.Mechatronics.FixedJoint object at 0x0000020E09463A80>"
      }
     }
    ]
@@ -648,7 +648,7 @@
       "JournalIdentifier": "SpeedControl[SPD_DRIVE]",
       "LineWidth": "0",
       "Name": "SPD_DRIVE",
-      "Null": "<NXOpen.Mechatronics.SpeedControl object at 0x000002A3A28B9860>"
+      "Null": "<NXOpen.Mechatronics.SpeedControl object at 0x0000020E094A59E0>"
      }
     },
     {
@@ -661,7 +661,7 @@
       "JournalIdentifier": "SpeedControl[SPD_FEED]",
       "LineWidth": "0",
       "Name": "SPD_FEED",
-      "Null": "<NXOpen.Mechatronics.SpeedControl object at 0x000002A3A28B9860>"
+      "Null": "<NXOpen.Mechatronics.SpeedControl object at 0x0000020E094A59E0>"
      }
     },
     {
@@ -674,7 +674,7 @@
       "JournalIdentifier": "SpeedControl[SPD_SPOOL]",
       "LineWidth": "0",
       "Name": "SPD_SPOOL",
-      "Null": "<NXOpen.Mechatronics.SpeedControl object at 0x000002A3A28B9860>"
+      "Null": "<NXOpen.Mechatronics.SpeedControl object at 0x0000020E094A59E0>"
      }
     }
    ]
@@ -692,7 +692,7 @@
       "JournalIdentifier": "PositionControl[POS_J1]",
       "LineWidth": "0",
       "Name": "POS_J1",
-      "Null": "<NXOpen.Mechatronics.PositionControl object at 0x000002A3A282BA20>"
+      "Null": "<NXOpen.Mechatronics.PositionControl object at 0x0000020E09417BA0>"
      }
     },
     {
@@ -705,7 +705,7 @@
       "JournalIdentifier": "PositionControl[POS_J2]",
       "LineWidth": "0",
       "Name": "POS_J2",
-      "Null": "<NXOpen.Mechatronics.PositionControl object at 0x000002A3A282BA20>"
+      "Null": "<NXOpen.Mechatronics.PositionControl object at 0x0000020E09417BA0>"
      }
     },
     {
@@ -718,7 +718,7 @@
       "JournalIdentifier": "PositionControl[POS_J3]",
       "LineWidth": "0",
       "Name": "POS_J3",
-      "Null": "<NXOpen.Mechatronics.PositionControl object at 0x000002A3A282BA20>"
+      "Null": "<NXOpen.Mechatronics.PositionControl object at 0x0000020E09417BA0>"
      }
     },
     {
@@ -731,7 +731,7 @@
       "JournalIdentifier": "PositionControl[POS_J4]",
       "LineWidth": "0",
       "Name": "POS_J4",
-      "Null": "<NXOpen.Mechatronics.PositionControl object at 0x000002A3A282BA20>"
+      "Null": "<NXOpen.Mechatronics.PositionControl object at 0x0000020E09417BA0>"
      }
     },
     {
@@ -744,7 +744,7 @@
       "JournalIdentifier": "PositionControl[POS_J5]",
       "LineWidth": "0",
       "Name": "POS_J5",
-      "Null": "<NXOpen.Mechatronics.PositionControl object at 0x000002A3A282BA20>"
+      "Null": "<NXOpen.Mechatronics.PositionControl object at 0x0000020E09417BA0>"
      }
     },
     {
@@ -757,7 +757,7 @@
       "JournalIdentifier": "PositionControl[POS_J6]",
       "LineWidth": "0",
       "Name": "POS_J6",
-      "Null": "<NXOpen.Mechatronics.PositionControl object at 0x000002A3A282BA20>"
+      "Null": "<NXOpen.Mechatronics.PositionControl object at 0x0000020E09417BA0>"
      }
     }
    ]
@@ -803,7 +803,7 @@
       "JournalIdentifier": "Gear[熔腔齿轮组]",
       "LineWidth": "0",
       "Name": "熔腔齿轮组",
-      "Null": "<NXOpen.Mechatronics.Gear object at 0x000002A3A28B9E90>"
+      "Null": "<NXOpen.Mechatronics.Gear object at 0x0000020E094A6010>"
      }
     },
     {
@@ -816,7 +816,7 @@
       "JournalIdentifier": "Gear[Gear(1)]",
       "LineWidth": "0",
       "Name": "Gear(1)",
-      "Null": "<NXOpen.Mechatronics.Gear object at 0x000002A3A28B9E90>"
+      "Null": "<NXOpen.Mechatronics.Gear object at 0x0000020E094A6010>"
      }
     },
     {
@@ -829,7 +829,7 @@
       "JournalIdentifier": "Gear[Gear(2)]",
       "LineWidth": "0",
       "Name": "Gear(2)",
-      "Null": "<NXOpen.Mechatronics.Gear object at 0x000002A3A28B9E90>"
+      "Null": "<NXOpen.Mechatronics.Gear object at 0x0000020E094A6010>"
      }
     },
     {
@@ -842,7 +842,7 @@
       "JournalIdentifier": "Gear[Gear(3)]",
       "LineWidth": "0",
       "Name": "Gear(3)",
-      "Null": "<NXOpen.Mechatronics.Gear object at 0x000002A3A28B9E90>"
+      "Null": "<NXOpen.Mechatronics.Gear object at 0x0000020E094A6010>"
      }
     }
    ]
@@ -863,7 +863,7 @@
      "props": {
       "JournalIdentifier": "Signal[plc_hz_drive]",
       "Name": "plc_hz_drive",
-      "Null": "<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>"
+      "Null": "<NXOpen.Mechatronics.Signal object at 0x0000020E094617D0>"
      }
     },
     {
@@ -875,7 +875,7 @@
      "props": {
       "JournalIdentifier": "Signal[plc_hz_feed]",
       "Name": "plc_hz_feed",
-      "Null": "<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>"
+      "Null": "<NXOpen.Mechatronics.Signal object at 0x0000020E094617D0>"
      }
     },
     {
@@ -887,7 +887,7 @@
      "props": {
       "JournalIdentifier": "Signal[plc_m10]",
       "Name": "plc_m10",
-      "Null": "<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>"
+      "Null": "<NXOpen.Mechatronics.Signal object at 0x0000020E094617D0>"
      }
     },
     {
@@ -899,7 +899,7 @@
      "props": {
       "JournalIdentifier": "Signal[plc_m12]",
       "Name": "plc_m12",
-      "Null": "<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>"
+      "Null": "<NXOpen.Mechatronics.Signal object at 0x0000020E094617D0>"
      }
     },
     {
@@ -911,7 +911,7 @@
      "props": {
       "JournalIdentifier": "Signal[plc_m14]",
       "Name": "plc_m14",
-      "Null": "<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>"
+      "Null": "<NXOpen.Mechatronics.Signal object at 0x0000020E094617D0>"
      }
     },
     {
@@ -923,7 +923,7 @@
      "props": {
       "JournalIdentifier": "Signal[plc_m16]",
       "Name": "plc_m16",
-      "Null": "<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>"
+      "Null": "<NXOpen.Mechatronics.Signal object at 0x0000020E094617D0>"
      }
     },
     {
@@ -935,7 +935,7 @@
      "props": {
       "JournalIdentifier": "Signal[plc_m18]",
       "Name": "plc_m18",
-      "Null": "<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>"
+      "Null": "<NXOpen.Mechatronics.Signal object at 0x0000020E094617D0>"
      }
     },
     {
@@ -947,7 +947,7 @@
      "props": {
       "JournalIdentifier": "Signal[plc_m19]",
       "Name": "plc_m19",
-      "Null": "<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>"
+      "Null": "<NXOpen.Mechatronics.Signal object at 0x0000020E094617D0>"
      }
     },
     {
@@ -959,7 +959,7 @@
      "props": {
       "JournalIdentifier": "Signal[plc_m22]",
       "Name": "plc_m22",
-      "Null": "<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>"
+      "Null": "<NXOpen.Mechatronics.Signal object at 0x0000020E094617D0>"
      }
     },
     {
@@ -971,7 +971,7 @@
      "props": {
       "JournalIdentifier": "Signal[plc_hz_spool]",
       "Name": "plc_hz_spool",
-      "Null": "<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>"
+      "Null": "<NXOpen.Mechatronics.Signal object at 0x0000020E094617D0>"
      }
     },
     {
@@ -983,7 +983,7 @@
      "props": {
       "JournalIdentifier": "Signal[btn_motion]",
       "Name": "btn_motion",
-      "Null": "<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>"
+      "Null": "<NXOpen.Mechatronics.Signal object at 0x0000020E094617D0>"
      }
     },
     {
@@ -995,7 +995,7 @@
      "props": {
       "JournalIdentifier": "Signal[btn_stop]",
       "Name": "btn_stop",
-      "Null": "<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>"
+      "Null": "<NXOpen.Mechatronics.Signal object at 0x0000020E094617D0>"
      }
     },
     {
@@ -1007,7 +1007,7 @@
      "props": {
       "JournalIdentifier": "Signal[btn_reset]",
       "Name": "btn_reset",
-      "Null": "<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>"
+      "Null": "<NXOpen.Mechatronics.Signal object at 0x0000020E094617D0>"
      }
     }
    ]
@@ -1029,7 +1029,7 @@
       "JournalIdentifier": "SignalMappingConnection[Global_plc_hz_drive_plc_hz_drive]",
       "LineWidth": "0",
       "Name": "Global_plc_hz_drive_plc_hz_drive",
-      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>"
+      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x0000020E094603F0>"
      }
     },
     {
@@ -1042,7 +1042,7 @@
       "JournalIdentifier": "SignalMappingConnection[Global_plc_hz_feed_plc_hz_feed]",
       "LineWidth": "0",
       "Name": "Global_plc_hz_feed_plc_hz_feed",
-      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>"
+      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x0000020E094603F0>"
      }
     },
     {
@@ -1055,7 +1055,7 @@
       "JournalIdentifier": "SignalMappingConnection[Global_plc_m10_plc_m10]",
       "LineWidth": "0",
       "Name": "Global_plc_m10_plc_m10",
-      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>"
+      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x0000020E094603F0>"
      }
     },
     {
@@ -1068,7 +1068,7 @@
       "JournalIdentifier": "SignalMappingConnection[Global_plc_m12_plc_m12]",
       "LineWidth": "0",
       "Name": "Global_plc_m12_plc_m12",
-      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>"
+      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x0000020E094603F0>"
      }
     },
     {
@@ -1081,7 +1081,7 @@
       "JournalIdentifier": "SignalMappingConnection[Global_plc_m14_plc_m14]",
       "LineWidth": "0",
       "Name": "Global_plc_m14_plc_m14",
-      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>"
+      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x0000020E094603F0>"
      }
     },
     {
@@ -1094,7 +1094,7 @@
       "JournalIdentifier": "SignalMappingConnection[Global_plc_m16_plc_m16]",
       "LineWidth": "0",
       "Name": "Global_plc_m16_plc_m16",
-      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>"
+      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x0000020E094603F0>"
      }
     },
     {
@@ -1107,7 +1107,7 @@
       "JournalIdentifier": "SignalMappingConnection[Global_plc_m18_plc_m18]",
       "LineWidth": "0",
       "Name": "Global_plc_m18_plc_m18",
-      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>"
+      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x0000020E094603F0>"
      }
     },
     {
@@ -1120,7 +1120,7 @@
       "JournalIdentifier": "SignalMappingConnection[Global_plc_m19_plc_m19]",
       "LineWidth": "0",
       "Name": "Global_plc_m19_plc_m19",
-      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>"
+      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x0000020E094603F0>"
      }
     },
     {
@@ -1133,7 +1133,7 @@
       "JournalIdentifier": "SignalMappingConnection[Global_plc_m22_plc_m22]",
       "LineWidth": "0",
       "Name": "Global_plc_m22_plc_m22",
-      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>"
+      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x0000020E094603F0>"
      }
     },
     {
@@ -1146,7 +1146,7 @@
       "JournalIdentifier": "SignalMappingConnection[Global_plc_hz_spool_plc_hz_spool]",
       "LineWidth": "0",
       "Name": "Global_plc_hz_spool_plc_hz_spool",
-      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>"
+      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x0000020E094603F0>"
      }
     }
    ]
@@ -1170,7 +1170,7 @@
      "display_name": "",
      "props": {
       "JournalIdentifier": "ExternalSignalConfigurationObject[]",
-      "Null": "<NXOpen.Mechatronics.ExternalSignalConfigurationObject object at 0x000002A3A28298F0>"
+      "Null": "<NXOpen.Mechatronics.ExternalSignalConfigurationObject object at 0x0000020E09415A70>"
      }
     }
    ]
@@ -1195,7 +1195,7 @@
      "props": {
       "JournalIdentifier": "RuntimeBehavior[RuntimeCode(1)]",
       "Name": "RuntimeCode(1)",
-      "Null": "<NXOpen.Mechatronics.RuntimeBehavior object at 0x000002A3A2828360>"
+      "Null": "<NXOpen.Mechatronics.RuntimeBehavior object at 0x0000020E094144E0>"
      }
     }
    ]
@@ -1240,7 +1240,7 @@
      "props": {
       "JournalIdentifier": "SymbolTable[SymbolTable(1)]",
       "Name": "SymbolTable(1)",
-      "Null": "<NXOpen.Mechatronics.SymbolTable object at 0x000002A3A282A550>"
+      "Null": "<NXOpen.Mechatronics.SymbolTable object at 0x0000020E094166D0>"
      }
     }
    ]
@@ -1341,7 +1341,7 @@
  },
  "runtime_source": {
   "extracted": true,
-  "chars": 23156,
+  "chars": 22215,
   "file": "runtime_behavior_source.cs.txt"
  },
  "errors": [],

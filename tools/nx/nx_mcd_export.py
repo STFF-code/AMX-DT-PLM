@@ -43,8 +43,8 @@ except Exception:
     NXOpen = None
 
 
-SCHEMA = "amx-mcd-export-v3"
-SCRIPT_VERSION = "v3-2026-12-28"
+SCHEMA = "amx-mcd-export"
+SCRIPT_VERSION = "2026-12-28"
 SCRIPT_PATH = os.path.abspath(globals().get("__file__", "nx_mcd_export.py"))
 OUT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(SCRIPT_PATH))), "nx-mcd", "exports")
 OUT_TXT = os.path.join(OUT_DIR, "mcd_objects.txt")
@@ -349,7 +349,7 @@ def main():
             RESULT["errors"].append("ExportSignalsToCsv: %r" % (e,))
             log("ExportSignalsToCsv: ERR %r" % (e,))
 
-        # ---- contract check (v3) ----
+        # ---- contract check  ----
         names_by_coll = {}
         for c, ce in RESULT["collections"].items():
             names_by_coll[c] = set()

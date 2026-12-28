@@ -1,59 +1,59 @@
 work part : D:\Users\stffs\file\AMX-DT-PLM\cad\nx-parts\0复合材料打印机械臂.prt
-script    : D:\Users\stffs\file\AMX-DT-PLM\tools\nx\nx_mcd_export.py (v3-2026-12-28)
-exported  : 2026-12-28T07:44:53+0800
+script    : D:\Users\stffs\file\AMX-DT-PLM\tools\nx\nx_mcd_export.py (2026-12-28)
+exported  : 2026-12-28T19:22:54+0800
 PhysicsManager: OK
-part sha256 : 2724265fea3ebc316f35ba3b93c70e9d5d8d69f09358860de0546b4100175ace
+part sha256 : 9416388c7fcedc69d71dd8815c8acebe450243f5167b3d398e1abdfea8663a99
 [RigidBodies] 17
-      RB(4) | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>
-      RB(0) | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>
-      RB(1) | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>
-      RB(2) | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>
-      RB(3) | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>
-      RB(5) | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>
-      RB(6) | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>
-      执行端 | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>
-      主动轴齿轮BevelGear1 | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>
-      从动轴齿轮BevelGear2 | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>
-      双螺旋螺杆 | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>
-      送料齿轮Gear3 | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>
-      送料齿轮副Gear4 | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>
-      送料齿轮1Gear2 | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>
-      送料齿轮2Gear1 | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>
-      电机驱动机构装配 | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>
-      纤维料盘 | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>
+      RB(4) | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>
+      RB(0) | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>
+      RB(1) | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>
+      RB(2) | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>
+      RB(3) | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>
+      RB(5) | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>
+      RB(6) | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>
+      执行端 | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>
+      主动轴齿轮BevelGear1 | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>
+      从动轴齿轮BevelGear2 | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>
+      双螺旋螺杆 | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>
+      送料齿轮Gear3 | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>
+      送料齿轮副Gear4 | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>
+      送料齿轮1Gear2 | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>
+      送料齿轮2Gear1 | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>
+      电机驱动机构装配 | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>
+      纤维料盘 | RigidBody | LineWidth=0 Null=<NXOpen.Mechatronics.RigidBody object at 0x0000020E094A7270>
 [CollisionBodies] 9
-      Floor | CollisionBody | LineWidth=0 Null=<NXOpen.Mechatronics.CollisionBody object at 0x000002A3A27E0F00>
-      CB(0) | CollisionBody | LineWidth=0 Null=<NXOpen.Mechatronics.CollisionBody object at 0x000002A3A27E0F00>
-      CB(1) | CollisionBody | LineWidth=0 Null=<NXOpen.Mechatronics.CollisionBody object at 0x000002A3A27E0F00>
-      CB(2) | CollisionBody | LineWidth=0 Null=<NXOpen.Mechatronics.CollisionBody object at 0x000002A3A27E0F00>
-      CB(3) | CollisionBody | LineWidth=0 Null=<NXOpen.Mechatronics.CollisionBody object at 0x000002A3A27E0F00>
-      CB(4) | CollisionBody | LineWidth=0 Null=<NXOpen.Mechatronics.CollisionBody object at 0x000002A3A27E0F00>
-      CB(5) | CollisionBody | LineWidth=0 Null=<NXOpen.Mechatronics.CollisionBody object at 0x000002A3A27E0F00>
-      CB(6) | CollisionBody | LineWidth=0 Null=<NXOpen.Mechatronics.CollisionBody object at 0x000002A3A27E0F00>
-      CB(8) | CollisionBody | LineWidth=0 Null=<NXOpen.Mechatronics.CollisionBody object at 0x000002A3A27E0F00>
+      Floor | CollisionBody | LineWidth=0 Null=<NXOpen.Mechatronics.CollisionBody object at 0x0000020E093D1080>
+      CB(0) | CollisionBody | LineWidth=0 Null=<NXOpen.Mechatronics.CollisionBody object at 0x0000020E093D1080>
+      CB(1) | CollisionBody | LineWidth=0 Null=<NXOpen.Mechatronics.CollisionBody object at 0x0000020E093D1080>
+      CB(2) | CollisionBody | LineWidth=0 Null=<NXOpen.Mechatronics.CollisionBody object at 0x0000020E093D1080>
+      CB(3) | CollisionBody | LineWidth=0 Null=<NXOpen.Mechatronics.CollisionBody object at 0x0000020E093D1080>
+      CB(4) | CollisionBody | LineWidth=0 Null=<NXOpen.Mechatronics.CollisionBody object at 0x0000020E093D1080>
+      CB(5) | CollisionBody | LineWidth=0 Null=<NXOpen.Mechatronics.CollisionBody object at 0x0000020E093D1080>
+      CB(6) | CollisionBody | LineWidth=0 Null=<NXOpen.Mechatronics.CollisionBody object at 0x0000020E093D1080>
+      CB(8) | CollisionBody | LineWidth=0 Null=<NXOpen.Mechatronics.CollisionBody object at 0x0000020E093D1080>
 [HingeJoints] 13
-      Link1 | HingeJoint | LineWidth=0 Null=<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>
-      Link2 | HingeJoint | LineWidth=0 Null=<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>
-      Link3 | HingeJoint | LineWidth=0 Null=<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>
-      Link4 | HingeJoint | LineWidth=0 Null=<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>
-      Link5 | HingeJoint | LineWidth=0 Null=<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>
-      Link6 | HingeJoint | LineWidth=0 Null=<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>
-      主动轴齿轮BevelGear1铰链副 | HingeJoint | LineWidth=0 Null=<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>
-      从动轴齿轮BevelGear2铰链副 | HingeJoint | LineWidth=0 Null=<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>
-      送料齿轮2Gear1铰链副 | HingeJoint | LineWidth=0 Null=<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>
-      送料齿轮1Gear2铰链副 | HingeJoint | LineWidth=0 Null=<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>
-      送料齿轮副Gear4铰链副 | HingeJoint | LineWidth=0 Null=<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>
-      送料齿轮Gear3铰链副 | HingeJoint | LineWidth=0 Null=<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>
-      纤维料盘铰链副 | HingeJoint | LineWidth=0 Null=<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>
+      Link1 | HingeJoint | LineWidth=0 Null=<NXOpen.Mechatronics.HingeJoint object at 0x0000020E094A5C50>
+      Link2 | HingeJoint | LineWidth=0 Null=<NXOpen.Mechatronics.HingeJoint object at 0x0000020E094A5C50>
+      Link3 | HingeJoint | LineWidth=0 Null=<NXOpen.Mechatronics.HingeJoint object at 0x0000020E094A5C50>
+      Link4 | HingeJoint | LineWidth=0 Null=<NXOpen.Mechatronics.HingeJoint object at 0x0000020E094A5C50>
+      Link5 | HingeJoint | LineWidth=0 Null=<NXOpen.Mechatronics.HingeJoint object at 0x0000020E094A5C50>
+      Link6 | HingeJoint | LineWidth=0 Null=<NXOpen.Mechatronics.HingeJoint object at 0x0000020E094A5C50>
+      主动轴齿轮BevelGear1铰链副 | HingeJoint | LineWidth=0 Null=<NXOpen.Mechatronics.HingeJoint object at 0x0000020E094A5C50>
+      从动轴齿轮BevelGear2铰链副 | HingeJoint | LineWidth=0 Null=<NXOpen.Mechatronics.HingeJoint object at 0x0000020E094A5C50>
+      送料齿轮2Gear1铰链副 | HingeJoint | LineWidth=0 Null=<NXOpen.Mechatronics.HingeJoint object at 0x0000020E094A5C50>
+      送料齿轮1Gear2铰链副 | HingeJoint | LineWidth=0 Null=<NXOpen.Mechatronics.HingeJoint object at 0x0000020E094A5C50>
+      送料齿轮副Gear4铰链副 | HingeJoint | LineWidth=0 Null=<NXOpen.Mechatronics.HingeJoint object at 0x0000020E094A5C50>
+      送料齿轮Gear3铰链副 | HingeJoint | LineWidth=0 Null=<NXOpen.Mechatronics.HingeJoint object at 0x0000020E094A5C50>
+      纤维料盘铰链副 | HingeJoint | LineWidth=0 Null=<NXOpen.Mechatronics.HingeJoint object at 0x0000020E094A5C50>
 [SlidingJoints] 0
 [CylindricalJoints] 0
 [AngularLimitJoints] 0
 [LinearLimitJoints] 0
 [FixedJoints] 4
-      Link0 | FixedJoint | LineWidth=0 Null=<NXOpen.Mechatronics.FixedJoint object at 0x000002A3A2877900>
-      电机驱动机构固定 | FixedJoint | LineWidth=0 Null=<NXOpen.Mechatronics.FixedJoint object at 0x000002A3A2877900>
-      执行端固定 | FixedJoint | LineWidth=0 Null=<NXOpen.Mechatronics.FixedJoint object at 0x000002A3A2877900>
-      双螺旋螺杆连接 | FixedJoint | LineWidth=0 Null=<NXOpen.Mechatronics.FixedJoint object at 0x000002A3A2877900>
+      Link0 | FixedJoint | LineWidth=0 Null=<NXOpen.Mechatronics.FixedJoint object at 0x0000020E09463A80>
+      电机驱动机构固定 | FixedJoint | LineWidth=0 Null=<NXOpen.Mechatronics.FixedJoint object at 0x0000020E09463A80>
+      执行端固定 | FixedJoint | LineWidth=0 Null=<NXOpen.Mechatronics.FixedJoint object at 0x0000020E09463A80>
+      双螺旋螺杆连接 | FixedJoint | LineWidth=0 Null=<NXOpen.Mechatronics.FixedJoint object at 0x0000020E09463A80>
 [BallJoints] 0
 [ScrewJoints] 0
 [RackPinions] 0
@@ -62,16 +62,16 @@ part sha256 : 2724265fea3ebc316f35ba3b93c70e9d5d8d69f09358860de0546b4100175ace
 [CurveOnCurveJoints] 0
 [PathConstraintJoints] 0
 [SpeedControls] 3
-      SPD_DRIVE | SpeedControl | LineWidth=0 Null=<NXOpen.Mechatronics.SpeedControl object at 0x000002A3A28B9860>
-      SPD_FEED | SpeedControl | LineWidth=0 Null=<NXOpen.Mechatronics.SpeedControl object at 0x000002A3A28B9860>
-      SPD_SPOOL | SpeedControl | LineWidth=0 Null=<NXOpen.Mechatronics.SpeedControl object at 0x000002A3A28B9860>
+      SPD_DRIVE | SpeedControl | LineWidth=0 Null=<NXOpen.Mechatronics.SpeedControl object at 0x0000020E094A59E0>
+      SPD_FEED | SpeedControl | LineWidth=0 Null=<NXOpen.Mechatronics.SpeedControl object at 0x0000020E094A59E0>
+      SPD_SPOOL | SpeedControl | LineWidth=0 Null=<NXOpen.Mechatronics.SpeedControl object at 0x0000020E094A59E0>
 [PositionControls] 6
-      POS_J1 | PositionControl | LineWidth=0 Null=<NXOpen.Mechatronics.PositionControl object at 0x000002A3A282BA20>
-      POS_J2 | PositionControl | LineWidth=0 Null=<NXOpen.Mechatronics.PositionControl object at 0x000002A3A282BA20>
-      POS_J3 | PositionControl | LineWidth=0 Null=<NXOpen.Mechatronics.PositionControl object at 0x000002A3A282BA20>
-      POS_J4 | PositionControl | LineWidth=0 Null=<NXOpen.Mechatronics.PositionControl object at 0x000002A3A282BA20>
-      POS_J5 | PositionControl | LineWidth=0 Null=<NXOpen.Mechatronics.PositionControl object at 0x000002A3A282BA20>
-      POS_J6 | PositionControl | LineWidth=0 Null=<NXOpen.Mechatronics.PositionControl object at 0x000002A3A282BA20>
+      POS_J1 | PositionControl | LineWidth=0 Null=<NXOpen.Mechatronics.PositionControl object at 0x0000020E09417BA0>
+      POS_J2 | PositionControl | LineWidth=0 Null=<NXOpen.Mechatronics.PositionControl object at 0x0000020E09417BA0>
+      POS_J3 | PositionControl | LineWidth=0 Null=<NXOpen.Mechatronics.PositionControl object at 0x0000020E09417BA0>
+      POS_J4 | PositionControl | LineWidth=0 Null=<NXOpen.Mechatronics.PositionControl object at 0x0000020E09417BA0>
+      POS_J5 | PositionControl | LineWidth=0 Null=<NXOpen.Mechatronics.PositionControl object at 0x0000020E09417BA0>
+      POS_J6 | PositionControl | LineWidth=0 Null=<NXOpen.Mechatronics.PositionControl object at 0x0000020E09417BA0>
 [PositionSensors] 0
 [VelocitySensors] 0
 [DistanceSensors] 0
@@ -80,45 +80,45 @@ part sha256 : 2724265fea3ebc316f35ba3b93c70e9d5d8d69f09358860de0546b4100175ace
 [Inclinometers] 0
 [ForceTorqueControls] 0
 [Gears] 4
-      熔腔齿轮组 | Gear | LineWidth=0 Null=<NXOpen.Mechatronics.Gear object at 0x000002A3A28B9E90>
-      Gear(1) | Gear | LineWidth=0 Null=<NXOpen.Mechatronics.Gear object at 0x000002A3A28B9E90>
-      Gear(2) | Gear | LineWidth=0 Null=<NXOpen.Mechatronics.Gear object at 0x000002A3A28B9E90>
-      Gear(3) | Gear | LineWidth=0 Null=<NXOpen.Mechatronics.Gear object at 0x000002A3A28B9E90>
+      熔腔齿轮组 | Gear | LineWidth=0 Null=<NXOpen.Mechatronics.Gear object at 0x0000020E094A6010>
+      Gear(1) | Gear | LineWidth=0 Null=<NXOpen.Mechatronics.Gear object at 0x0000020E094A6010>
+      Gear(2) | Gear | LineWidth=0 Null=<NXOpen.Mechatronics.Gear object at 0x0000020E094A6010>
+      Gear(3) | Gear | LineWidth=0 Null=<NXOpen.Mechatronics.Gear object at 0x0000020E094A6010>
 [SpringDampers] 0
 [Signals] 13
-      plc_hz_drive | Signal | Null=<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>
-      plc_hz_feed | Signal | Null=<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>
-      plc_m10 | Signal | Null=<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>
-      plc_m12 | Signal | Null=<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>
-      plc_m14 | Signal | Null=<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>
-      plc_m16 | Signal | Null=<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>
-      plc_m18 | Signal | Null=<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>
-      plc_m19 | Signal | Null=<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>
-      plc_m22 | Signal | Null=<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>
-      plc_hz_spool | Signal | Null=<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>
-      btn_motion | Signal | Null=<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>
-      btn_stop | Signal | Null=<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>
-      btn_reset | Signal | Null=<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>
+      plc_hz_drive | Signal | Null=<NXOpen.Mechatronics.Signal object at 0x0000020E094617D0>
+      plc_hz_feed | Signal | Null=<NXOpen.Mechatronics.Signal object at 0x0000020E094617D0>
+      plc_m10 | Signal | Null=<NXOpen.Mechatronics.Signal object at 0x0000020E094617D0>
+      plc_m12 | Signal | Null=<NXOpen.Mechatronics.Signal object at 0x0000020E094617D0>
+      plc_m14 | Signal | Null=<NXOpen.Mechatronics.Signal object at 0x0000020E094617D0>
+      plc_m16 | Signal | Null=<NXOpen.Mechatronics.Signal object at 0x0000020E094617D0>
+      plc_m18 | Signal | Null=<NXOpen.Mechatronics.Signal object at 0x0000020E094617D0>
+      plc_m19 | Signal | Null=<NXOpen.Mechatronics.Signal object at 0x0000020E094617D0>
+      plc_m22 | Signal | Null=<NXOpen.Mechatronics.Signal object at 0x0000020E094617D0>
+      plc_hz_spool | Signal | Null=<NXOpen.Mechatronics.Signal object at 0x0000020E094617D0>
+      btn_motion | Signal | Null=<NXOpen.Mechatronics.Signal object at 0x0000020E094617D0>
+      btn_stop | Signal | Null=<NXOpen.Mechatronics.Signal object at 0x0000020E094617D0>
+      btn_reset | Signal | Null=<NXOpen.Mechatronics.Signal object at 0x0000020E094617D0>
 [SignalConnections] 0
 [SignalMappingConnections] 10
-      Global_plc_hz_drive_plc_hz_drive | SignalMappingConnection | LineWidth=0 Null=<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>
-      Global_plc_hz_feed_plc_hz_feed | SignalMappingConnection | LineWidth=0 Null=<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>
-      Global_plc_m10_plc_m10 | SignalMappingConnection | LineWidth=0 Null=<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>
-      Global_plc_m12_plc_m12 | SignalMappingConnection | LineWidth=0 Null=<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>
-      Global_plc_m14_plc_m14 | SignalMappingConnection | LineWidth=0 Null=<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>
-      Global_plc_m16_plc_m16 | SignalMappingConnection | LineWidth=0 Null=<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>
-      Global_plc_m18_plc_m18 | SignalMappingConnection | LineWidth=0 Null=<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>
-      Global_plc_m19_plc_m19 | SignalMappingConnection | LineWidth=0 Null=<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>
-      Global_plc_m22_plc_m22 | SignalMappingConnection | LineWidth=0 Null=<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>
-      Global_plc_hz_spool_plc_hz_spool | SignalMappingConnection | LineWidth=0 Null=<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>
+      Global_plc_hz_drive_plc_hz_drive | SignalMappingConnection | LineWidth=0 Null=<NXOpen.Mechatronics.SignalMappingConnection object at 0x0000020E094603F0>
+      Global_plc_hz_feed_plc_hz_feed | SignalMappingConnection | LineWidth=0 Null=<NXOpen.Mechatronics.SignalMappingConnection object at 0x0000020E094603F0>
+      Global_plc_m10_plc_m10 | SignalMappingConnection | LineWidth=0 Null=<NXOpen.Mechatronics.SignalMappingConnection object at 0x0000020E094603F0>
+      Global_plc_m12_plc_m12 | SignalMappingConnection | LineWidth=0 Null=<NXOpen.Mechatronics.SignalMappingConnection object at 0x0000020E094603F0>
+      Global_plc_m14_plc_m14 | SignalMappingConnection | LineWidth=0 Null=<NXOpen.Mechatronics.SignalMappingConnection object at 0x0000020E094603F0>
+      Global_plc_m16_plc_m16 | SignalMappingConnection | LineWidth=0 Null=<NXOpen.Mechatronics.SignalMappingConnection object at 0x0000020E094603F0>
+      Global_plc_m18_plc_m18 | SignalMappingConnection | LineWidth=0 Null=<NXOpen.Mechatronics.SignalMappingConnection object at 0x0000020E094603F0>
+      Global_plc_m19_plc_m19 | SignalMappingConnection | LineWidth=0 Null=<NXOpen.Mechatronics.SignalMappingConnection object at 0x0000020E094603F0>
+      Global_plc_m22_plc_m22 | SignalMappingConnection | LineWidth=0 Null=<NXOpen.Mechatronics.SignalMappingConnection object at 0x0000020E094603F0>
+      Global_plc_hz_spool_plc_hz_spool | SignalMappingConnection | LineWidth=0 Null=<NXOpen.Mechatronics.SignalMappingConnection object at 0x0000020E094603F0>
 [SignalAdapters] 0
 [ExternalConnections] 0
 [ExternalSignalConfigurations] 1
-       | ExternalSignalConfigurationObject | Null=<NXOpen.Mechatronics.ExternalSignalConfigurationObject object at 0x000002A3A28298F0>
+       | ExternalSignalConfigurationObject | Null=<NXOpen.Mechatronics.ExternalSignalConfigurationObject object at 0x0000020E09415A70>
 [SHMSignalConnections] 0
 [MCDSignalServerConfigurations] 0
 [RuntimeBehaviors] 1
-      RuntimeCode(1) | RuntimeBehavior | Null=<NXOpen.Mechatronics.RuntimeBehavior object at 0x000002A3A2828360>
+      RuntimeCode(1) | RuntimeBehavior | Null=<NXOpen.Mechatronics.RuntimeBehavior object at 0x0000020E094144E0>
 [RuntimeButtons] 0
 [RuntimeFormulas] 0
 [RuntimeNCs] 0
@@ -127,7 +127,7 @@ part sha256 : 2724265fea3ebc316f35ba3b93c70e9d5d8d69f09358860de0546b4100175ace
 [TransportSurfaces] 0
 [ReadWriteDevices] 0
 [SymbolTables] 1
-      SymbolTable(1) | SymbolTable | Null=<NXOpen.Mechatronics.SymbolTable object at 0x000002A3A282A550>
+      SymbolTable(1) | SymbolTable | Null=<NXOpen.Mechatronics.SymbolTable object at 0x0000020E094166D0>
 [TagForms] 0
 [TagTables] 0
 [Tracers] 0
@@ -142,4 +142,4 @@ required plc signals missing: (none)
 local signals missing: (none)
 obsolete signals present: (none)
 mapping connections: Global_plc_hz_drive_plc_hz_drive, Global_plc_hz_feed_plc_hz_feed, Global_plc_hz_spool_plc_hz_spool, Global_plc_m10_plc_m10, Global_plc_m12_plc_m12, Global_plc_m14_plc_m14, Global_plc_m16_plc_m16, Global_plc_m18_plc_m18, Global_plc_m19_plc_m19, Global_plc_m22_plc_m22
-runtime source extracted: 23156 chars -> D:\Users\stffs\file\AMX-DT-PLM\nx-mcd\exports\runtime_behavior_source.cs.txt
+runtime source extracted: 22215 chars -> D:\Users\stffs\file\AMX-DT-PLM\nx-mcd\exports\runtime_behavior_source.cs.txt

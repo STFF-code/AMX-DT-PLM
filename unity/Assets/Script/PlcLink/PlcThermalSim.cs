@@ -43,6 +43,20 @@ public class PlcThermalSim : MonoBehaviour
     public float resinMeltC = 180f;
     public float chamberReadyC = 280f;
 
+    [Header("虚拟温度回写（仅演示；供 HMI 读取模拟温度）")]
+    [Tooltip("开启后把模拟温度写入下面两个 PLC 备用寄存器。不要写入 D2/D152（PLC 的 PID 测量值，写它会反过来影响真实控温）")]
+    public bool mirrorToPlc = false;
+    [Tooltip("铜圈/熔腔 模拟温度 → 该 D 寄存器（0.1°C；250 = 25.0°C）。D400 为原梯形图未使用的备用寄存器")]
+    public ushort mirrorChamberReg = 400;
+    [Tooltip("树脂预热 模拟温度 → 该 D 寄存器（0.1°C）。D401 为原梯形图未使用的备用寄存器")]
+    public ushort mirrorResinReg = 401;
+    [Tooltip("回写周期（秒）")]
+    public float mirrorIntervalS = 0.2f;
+    [Tooltip("每次回写温度时同时递增写心跳计数（PLC 看门狗用）")]
+    public bool mirrorHeartbeat = true;
+    [Tooltip("心跳寄存器；D402 为程序未使用的备用寄存器")]
+    public ushort mirrorHeartbeatReg = 402;
+
     [Header("显示")]
     public bool showHud = true;
     public bool showPlcReadback = true;
@@ -56,6 +70,9 @@ public class PlcThermalSim : MonoBehaviour
     public bool ExtrudeReady { get; private set; }
     public bool PowerFromPlc { get; private set; }
 
+    float _mirrorTimer;
+    int _heartbeat;
+
     void Start()
     {
         ResinTempC = startResinC;
@@ -66,6 +83,27 @@ public class PlcThermalSim : MonoBehaviour
     void Update()
     {
         Recompute(Mathf.Min(Time.deltaTime, 0.25f));
+        MirrorTemps();
+    }
+
+    void MirrorTemps()
+    {
+        if (!mirrorToPlc || link == null || !link.IsFresh(1.0f)) return;
+        _mirrorTimer -= Time.deltaTime;
+        if (_mirrorTimer > 0f) return;
+        _mirrorTimer = Mathf.Max(0.05f, mirrorIntervalS);
+        link.RequestWrite(mirrorChamberReg, ToRaw0p1(ChamberTempC));
+        link.RequestWrite(mirrorResinReg, ToRaw0p1(ResinTempC));
+        if (mirrorHeartbeat)
+        {
+            _heartbeat = (_heartbeat + 1) & 0x7FFF;
+            link.RequestWrite(mirrorHeartbeatReg, (ushort)_heartbeat);
+        }
+    }
+
+    static ushort ToRaw0p1(float tempC)
+    {
+        return (ushort)Mathf.Clamp(Mathf.RoundToInt(tempC * 10f), 0, 32767);
     }
 
     [ContextMenu("重置温度为初值")]
@@ -118,6 +156,10 @@ public class PlcThermalSim : MonoBehaviour
         DrawBar("加热棒→树脂预热", ResinTempC, rodMaxC, RodPowerPct, resinMeltC, ResinMolten ? "熔融" : "未熔融");
         DrawBar("铜圈→熔腔", ChamberTempC, ringMaxC, RingPowerPct, chamberReadyC, ChamberReady ? "浸润就绪" : "未就绪");
         GUILayout.Label("出料就绪：" + (ExtrudeReady ? "是 ●" : "否 ○"));
+        if (mirrorToPlc)
+            GUILayout.Label("虚拟温度回写：D" + mirrorChamberReg + "=" + ToRaw0p1(ChamberTempC) +
+                            "  D" + mirrorResinReg + "=" + ToRaw0p1(ResinTempC) + "（0.1°C）" +
+                            (mirrorHeartbeat ? "  心跳 D" + mirrorHeartbeatReg + "=" + _heartbeat : "  （心跳关）"));
         if (showPlcReadback && link != null)
         {
             GUILayout.Label("PLC 读回：D2=" + (link.GetRegisterSigned(ringPvReg) / 10f).ToString("F1") +

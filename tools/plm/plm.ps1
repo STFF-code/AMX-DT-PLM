@@ -101,6 +101,38 @@ function Invoke-Baseline([string]$TagName, [string]$NoteText) {
     $extraJson = if ($extra.Count) { ', ' + ($extra -join ', ') } else { '' }
     $L += "  - { id: `"$id`", name: `"$($p.name)`", type: `"$($p.type)`", rev: `"$($p.rev)`", status: `"$($p.status)`", number: $($p.number)$extraJson }"
   }
+  # ---- 全资产指纹（P9 起，2026-12-29）：除 63 件零件模型外，把 PLC/HMI/MCD/Unity/print-pipeline/信号表/治理表 也冻结进基线 ----
+  $assetFiles = New-Object 'System.Collections.Generic.List[string]'
+  $explicitAssets = @(
+    'plc/print-head.gxw', 'plc/PLC_code.txt',
+    'cad/nx-parts/0复合材料打印机械臂.prt',
+    'nx-mcd/NxTrajectoryBehavior.cs',
+    'nx-mcd/exports/manifest.json', 'nx-mcd/exports/mcd_objects.csv', 'nx-mcd/exports/mcd_objects.txt', 'nx-mcd/exports/mcd_properties.json', 'nx-mcd/exports/signals.csv', 'nx-mcd/exports/runtime_behavior_source.cs.txt',
+    'unity/Assets/twinModel-roboticArm.unity',
+    'signals/signal_map.csv', 'signals/README.md',
+    'plm/assets.yml', 'plm/requirements.csv', 'plm/data_lineage.md',
+    'tools/print-pipeline/run.ps1', 'tools/print-pipeline/run.bat', 'tools/print-pipeline/README.md',
+    'tools/plm/plm.ps1', 'tools/plm/plm.bat', 'tools/plm/yamlkit.mjs', 'tools/plm/plm_index.mjs', 'tools/plm/plm_query.mjs'
+  )
+  foreach ($a in $explicitAssets) { if (Test-Path -LiteralPath $a) { $assetFiles.Add($a) } }
+  if (Test-Path -LiteralPath 'hmi/HMI工程') {
+    foreach ($f in @(Get-ChildItem -LiteralPath 'hmi/HMI工程' -File | Where-Object { $_.Extension -in '.hmi', '.exhmi' } | Sort-Object Name)) { $assetFiles.Add('hmi/HMI工程/' + $f.Name) }
+  }
+  foreach ($dir in @('unity/Assets/Script', 'tools/print-pipeline/ik', 'tools/print-pipeline/slice', 'tools/print-pipeline/ui')) {
+    if (Test-Path -LiteralPath $dir) {
+      foreach ($f in @(Get-ChildItem -LiteralPath $dir -Recurse -File | Where-Object { $_.Extension -in '.cs', '.py', '.html' -and $_.FullName -notmatch '__pycache__' } | Sort-Object FullName)) {
+        $assetFiles.Add($f.FullName.Substring($Root.Length + 1).Replace('\', '/'))
+      }
+    }
+  }
+  $assetList = @($assetFiles | Sort-Object -Unique)
+  $L += "assets_fingerprint:"
+  $L += "  note: `"P9 起：全资产指纹（除零件模型 sha256 外，另冻结 PLC/HMI/MCD/Unity/print-pipeline/信号表/治理表/PLM 工具）`""
+  $L += "  count: $($assetList.Count)"
+  foreach ($a in $assetList) {
+    $h = (Get-FileHash -Algorithm SHA256 -LiteralPath $a).Hash.ToLower()
+    $L += "  - { path: `"$a`", sha256: `"$h`" }"
+  }
   Set-Content -Path $file -Value ($L -join "`n") -Encoding utf8 -NoNewline
   & git add $file | Out-Null
   & git commit -q -m "release: 基线清单 BL-$slug（$NoteText）"
@@ -271,6 +303,46 @@ switch ($Cmd) {
         Ok "已放弃 $br；废弃记录：$file（已提交到 main）"
       }
       default { Die '用法: plm.ps1 change start|status|finish|abort ...' }
+    }
+  }
+  'menu' {
+    while ($true) {
+      Write-Host ''
+      Write-Host '============================================================' -ForegroundColor Cyan
+      Write-Host '  AMX-DT-PLM 控制台   (tools\plm\plm.bat 双击进入本菜单)'
+      Write-Host ("  仓库: $Root    分支: " + (CurBranch))
+      Write-Host '============================================================' -ForegroundColor Cyan
+      Say '   [只读]'
+      Say '     1  刷新索引并打开看板        (plm_index + kanban.html)'
+      Say '     2  全仓体检                  (repo_health)'
+      Say '     3  状态（分支/最近变更）      (status)'
+      Say '     4  校验（yamlkit + index）   (check)'
+      Say '     5  打印整机 BOM 树           (bom)'
+      Say '     6  查看某个零件              (show <id>)'
+      Say '   [变更]'
+      Say '     7  开始变更   change start <name>'
+      Say '     8  变更状态   change status'
+      Say '     9  完成变更   change finish'
+      Say '    10  放弃变更   change abort'
+      Say '    11  打基线     baseline -Tag rel/vX.Y'
+      Say '     0  退出'
+      $c = (Read-Host '请输入编号后回车').Trim()
+      if ($c -eq '0') { return }
+      switch ($c) {
+        '1' { & node tools\plm\plm_index.mjs; if ($LASTEXITCODE -eq 0) { $yn = Read-Host '现在打开看板吗？(Y/n)'; if ($yn -ne 'n' -and $yn -ne 'N') { Start-Process (Join-Path $Root 'plm\generated\kanban.html') } } }
+        '2' { & node tools\dev\repo_health.mjs }
+        '3' { & pwsh -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath status }
+        '4' { & pwsh -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath check }
+        '5' { & pwsh -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath bom }
+        '6' { $id = (Read-Host '零件号（例如 EXE-001）').Trim(); if ($id) { & pwsh -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath show $id } }
+        '7' { $nm = (Read-Host '变更名（字母数字 . _ -，例如 fix-notes）').Trim(); if ($nm) { & pwsh -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath change start $nm } }
+        '8' { & pwsh -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath change status }
+        '9' { & pwsh -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath change finish }
+        '10' { & pwsh -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath change abort }
+        '11' { $tg = (Read-Host 'tag（形如 rel/v1.5）').Trim(); if ($tg) { $nt = (Read-Host '说明（一行）').Trim(); if (-not $nt) { $nt = 'baseline' }; & pwsh -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath baseline -Tag $tg -Note $nt } }
+        default { Say '无效输入' }
+      }
+      $null = Read-Host '按回车返回菜单'
     }
   }
   default { Say '用法: plm.ps1 status|check|bom [id]|show <id>|change start|status|finish|abort|baseline -Tag rel/v1.x' }

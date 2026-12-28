@@ -1,14 +1,14 @@
 {
- "schema": "amx-mcd-export-v3",
- "script_version": "v3-2026-12-28",
- "script_sha256": "ac8ff2718bb733d2470b98ba0b73add1164b886ae886feab52f56c14fa183ac5",
- "exported_at": "2026-12-28T07:44:53+0800",
+ "schema": "amx-mcd-export",
+ "script_version": "2026-12-28",
+ "script_sha256": "7d028091689eff32ec79f3a70237fdfd2a9aebb524bd6c9d2bf08c728a5e09de",
+ "exported_at": "2026-12-28T19:22:54+0800",
  "work_part": "D:\\Users\\stffs\\file\\AMX-DT-PLM\\cad\\nx-parts\\0复合材料打印机械臂.prt",
  "part_file": {
   "path": "D:\\Users\\stffs\\file\\AMX-DT-PLM\\cad\\nx-parts\\0复合材料打印机械臂.prt",
-  "size": 344493,
-  "mtime": "2026-12-28T07:44:21",
-  "sha256": "2724265fea3ebc316f35ba3b93c70e9d5d8d69f09358860de0546b4100175ace"
+  "size": 342590,
+  "mtime": "2026-12-28T19:04:14",
+  "sha256": "9416388c7fcedc69d71dd8815c8acebe450243f5167b3d398e1abdfea8663a99"
  },
  "counts": {
   "RigidBodies": 17,
@@ -126,7 +126,7 @@
  },
  "runtime_source": {
   "extracted": true,
-  "chars": 23156,
+  "chars": 22215,
   "file": "runtime_behavior_source.cs.txt"
  },
  "signals_csv_ok": true,
