@@ -1,3 +1,5 @@
+> **注（2026-12-28 整理）**：本文写于 HMI 工程建立时。文中提到的 Unity 侧 PlcPrintBridge（D7100~D7105 打印命令协议）与 PlcMotorPanel v7 的状态已被同日稍后的 Unity 重构取代：PlcPrintBridge 已删除；PlcMotorPanel 的写总开关 hmiWriteEnabled 默认 alse（只读），Unity 默认不再写 PLC。HMI 控件地址、协议与实验结论仍有效；以 hmi/README.md 与 signals/signal_map.csv 为准。
+
 # AMX SmartManager Pro 实现方案与纯 PC 实验指南（AMX-DT-PLM / Unity 虚拟 HMI 迁移）
 
 > 落盘时间：2026-12-28 05:16（Asia/Shanghai）。本指南对应实际在 SmartManager Pro 1.3.68 中编辑、保存、编译并通过在线模拟只读验证过的工程，不是纸面设计。

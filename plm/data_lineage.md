@@ -13,13 +13,13 @@ MBD 模型（mbd/EXE-001~003，几何/公差/材料）
 工艺参数：tools/print-pipeline/output/config/<零件>.config.json（layer_height…）
            └→ tools/print-pipeline 生成轨迹 traj_*.csv
       ↓ 轨迹 × PLC 频率
-NX MCD（cad/nx-parts/0复合材料打印机械臂.prt：16 刚体/12 铰链/2 速度控制/6 位置控制/4 齿轮/6 信号）
+NX MCD（cad/nx-parts/0复合材料打印机械臂.prt：17 刚体/13 铰链/3 速度控制/6 位置控制/4 齿轮/13 信号；2026-12-28 导出）
       ↓ Modbus TCP（0 基；线圈 N⇄M N，保持寄存器 N⇄D N）
 PLC 程序（plc/print-head.gxw ↔ plc/program_ladder.txt：D301/D302 → Y001/Y003 PLSY；PID 两路 → Y000/Y007）
-      ↕ 同一 Modbus（Unity 为客户端）
-Unity 场景（Assets/Script/PlcLink/*：PlcBevelDriver、PlcHmiBridge、PlcPrintBridge、TrajectoryPlayer）
+      ↕ 同一 Modbus（HMI / Unity / NX MCD 均为客户端，PLC 为服务器）
+Unity 场景（Assets/Script/PlcLink/*：PlcLink、PlcBevelDriver、PlcHmiBridge、PlcThermalSim、PlcMotorPanel、PlcModbusClient；Assets/Script/TrajectoryPlayer 等）
       ↓ 实测
-实验数据 experiments/（待补）
+实验数据 experiments/（2026-12-28 已汇入：MBD 标注 / PLC-HMI / NX-MCD / Unity / 逆解与打印管线）
       ↓ 结论
 下一版设计（rev A01→A02，记 plm/changes/CHG-*.md + plm/baselines/BL-*.yaml）
 ```
@@ -28,11 +28,11 @@ Unity 场景（Assets/Script/PlcLink/*：PlcBevelDriver、PlcHmiBridge、PlcPrin
 
 | # | 参数 | 单位 | ①产生（源文件/字段） | ②设计依据 | ③MCD 变量 | ④Unity 变量/字段 | ⑤PLC 信号（软元件/步号） | ⑥验证实验 | ⑦第二阶段决策 | 责任 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 融腔温度 T_melt | 0.1 ℃（推定） | PLC 目标温度 `D4`=3200（路1）/`D154`=3100（路2）（M8002 初始化，步31）；设定值 `D0`=6200 / `D150`=6100（RD3A 读入，步11） | 树脂熔融窗口（牌号待定） | 未建模（MCD 6 信号中无温度） | 未读取（PlcLink 未接 D2/D152） | SV `D4`/`D154`；PV `D2`/`D152`；PID 输出占空比 `D100`/`D250`；输出 `Y000`（发热管）/`Y007`（加热棒）；门控 `M90`/`M93`/`M240`/`M243`（步134） | 待补（`experiments/`） | 温度窗口→浸润质量/拉丝缺陷 → 调温策略 | 罗雨田 |
-| 2 | 锥齿轮1频率（轴1 驱动）f_drive | Hz | 运行设定：Unity `PlcHmiBridge.axis1FreqReg=301`（feedHz 默认 300）；MCD 信号 `plc_hz_drive` | 挤出量 Q≈k·f；EXE-002 几何 | `plc_hz_drive` → 推定接 `SPD_DRIVE`（待 NX 内核对） | `PlcBevelDriver.bevelSpeedRegister=301`；0.225°/s per Hz（360/1600） | **`D301`**（Modbus 301）→ `PLSY D301 K0 Y001`；启动 `(M10 或 M21) 且 非M18`（步340） | 实测写 300 读回 300；`D301=D302=5、M10=M12=1` 保持 36.35 s | 转速→共混均匀度/纤维损伤 → 转速窗口 | 团队 |
-| 3 | 送料齿轮2频率（轴2 送料）f_feed | Hz | 运行设定：Unity `PlcHmiBridge.axis2FreqReg=302`；MCD 信号 `plc_hz_feed` | 送料量匹配挤出量；`D302` 与 `D301` 关系 | `plc_hz_feed` → 推定接 `SPD_FEED`（待核对） | `PlcBevelDriver.gearSpeedRegister=302`；`PlcHmiBridge.feedHz=300` | **`D302`**（Modbus 302）→ `PLSY D302 K0 Y003`；启动 `(M12 或 M21) 且 非T1 且 非M18`（步353）；`非T1→T1 K5`（步368） | 同上实测 | 送料/驱动转速比→出料稳定性 | 团队 |
+| 1 | 融腔温度 T_melt | 0.1 ℃（推定） | PLC 目标温度 `D4`=3200（路1）/`D154`=3100（路2）（M8002 初始化，步31）；设定值 `D0`=6200 / `D150`=6100（RD3A 读入，步11） | 树脂熔融窗口（牌号待定） | 未建模（MCD 13 信号中无温度；热工不镜像进 MCD） | PlcThermalSim：PV `D2`/`D152`、SV `D4`/`D154`、MV `D100`/`D250`（功率来源） | SV `D4`/`D154`；PV `D2`/`D152`；PID 输出占空比 `D100`/`D250`；输出 `Y000`（发热管）/`Y007`（加热棒）；门控 `M90`/`M93`/`M240`/`M243`（步134） | 待补（`experiments/`） | 温度窗口→浸润质量/拉丝缺陷 → 调温策略 | 罗雨田 |
+| 2 | 锥齿轮1频率（轴1 驱动）f_drive | Hz | 运行设定：HMI 写 `D301`（hmi/HMI界面注释说明.md）；Unity 只读；MCD 信号 `plc_hz_drive` | 挤出量 Q≈k·f；EXE-002 几何 | `plc_hz_drive` → `SPD_DRIVE`（2026-12-28 导出已核） | `PlcBevelDriver.bevelSpeedRegister=301`；0.225°/s per Hz（360/1600） | **`D301`**（Modbus 301）→ `PLSY D301 K0 Y001`；启动 `(M10 或 M21) 且 非M18`（步340） | 实测写 300 读回 300；`D301=D302=5、M10=M12=1` 保持 36.35 s（旧版 Unity 写通路；2026-12-28 起 HMI 写、Unity/MCD 只读） | 转速→共混均匀度/纤维损伤 → 转速窗口 | 团队 |
+| 3 | 送料齿轮2频率（轴2 送料）f_feed | Hz | 运行设定：HMI 写 `D302`；`D303` 料盘（M14，`plc_hz_spool`→`SPD_SPOOL`）；Unity 只读；MCD 信号 `plc_hz_feed` | 送料量匹配挤出量；`D302` 与 `D301` 关系 | `plc_hz_feed` → `SPD_FEED`（2026-12-28 导出已核） | `PlcBevelDriver.gearSpeedRegister=302` | **`D302`**（Modbus 302）→ `PLSY D302 K0 Y003`；启动 `(M12 或 M21) 且 非T1 且 非M18`（步353）；`非T1→T1 K5`（步368） | 同上实测 | 送料/驱动转速比→出料稳定性 | 团队 |
 | 4 | 第六轴进给速度 v_tcp | mm/s | `tools/print-pipeline` 生成的轨迹 `traj_*.csv`（时间—关节角序列） | KUKA 速度上限 + 轨迹曲率 | `POS_J1`~`POS_J6`（6 位置控制，轨迹驱动） | `TrajectoryPlayer`（`speed` 倍率，读 traj CSV） | 无 PLC 信号（不走 PLC；MCD 虚拟轴） | 待补 | 节拍/层间热积累 | 团队 |
-| 5 | 层高 h_layer | mm | `tools/print-pipeline/output/config/锥齿轮1.config.json` → `layer_height`（0.2）；同文件 `bead` 1.5、`hatch` 1.2、`step` 0.76 | 喷嘴直径（待确认） | 未建模 | `TrajectoryPlayer` 播放的轨迹 | 无 | 试打印件（待补） | 外观/尺寸精度/时间 | 团队 |
+| 5 | 层高 h_layer | mm | `tools/print-pipeline/README.md` §参数默认值：`layer_height` 0.2、`bead` 1.5、`hatch` 1.2、`step` 0.76（process/01-打印工艺/打印链默认参数.md） | 喷嘴直径（待确认） | 未建模 | `TrajectoryPlayer` 播放的轨迹 | 无 | 试打印件（待补） | 外观/尺寸精度/时间 | 团队 |
 | 6 | 碳纤维张紧力 F_tension | N | 待建 `process/`（机械设定：EXE-001 滚轮 + 滚轮弹簧 EXE-108） | EXE-001 张紧机构几何 | 未建模（无张力信号） | 无 | 无闭环信号（人工设定） | 打印件拉伸强度（待补） | 纤维伸直度/含胶量 | 团队 |
 | 7 | 加压压力 p_press | MPa | 待建 `process/`（机械/结构决定，无传感器） | 浸渍压力窗（防树脂反溢/防空隙） | 未建模 | 无 | 无 | 待补（孔隙率） | 孔隙率与层间结合 | 团队 |
 
@@ -41,6 +41,6 @@ Unity 场景（Assets/Script/PlcLink/*：PlcBevelDriver、PlcHmiBridge、PlcPrin
 ## 三、怎么用这张表（反向查）
 
 - **从参数找零件**：`grep -n "EXE-002\|D301" plm/parts/EXE-002.yml`、`grep -rn "D301" --include=*.cs unity/`、`grep -n "D301" plc/program_ladder.txt`。
-- **从信号找三方**：`signals/signal_map.csv`（SG-01~SG-64；列 `plc_device` / `mcd_signal` / `unity_member` / `verified`）。
+- **从信号找三方**：`signals/signal_map.csv`（SG-01~SG-58；列 `plc_device` / `mcd_signal` / `unity_member` / `verified`）。
 - **看某参数改过几版**：`plm/changes/CHG-*.md`；当前基线指纹：`plm/baselines/BL-*.yaml`（含模型 sha256）。
 - **PLC 程序细节**：`plc/program_notes.md`（结构化阅读稿，含步号）↔ `plc/program_ladder.txt`（原始文本）。

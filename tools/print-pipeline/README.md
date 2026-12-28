@@ -17,7 +17,7 @@ STL 三角网格
 ## 一键脚本 `run.ps1`
 
 ```powershell
-cd D:\Users\stffs\file\CompositeMaterial-Printing-RA-PLM\tools\print-pipeline
+cd D:\Users\stffs\file\AMX-DT-PLM\tools\print-pipeline
 .\run.ps1                                  # 拖入 STL → 浏览器摆位 → 选 1/2（选 2 后再选 1/2/3）
 .\run.ps1 D:\part.stl -Mode 2              # 同上；还会问：1=仅 unity_csv 2=仅 nx_csv 3=全部
 .\run.ps1 D:\part.stl -Mode 2 -OutKind 3    # 同上，直接出 .src + unity_csv + nx_csv

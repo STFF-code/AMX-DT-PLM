@@ -1,39 +1,38 @@
-# docs · 文档目录
+# docs · 文档目录（按方向分类）
 
-> 这里放"说明性/方法性"文档。**零件事实只在 `plm/parts/*.yml`，信号只在 `signals/signal_map.csv`**——文档里不重复抄表，只指路。
+> 这里放“说明性 / 方法性 / 报告性”文档。**零件事实只在 `plm/parts/*.yml`，信号只在 `signals/signal_map.csv`**——文档不重复抄表，只指路。
+> 整理：2026-12-28（从各会话 `输出/` 汇入；原文未改，只做分类归档）。实验截图 / 实测数据在 `experiments/`，工艺参数在 `process/`。
 
-## 一、MBD 说明（三件关键件，各一句话）
+## 目录
 
-| 文档 | 对应零件 | MBD 成品 |
+| 目录 | 方向 | 内容 |
 |---|---|---|
-| [`滚轮mbd.md`](滚轮mbd.md) | `EXE-001`（`plm/parts/EXE-001.yml`） | `mbd/EXE-001_滚轮.SLDPRT` |
-| [`双螺旋加压送料螺杆改造mbd.md`](双螺旋加压送料螺杆改造mbd.md) | `EXE-002`（`plm/parts/EXE-002.yml`） | `mbd/EXE-002_双螺旋加压送料螺杆改造.SLDPRT` |
-| [`锥齿轮mbd.md`](锥齿轮mbd.md) | `EXE-003`（`plm/parts/EXE-003.yml`） | `mbd/EXE-003_锥齿轮.SLDPRT` |
+| `00-总体/` | 选题与总体设计 | `机创数字孪生挑战赛-第一阶段咨询报告-v0.4.md`（12 条结论 + Q1–Q5 + 路线图）、`第一阶段交付物结构-报告目录与视频分镜-v0.1.md` |
+| `01-MBD标注/` | MBD 标注（EXE-001/002/003） | 滚轮：`滚轮MBD检查与整改报告.md`；锥齿轮：`锥齿轮MBD标注审查报告.md`；双螺旋螺杆：`双螺旋螺杆MBD标注流程报告.md`、`双螺旋螺杆MBD执行手册-v2.md`、`双螺旋螺杆_技术要求_可粘贴.txt`；三件总审：`MBD标注审核报告.md`、`MBD整改执行指导_用户执行版.md`、`审核发现清单.csv`；三份一句话说明：`滚轮mbd.md`、`锥齿轮mbd.md`、`双螺旋加压送料螺杆改造mbd.md` |
+| `02-NX-MCD/` | NX 机电概念设计（MCD）与 HIL | `MCD-全量体检报告.md`（2026-12-27 对 .prt 的离线体检）、`v3重构说明-真实HMI-PLC逻辑.md`（MCD 只读镜像真实 PLC 状态）、`v3.1-臂演示自动启动.md`、`v2-平滑插值入出补丁说明.md`、`碰撞体与路径监测-排查与设计.md`、`碰撞体无法建立_根因与修复报告.md`、`暂不管登记-20261228.md` |
+| `03-PLC与HMI/` | PLC 程序、HMI、供电 | `打印喷头PLC程序校对报告.md`、`打印喷头PLC_解码指令表.md`、`PLC供电采购清单.md`、`数字孪生PLC教学案例-汇报稿.md`。HMI 工程与文档在仓库根 `hmi/`（`HMI软件理解报告.md`、`HMI界面注释说明.md`、`HMI实现方案与纯PC实验指南.md`、`附录-Macro内建函数速查.md`） |
+| `04-Unity数字孪生/` | Unity 执行端 | `Unity线条锯齿诊断报告.md`、`Unity脚本整理与操作指南.md`（重构后的脚本清单与旧件清理步骤）、`Unity读回显示与写冲突排查.md`（v8 只读默认 + 读回显示） |
+| `05-逆运动学与打印管线/` | 逆解 / 切片 / 轨迹 | `模型切片到轨迹.md`、`机器人轨迹逆解流水线.md`、`extrude列与断段可视化.md`、`支撑算法_报告.md`、`填充策略_报告.md`、`逆解管线-交付说明.md`、`打印流水线UI修改说明.md` |
+| `06-PLM与数据治理/` | PLM 方法论 | `PLM-通俗说明与starter-v0.2.md`、`PLM方案讨论-v1.md`、`PLM实施方案-v2与阶段路径.md`、`盘点与整理方案.md` |
 
-> 旧版 MBD（v1）与旧清单在 `old/mbd-v1/`、`old/plm-md-v1/`；MBD 文件总述见 `mbd/README.md`。
-
-## 二、stl转src 系列（打印链方法文档，5 篇）
-
-| 文档 | 内容 |
-|---|---|
-| [`stl转src相关文档/模型切片到轨迹.md`](stl转src相关文档/模型切片到轨迹.md) | 切片/摆放/朝向/填充的决策方法 |
-| [`stl转src相关文档/机器人轨迹逆解流水线.md`](stl转src相关文档/机器人轨迹逆解流水线.md) | 逆运动学段：轨迹 → 关节角 |
-| [`stl转src相关文档/extrude列与断段可视化.md`](stl转src相关文档/extrude列与断段可视化.md) | extrude 列与 Unity 断段可视化 |
-| [`stl转src相关文档/支撑算法_报告.md`](stl转src相关文档/支撑算法_报告.md) | 树支撑选型调研 |
-| [`stl转src相关文档/填充策略_报告.md`](stl转src相关文档/填充策略_报告.md) | 填充策略 |
-
-## 三、其他文档去哪找
+## 其他文档去哪找
 
 | 主题 | 位置 |
 |---|---|
-| 主数据模型/字段/变更流程 | `plm/README.md` |
-| PLC 程序（梯形图整理、HMI 预留） | `plc/README.md`、`plc/program_notes.md`、`plc/hmi/README.md` |
-| MCD 导出物与对象统计 | `nx-mcd/README.md` |
-| 信号总表（三方） | `signals/README.md` |
+| 主数据模型 / 字段 / 变更流程 / 发布基线 | `plm/README.md`、根 `README.md` |
+| 信号总表（PLC ↔ MCD ↔ Unity） | `signals/signal_map.csv`、`signals/README.md` |
+| PLC 梯形图整理、HMI 接口 | `plc/README.md`、`plc/program_notes.md`；HMI：`hmi/README.md` |
+| MCD 导出物与对象统计 | `nx-mcd/README.md`、`nx-mcd/exports/` |
+| MCD 运行时脚本（Runtime Behavior C#） | `nx-mcd/NxTrajectoryBehavior.cs`（= `.prt` 内嵌源码的入库副本）、`nx-mcd/exports/runtime_behavior_source.cs.txt` |
 | 打印链用法 | `tools/print-pipeline/README.md`、`tools/README.md` |
 | 数据血缘（参数一生） | `plm/data_lineage.md` |
 | 报告 / 实验 / 工艺参数 | `report/README.md`、`experiments/README.md`、`process/README.md` |
+| MBD 成品文件 | `mbd/`（`mbd/README.md`） |
 
-## 四、待补
+## 历史
 
-- 本目录目前没有"说明书/会议记录/图纸"正式文档；后续放这里（命名：`<主题>.md` 或 `<主题>/`）。
+- `old/` 归档目录（旧版 MBD v1、旧 NX STEP 件、旧 md 清单）已于 2026-12-28 移除；旧版本可在 git 历史（`rel/v1.0` 及之前）中取回。
+
+## 说明
+
+- 本目录文档为各会话产出原文（未改内容）；部分历史文档里的旧仓库路径/旧软件版本/旧寄存器口径（如 M600~M603、D7100~D7105、PlcPrintBridge）属当时事实，以本仓库现行 README 与 signals/signal_map.csv 为准。

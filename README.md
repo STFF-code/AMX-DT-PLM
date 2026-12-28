@@ -2,7 +2,7 @@
 
 > 原位浸渍加压共混连续碳纤维复合材料成形装备的**数字孪生 + PLM 数据库**：
 > 一份 YAML 主数据（63 件）→ 自动派生 BOM / 索引库 / 看板；一次变更一条 `CHG` 记录 + 一个基线 tag；PLC、MCD、Unity、打印链的参数在 `signals/signal_map.csv` 里三方对得上。
-> 更新：2026-12-27（P5 完成）。远端 `https://github.com/STFF-code/AMX-DT-PLM.git`（私有）。
+> 更新：2026-12-28（同步 HMI 工程 / NX-MCD v3 / Unity v8 重构，整理 docs·experiments·process）。远端 `https://github.com/STFF-code/AMX-DT-PLM.git`（私有）。
 
 ---
 
@@ -15,16 +15,16 @@
 | 三个关键件（MBD 标注成品） | `mbd/EXE-001_滚轮.SLDPRT`、`mbd/EXE-002_双螺旋加压送料螺杆改造.SLDPRT`、`mbd/EXE-003_锥齿轮.SLDPRT`；说明见 `docs/*mbd.md` |
 | NX 机电概念（MCD）对象与信号 | `nx-mcd/README.md` + `nx-mcd/exports/`（`mcd_objects.csv/.txt`、`signals.csv`）；真值在 `cad/nx-parts/0复合材料打印机械臂.prt`（= `ASM-001` 的 `models.nx`） |
 | PLC 程序、梯形图、IO | `plc/print-head.gxw`（GX Works2 原件）+ `plc/program_ladder.txt`（纯文本 388 步）+ `plc/program_notes.md`（整理稿）+ `plc/README.md` |
-| 某个信号在 MCD / Unity / PLC 里叫什么 | **`signals/signal_map.csv`**（64 条 SG-01~SG-64，含 `verified` 核对状态） |
-| Unity 数字孪生工程 | `unity/`（`Assets/Script/PlcLink/*`：PlcLink、PlcBevelDriver、PlcHmiBridge、PlcPrintBridge、TrajectoryPlayer…；模型 fbx 走 LFS） |
-| 打印链（STL → 轨迹 CSV） | `tools/print-pipeline/`（说明见 `tools/README.md`）；参数在 `tools/print-pipeline/output/config/*.json` |
+| 某个信号在 MCD / Unity / PLC 里叫什么 | **`signals/signal_map.csv`**（58 条 SG-01~SG-58，含 `verified` 核对状态） |
+| Unity 数字孪生工程 | `unity/`（`Assets/Script/` 17 个脚本：PlcLink、PlcBevelDriver、PlcHmiBridge、PlcThermalSim、PlcMotorPanel、TrajectoryPlayer…；模型 fbx 走 LFS；`unity/README.md`） |
+| 打印链（STL → 轨迹 CSV） | `tools/print-pipeline/`（说明见 `tools/README.md`）；默认工艺参数见 `process/01-打印工艺/打印链默认参数.md` |
 | 系统/软件资产（Unity/PLC/工具/文档…） | `plm/assets.yml`（11 项登记）+ `plm/README.md` |
 | 需求 → 零件 → 证据 | `plm/requirements.csv`（10 条；`plm/generated/plm_index.sqlite` 的 `v_requirement_trace` 视图） |
 | 参数血缘（参数从哪来、被谁用） | `plm/data_lineage.md` |
 | 改过什么、为什么改 | `plm/changes/CHG-*.md`（每次变更一条） |
 | 某版本的基线指纹 | `plm/baselines/BL-vX.Y.yaml` + git tag `rel/vX.Y` |
-| 报告 / 实验 / 工艺参数 / 文档 | `report/`、`experiments/`、`process/`、`docs/` |
-| 旧版本（旧 MBD、旧 NX-STEP、旧 md 清单） | `old/`（只读归档，不参与发布） |
+| 报告 / 实验 / 工艺参数 / 文档 | `report/`（正文待写）、`experiments/`（按方向 5 类）、`process/`（3 张参数表）、`docs/`（按方向 7 类） |
+| 旧版本（旧 MBD、旧 NX-STEP、旧 md 清单） | git 历史（`rel/v1.0` 及之前）；`old/` 归档已于 2026-12-28 移除 |
 
 ---
 
@@ -47,20 +47,20 @@ AMX-DT-PLM/
 │   ├── sw-parts/          SolidWorks：58 SLDPRT + 4 SLDASM（FSU-004 只有 NX 件，无 SW 件）
 │   └── nx-parts/          NX 零件 71 个（含 MCD 总装 0复合材料打印机械臂.prt）
 ├── mbd/                   MBD 标注成品 3 件（EXE-001~003）
-├── nx-mcd/                MCD 导出物（exports/）+ 说明
-├── plc/                   print-head.gxw + 梯形图纯文本 + 整理稿 + HMI 预留
-├── signals/               signal_map.csv（三方信号总表）+ README
+├── nx-mcd/                MCD 导出物（exports/）+ Runtime Behavior 源码 + 说明
+├── plc/                   print-head.gxw + 梯形图纯文本 + 整理稿
+├── hmi/                   HMI 工程（AMX SmartManager Pro：TCP + RS485 两版）
+├── signals/               signal_map.csv（三方信号总表 58 条）+ README
 ├── unity/                 Unity 数字孪生工程（LFS）
 ├── tools/
 │   ├── plm/               yamlkit.mjs · plm_index.mjs · plm_query.mjs · plm.ps1
 │   ├── nx/nx_mcd_export.py  NX Journal：重新导出 MCD 对象与信号
 │   ├── print-pipeline/    打印链（STL→摆位→KRL/traj CSV→打印）
 │   └── dev/               repo_health.mjs（全仓体检）· check_cs.py（C# 结构自检）
-├── docs/                  文档（MBD 说明、stl转src 系列等）
-├── experiments/           实验产出（目前：stl转src 校验图）
-├── process/               工艺参数表（待建）
-├── report/                研究报告/视频脚本（待建）
-└── old/                   历史版本归档（mbd-v1 / nx-parts-v1-step / plm-md-v1）
+├── docs/                  文档（按方向 7 类：00-总体 / 01-MBD标注 / 02-NX-MCD / 03-PLC与HMI / 04-Unity数字孪生 / 05-逆运动学与打印管线 / 06-PLM与数据治理）
+├── experiments/           实验取证（按方向 5 类：01-MBD标注 / 02-PLC与HMI / 03-NX-MCD / 04-Unity / 05-逆解与打印管线）
+├── process/               工艺参数表（01-打印工艺 / 02-PLC温控与脉冲 / 03-热模型）
+└── report/                研究报告/视频脚本（正文待写）
 ```
 
 ---
@@ -102,7 +102,7 @@ SELECT id,kind,status,path FROM registry ORDER BY id;
 
 ---
 
-## 4. 现状数字（2026-12-27，均可由工具复算）
+## 4. 现状数字（2026-12-28，均可由工具复算）
 
 | 项 | 数值 | 来源 |
 |---|---|---|
@@ -111,12 +111,12 @@ SELECT id,kind,status,path FROM registry ORDER BY id;
 | BOM | 直接边 63 条；展平 63 行；整机 **76 件**（ASM-001→ASM-002:8 + ASM-003:61 + ASM-004:7） | `plm/generated/bom*.csv` |
 | 复用件 | `REU-001` 螺杆电机42×50（FSU 1 + EXE 1 = 整机 2） | BOM |
 | MBD 成品 | 3 件（EXE-001 滚轮 / EXE-002 双螺旋加压送料螺杆改造 / EXE-003 锥齿轮） | `mbd/` |
-| MCD 对象 | 16 刚体 · 12 铰链 · 4 固定 · 2 速度控制 · 6 位置控制 · 4 齿轮 · 1 碰撞体 · 6 信号 | `nx-mcd/exports/mcd_objects.csv` |
-| 信号总表 | **64 条**（SG-01~SG-64，9 个分区） | `signals/signal_map.csv` |
+| MCD 对象 | **17 刚体 · 13 铰链 · 4 固定 · 3 速度控制 · 6 位置控制 · 4 齿轮 · 9 碰撞体 · 13 信号 · 10 条映射**（2026-12-28 导出） | `nx-mcd/exports/manifest.json` |
+| 信号总表 | **58 条**（SG-01~SG-58，8 个分区） | `signals/signal_map.csv` |
 | PLC 程序 | MAIN 388 步（步 0~408）；两路温度 PID；三轴 PLSY | `plc/program_ladder.txt` |
-| 系统资产登记 | 11 项（含 HMI：pending） | `plm/assets.yml` |
+| 系统资产登记 | 11 项（含 HMI：active，`hmi/`） | `plm/assets.yml` |
 | 需求 | 10 条（8 条已对应/已实现，2 条归属待定） | `plm/requirements.csv` |
-| 变更记录 / 基线 | 2 条 CHG（01 notes 补全、02 P5 收口）；tag `rel/v1.0`、`rel/v1.1` | `plm/changes/` `plm/baselines/` |
+| 变更记录 / 基线 | CHG 记录（01 notes 补全、02 P5 收口、03 P6 收尾、04 本轮同步与整理）；tag `rel/v1.0`、`rel/v1.1`、`rel/v1.2` | `plm/changes/` `plm/baselines/` |
 | 已知 warnings | yamlkit：34 条 notes 为空（不影响校验） | `plm.ps1 check` |
 
 ---
@@ -163,7 +163,7 @@ git push                                                # baseline 建了新 com
 git push origin rel/v1.x                                # tag 要单独推（push 分支不会推 tag）
 ```
 
-- 发布 = **tag `rel/vX.Y`** + `plm/baselines/BL-vX.Y.yaml`（全部 id/rev/status/number + 模型 sha256）。已发布：`rel/v1.0` → `ae6956c`；`rel/v1.1` → `a730c2b`。
+- 发布 = **tag `rel/vX.Y`** + `plm/baselines/BL-vX.Y.yaml`（全部 id/rev/status/number + 模型 sha256）。已发布：`rel/v1.0`（首个主数据基线）、`rel/v1.1`（P4 pilot）、`rel/v1.2`（P5+P6 收口）。
 - 规则细节（分支命名、CHG 模板、abort 语义、基线字段）：`plm/README.md` §变更流程。
 
 ---
@@ -172,13 +172,13 @@ git push origin rel/v1.x                                # tag 要单独推（pus
 
 | 任务点 | 仓库里的证据 |
 |---|---|
-| ① 选 2–3 个关键零件（含一个运动件）做 MBD | `mbd/` 三件（EXE-001 运动件·滚轮；EXE-002 螺杆；EXE-003 锥齿轮）；`docs/*mbd.md`；`plm/parts/EXE-001~003.yml`（`type: mbdpart`，`models.sw_mbd`） |
-| ② MCD 空间模型（刚体/运动副/信号） | `cad/nx-parts/0复合材料打印机械臂.prt`（`ASM-001.models.nx`）；导出物 `nx-mcd/exports/`；统计见 `nx-mcd/README.md` |
-| ③ 数据库贯穿产品生命周期（PLM） | `plm/`（63 YAML → `generated/` 派生）；`plm/changes/`（CHG-20261227-01/02）；`plm/baselines/BL-v1.1.yaml` + tag `rel/v1.0`/`rel/v1.1`；`plm/data_lineage.md`（7 参数血缘）；`plm/requirements.csv`（10 条需求→零件→证据）；看板 `kanban.html` |
-| ④ 硬件在环 / 行为模型（信号） | `signals/signal_map.csv`（64 条：MCD 6 信号 ↔ Unity 字段 ↔ PLC 软元件，带 `verified`）；`plc/README.md` |
-| ⑤ 数字孪生分析迭代、提出改进 | `plc/program_notes.md` + `signals/README.md`（已记录的更正：D0/D150 语义、D303 第三轴、M21/M17/M18 逻辑）；`plm/changes/` 留痕；待补：`experiments/` 实测数据 |
+| ① 选 2–3 个关键零件（含一个运动件）做 MBD | `mbd/` 三件（EXE-001 运动件·滚轮；EXE-002 螺杆；EXE-003 锥齿轮）；`docs/01-MBD标注/`（整改/审查/审核报告）；`plm/parts/EXE-001~003.yml`（`type: mbdpart`，`models.sw_mbd`） |
+| ② MCD 空间模型（刚体/运动副/信号） | `cad/nx-parts/0复合材料打印机械臂.prt`（`ASM-001.models.nx`）；导出物 `nx-mcd/exports/`（`manifest.json`：17 刚体/13 铰链/3 速度控制/6 位置控制/13 信号/10 映射）；运行时脚本 `nx-mcd/NxTrajectoryBehavior.cs`（PlcMode=true，只读镜像 PLC）；统计见 `nx-mcd/README.md` |
+| ③ 数据库贯穿产品生命周期（PLM） | `plm/`（63 YAML → `generated/` 派生）；`plm/changes/`（CHG-20261227-01/02/03、CHG-20261228-01）；`plm/baselines/BL-v1.2.yaml` + tag `rel/v1.0`/`rel/v1.1`/`rel/v1.2`；`plm/data_lineage.md`（7 参数血缘）；`plm/requirements.csv`（10 条需求→零件→证据）；看板 `kanban.html` |
+| ④ 硬件在环 / 行为模型（信号） | `signals/signal_map.csv`（58 条：HMI 写 PLC → PLC 梯形图逻辑 → Unity 只读 / NX MCD 只读镜像，带 `verified`）；`hmi/README.md`；`plc/README.md`；`docs/02-NX-MCD/v3重构说明-真实HMI-PLC逻辑.md` |
+| ⑤ 数字孪生分析迭代、提出改进 | `plc/program_notes.md` + `signals/README.md`（已记录的更正：D0/D150 语义、D303 第三轴、M21/M17/M18 逻辑）；`docs/01-MBD标注/`、`docs/02-NX-MCD/`、`docs/03-PLC与HMI/`（校对与整改）；`experiments/`（已汇入现有取证，实机打印/实测仍待补）；`plm/changes/` 留痕 |
 
-> 第二项任务（传感器部署 / OPC·Modbus TCP·串口 / 信号映射 / 同步运行 / 原始数据 / 1–2 项改进）：**信号映射表已建**（`signals/signal_map.csv`，PLC 侧已按梯形图核实、MCD 地址已核对）；**原始数据与改进量化** 待 `experiments/` 补。
+> 第二项任务（传感器部署 / OPC·Modbus TCP·串口 / 信号映射 / 同步运行 / 原始数据 / 1–2 项改进）：**信号映射表已建**（`signals/signal_map.csv` 58 条；HMI 控件绑定、PLC 梯形图、MCD 13 信号/10 映射均已核）；**实测级反馈（传感器、编码器）与改进量化** 待第二阶段；`experiments/` 已汇入现有取证。
 
 ---
 
@@ -186,14 +186,14 @@ git push origin rel/v1.x                                # tag 要单独推（pus
 
 | 项 | 状态 | 在哪标着 |
 |---|---|---|
-| 温度量纲（是否 0.1 ℃）、第三轴是否接线/使用 | **待定（第二阶段，问学长）** | `signals/signal_map.csv` SG-07、SG-32~37 的 `verified`；`signals/README.md` |
+| 温度量纲（是否 0.1 ℃）、第三轴是否接线/使用 | **待定（第二阶段，问学长）** | `signals/signal_map.csv` 的 `verified`；`signals/README.md` |
 | T10/T12/T13 的用意、M100 的来源、D8200/D8420/D8434 语义、Y004 含义 | 待核（以 GX 注释/实机为准） | `plc/program_notes.md`、`signal_map.csv` |
 | 两路加热/两轴电机与具体零件归属（REQ-06/07） | 归属不明 | `plm/requirements.csv` status |
 | `requirements.csv` 的指标层需求（性能数值） | 未建（现为功能层） | 同上 |
 | 34 个零件 `notes` 为空 | 不影响校验 | `yamlkit check` warnings |
-| `experiments/` 实测数据、`report/` 报告正文、`process/` 工艺参数表 | 待补 | 各目录 README |
-| HMI 触控屏 | 未到货（接口已预留 M600~M603、D7100~D7105） | `plc/hmi/README.md`、`plm/assets.yml` AST-HMI(pending) |
-| 旧 GitHub 仓 `composite-dt-plm` | 档案，可留可删 | — |
+| `experiments/` 实机实测（打印件/测温）、`report/` 报告正文 | 待补（`experiments/` 已汇入现有取证；`process/` 已建三张参数表） | 各目录 README |
+| HMI 触控屏 | **工程已建并编译**（TCP 在线模拟 + RS485 两版）；真实屏到货/接屏实测待做 | `hmi/README.md`、`plm/assets.yml` AST-HMI(active) |
+| 旧 GitHub 仓 `composite-dt-plm` / 旧本地库备份 | 档案，可留可删（备份在 `D:\Users\stffs\file\备份与留根\PLM-旧库-20261224`） | — |
 
 ---
 
@@ -201,12 +201,12 @@ git push origin rel/v1.x                                # tag 要单独推（pus
 
 - `plm/README.md` —— 主数据字段/枚举、yamlkit、plm_index、plm.ps1 变更流程、铁律
 - `signals/README.md` —— 信号表 14 列说明、本轮梯形图核实/更正
-- `plc/README.md` / `plc/program_notes.md` / `plc/hmi/README.md` —— PLC 事实、梯形图整理、HMI 预留
+- `plc/README.md` / `plc/program_notes.md` / `hmi/README.md` —— PLC 事实、梯形图整理、HMI 工程
 - `nx-mcd/README.md` —— MCD 导出物与对象统计、重导方法（`tools/nx/nx_mcd_export.py`）
 - `mbd/README.md` —— MBD 三件与旧版归档
 - `tools/README.md` —— 打印链 + PLM 工具 + 开发辅助；`tools/print-pipeline/README.md` —— 打印链详解
-- `docs/README.md` —— 文档目录（MBD 说明 + stl转src 系列 5 篇）
-- `report/README.md`、`experiments/README.md`、`process/README.md` —— 提交材料 / 实验 / 工艺参数 的落位规范
+- `docs/README.md` —— 文档目录（按方向 7 类：总体 / MBD / NX-MCD / PLC与HMI / Unity / 逆解与管线 / PLM 方法）
+- `report/README.md`、`experiments/README.md`、`process/README.md` —— 提交材料 / 实验（按方向 5 类）/ 工艺参数（3 张表） 的索引与规范
 
 ## 10. 协作约定（摘要）
 

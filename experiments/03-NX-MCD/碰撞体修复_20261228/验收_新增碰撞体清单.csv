@@ -1,0 +1,8 @@
+碰撞体名称,绑定组件,实体类型,面数,碰撞形状,形状属性,碰撞高亮,碰撞暂停,摩擦因子,类别
+COL_执行端第一段,执行端第一段_sldprt,Solid Body(装配上下文 occurrence),243,MultiConvex(5),Automatic(0),True,False,1.0,0
+COL_执行端第二段,执行端第二段_sldprt,Solid Body(装配上下文 occurrence),178,MultiConvex(5),Automatic(0),True,False,1.0,0
+COL_执行端第三段,执行端第三段_sldprt,Solid Body(装配上下文 occurrence),304,MultiConvex(5),Automatic(0),True,False,1.0,0
+COL_执行端第四段,执行端第四段_sldprt,Solid Body(装配上下文 occurrence),109,MultiConvex(5),Automatic(0),True,False,1.0,0
+COL_执行端第五段,执行端第五段_sldprt,Solid Body(装配上下文 occurrence),530,MultiConvex(5),Automatic(0),True,False,1.0,0
+COL_执行端第六段,执行端第六段_sldprt,Solid Body(装配上下文 occurrence),123,MultiConvex(5),Automatic(0),True,False,1.0,0
+COL_执行端第七段,执行端第七段_sldprt,Solid Body(装配上下文 occurrence),34,MultiConvex(5),Automatic(0),True,False,1.0,0

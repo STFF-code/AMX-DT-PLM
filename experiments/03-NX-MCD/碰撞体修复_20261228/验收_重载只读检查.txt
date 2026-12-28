@@ -1,0 +1,51 @@
+REOPENED: D:\Users\stffs\测试危险物品\DSH\会话\PTC模式-20261228-碰撞体选中排查\输出\修复副本\0复合材料打印机械臂.prt
+IsReadOnly=False IsModified=False
+COUNT RigidBodies = 16
+  RB RB(4) geom=1 {'Body': 1}
+  RB RB(0) geom=1 {'Body': 1}
+  RB RB(1) geom=1 {'Body': 1}
+  RB RB(2) geom=1 {'Body': 1}
+  RB RB(3) geom=1 {'Body': 1}
+  RB RB(5) geom=1 {'Body': 1}
+  RB RB(6) geom=1 {'Body': 1}
+  RB 电机驱动机构装配 geom=1 {'Component': 1}
+  RB 执行端 geom=74 {'Body': 61, 'Component': 13}
+  RB 主动轴齿轮BevelGear1 geom=1 {'Body': 1}
+  RB 从动轴齿轮BevelGear2 geom=1 {'Body': 1}
+  RB 双螺旋螺杆 geom=1 {'Body': 1}
+  RB 送料齿轮Gear3 geom=2 {'Body': 2}
+  RB 送料齿轮副Gear4 geom=2 {'Body': 2}
+  RB 送料齿轮1Gear2 geom=2 {'Body': 2}
+  RB 送料齿轮2Gear1 geom=1 {'Body': 1}
+COUNT CollisionBodies = 8
+  CB Floor | shape=0 props=1 factor=1.0 category=0 highlight=True pause=False stick=False thickness=False geom=1
+      geo -> class=Body tag=38833 solid=True sheet=False blanked=False owningPart=0复合材料打印机械臂.prt owningComponent= faces=6
+  CB COL_执行端第一段 | shape=5 props=0 factor=1.0 category=0 highlight=True pause=False stick=False thickness=False geom=1
+      geo -> class=Body tag=39825 solid=True sheet=False blanked=False owningPart=0复合材料打印机械臂.prt owningComponent=执行端第一段_sldprt faces=243
+  CB COL_执行端第二段 | shape=5 props=0 factor=1.0 category=0 highlight=True pause=False stick=False thickness=False geom=1
+      geo -> class=Body tag=39831 solid=True sheet=False blanked=False owningPart=0复合材料打印机械臂.prt owningComponent=执行端第二段_sldprt faces=178
+  CB COL_执行端第三段 | shape=5 props=0 factor=1.0 category=0 highlight=True pause=False stick=False thickness=False geom=1
+      geo -> class=Body tag=39837 solid=True sheet=False blanked=False owningPart=0复合材料打印机械臂.prt owningComponent=执行端第三段_sldprt faces=304
+  CB COL_执行端第四段 | shape=5 props=0 factor=1.0 category=0 highlight=True pause=False stick=False thickness=False geom=1
+      geo -> class=Body tag=39843 solid=True sheet=False blanked=False owningPart=0复合材料打印机械臂.prt owningComponent=执行端第四段_sldprt faces=109
+  CB COL_执行端第五段 | shape=5 props=0 factor=1.0 category=0 highlight=True pause=False stick=False thickness=False geom=1
+      geo -> class=Body tag=39849 solid=True sheet=False blanked=False owningPart=0复合材料打印机械臂.prt owningComponent=执行端第五段_sldprt faces=530
+  CB COL_执行端第六段 | shape=5 props=0 factor=1.0 category=0 highlight=True pause=False stick=False thickness=False geom=1
+      geo -> class=Body tag=39855 solid=True sheet=False blanked=False owningPart=0复合材料打印机械臂.prt owningComponent=执行端第六段_sldprt faces=123
+  CB COL_执行端第七段 | shape=5 props=0 factor=1.0 category=0 highlight=True pause=False stick=False thickness=False geom=1
+      geo -> class=Body tag=39861 solid=True sheet=False blanked=False owningPart=0复合材料打印机械臂.prt owningComponent=执行端第七段_sldprt faces=34
+COUNT CollisionSensors = 0
+COUNT CollisionMaterials = 0
+COUNT HingeJoints = 12
+COUNT FixedJoints = 4
+COUNT PositionControls = 6
+COUNT SpeedControls = 2
+COUNT Signals = 6
+COUNT RuntimeBehaviors = 1
+  SEG 执行端第一段_sldprt suppressed=False protoBodies=1 solidFlags=[True] protoPath=执行端第一段_sldprt.prt
+  SEG 执行端第二段_sldprt suppressed=False protoBodies=1 solidFlags=[True] protoPath=执行端第二段_sldprt.prt
+  SEG 执行端第七段_sldprt suppressed=False protoBodies=1 solidFlags=[True] protoPath=执行端第七段_sldprt.prt
+  SEG 执行端第六段_sldprt suppressed=False protoBodies=1 solidFlags=[True] protoPath=执行端第六段_sldprt.prt
+  SEG 执行端第三段_sldprt suppressed=False protoBodies=1 solidFlags=[True] protoPath=执行端第三段_sldprt.prt
+  SEG 执行端第四段_sldprt suppressed=False protoBodies=1 solidFlags=[True] protoPath=执行端第四段_sldprt.prt
+  SEG 执行端第五段_sldprt suppressed=False protoBodies=1 solidFlags=[True] protoPath=执行端第五段_sldprt.prt

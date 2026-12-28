@@ -12,18 +12,18 @@ import { join, extname, basename } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const REPO = process.cwd();
-const DIRS = ['cad', 'docs', 'experiments', 'mbd', 'nx-mcd', 'old', 'plc', 'plm', 'process', 'report', 'signals', 'tools', 'unity'];
+const DIRS = ['cad', 'docs', 'experiments', 'mbd', 'nx-mcd', 'hmi', 'plc', 'plm', 'process', 'report', 'signals', 'tools', 'unity'];
 const FILES = [
   'README.md', '.gitignore', '.gitattributes',
   'plm/assets.yml', 'plm/requirements.csv', 'plm/data_lineage.md', 'plm/README.md',
   'signals/signal_map.csv', 'signals/README.md',
-  'plc/print-head.gxw', 'plc/program_ladder.txt', 'plc/program_notes.md', 'plc/README.md', 'plc/hmi/README.md',
-  'nx-mcd/README.md', 'nx-mcd/exports/mcd_objects.csv', 'nx-mcd/exports/mcd_objects.txt', 'nx-mcd/exports/signals.csv',
+  'plc/print-head.gxw', 'plc/program_ladder.txt', 'plc/program_notes.md', 'plc/README.md', 'hmi/README.md', 'hmi/HMI界面注释说明.md',
+  'nx-mcd/README.md', 'nx-mcd/NxTrajectoryBehavior.cs', 'nx-mcd/exports/mcd_objects.csv', 'nx-mcd/exports/mcd_objects.txt', 'nx-mcd/exports/signals.csv', 'nx-mcd/exports/manifest.json', 'nx-mcd/exports/runtime_behavior_source.cs.txt',
   'mbd/README.md', 'docs/README.md', 'report/README.md', 'process/README.md', 'experiments/README.md',
   'tools/README.md', 'tools/plm/yamlkit.mjs', 'tools/plm/plm_index.mjs', 'tools/plm/plm_query.mjs', 'tools/plm/plm.ps1',
   'tools/nx/nx_mcd_export.py', 'tools/dev/repo_health.mjs',
 ];
-const SCAN_ROOTS = ['README.md', '.gitignore', '.gitattributes', 'plm', 'signals', 'plc', 'nx-mcd', 'mbd', 'docs', 'report', 'process', 'experiments', 'tools/plm', 'tools/dev', 'tools/nx', 'tools/README.md', 'tools/print-pipeline/README.md'];
+const SCAN_ROOTS = ['README.md', '.gitignore', '.gitattributes', 'plm', 'signals', 'plc', 'nx-mcd', 'mbd', 'docs', 'report', 'process', 'experiments', 'hmi', 'tools/plm', 'tools/dev', 'tools/nx', 'tools/README.md', 'tools/print-pipeline/README.md'];
 const SKIP_DIRS = new Set(['.git', 'node_modules', '__pycache__', 'generated', 'exports', 'changes']);
 const TEXT_EXT = new Set(['.md', '.yml', '.yaml', '.csv', '.txt', '.mjs', '.ps1', '.py', '.json']);
 const OLD_REPO = 'CompositeMaterial-' + 'Printing-RA-PLM';   // 拼出来，避免本文件自身命中
