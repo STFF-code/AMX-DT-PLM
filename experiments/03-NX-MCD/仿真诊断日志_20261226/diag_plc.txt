@@ -1,0 +1,4 @@
+start PlcMode=true (v3, read-only mirror); null? m10=False m12=False m14=False m16=False m18=False m19=False m22=False hzDrive=False hzFeed=False btn_motion=False btn_stop=False btn_reset=False spool=True/True
+0  M10=False M12=False M14=False M16=False M18=False M19=False M22=False D301=0 D302=0 D303=0 | bevel=False gear=False spool=False | armState=0
+0  M10=False M12=False M14=False M16=False M18=False M19=False M22=False D301=300 D302=300 D303=0 | bevel=False gear=False spool=False | armState=1
+0  M10=False M12=False M14=False M16=False M18=False M19=False M22=False D301=300 D302=300 D303=0 | bevel=False gear=False spool=False | armState=2

@@ -15,10 +15,10 @@
 - 尚未开始撰写（本目录只有本 README）。
 - **可直接引用的仓库证据**（写报告时按需取用，别抄表）：
   - 主数据与 BOM：`plm/generated/kanban.html`、`plm/generated/partmaster.csv`、`plm/generated/bom_flat.csv`；命令 `plm.ps1 bom`
-  - 关键件 MBD：`mbd/`（EXE-001/002/003，`docs/*mbd.md`）
+  - 关键件 MBD：`mbd/`（EXE-001/002/003，`docs/01-MBD标注/*mbd.md`）
   - MCD：`nx-mcd/README.md`、`nx-mcd/exports/*`（16 刚体/12 铰链/4 固定/2 速度/6 位置/4 齿轮/6 信号）
-  - 信号映射：`signals/signal_map.csv`（64 条，带 verified）
+  - 信号映射：`signals/signal_map.csv`（58 条，带 verified）
   - PLC：`plc/program_notes.md`、`plc/program_ladder.txt`（388 步）
   - PLM 过程留痕：`plm/changes/CHG-*.md`、`plm/baselines/BL-v1.1.yaml`、tag `rel/v1.0`/`rel/v1.1`
   - 参数血缘：`plm/data_lineage.md`；需求追踪：`plm/requirements.csv`（`v_requirement_trace`）
-  - 打印链：`tools/README.md`、`docs/stl转src相关文档/*`
+  - 打印链：`tools/README.md`、`docs/05-逆运动学与打印管线/*`

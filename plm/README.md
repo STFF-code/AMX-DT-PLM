@@ -1,7 +1,7 @@
 # plm —— 产品主数据（PLM 的"数据库"层）
 
 > 一句话：**一件（或一个装配体）一份 YAML**；YAML 是机器可读的源，`generated/` 里的表和图都由脚本派生，不手写。
-> 更新 2026-12-27（P5 后）：`print_profiles.yml` 已移交 print-pipeline 并从 `plm/` 删除（字段 `print_profile` 自 2026-12-26 起不在主数据里）；新增 `assets.yml`、`requirements.csv`；索引器升到 v5（`registry` / `requirements` 两表）。
+> 更新 2026-12-28：`assets.yml` 的 HMI 指向 `hmi/`（active）；移除 old/ 归档与 print_profiles 引用。以下为 2026-12-27（P5 后）说明：`print_profiles.yml` 已移交 print-pipeline 并从 `plm/` 删除（字段 `print_profile` 自 2026-12-26 起不在主数据里）；新增 `assets.yml`、`requirements.csv`；索引器升到 v5（`registry` / `requirements` 两表）。
 
 ## 目录
 
@@ -9,7 +9,7 @@
 |---|---|---|
 | `parts/<ID>.yml` | 零件/装配体主数据（文件名 = `id`，**63 份**） | ✅ |
 | `parts/_review.csv` | 人工校对表（yamlkit review 导出；**不是主数据**） | ❌ 忽略 |
-| `assets.yml` | 系统/软件资产登记（**11 项**：Unity、PLC、MCD导出、MBD、print-pipeline、plm工具、HMI(pending)、docs、report、experiments、old） | ✅ |
+| `assets.yml` | 系统/软件资产登记（**11 项**：Unity、PLC、MCD导出、MBD、print-pipeline、plm工具、HMI(active, hmi/)、docs、report、experiments、process） | ✅ |
 | `requirements.csv` | 需求 → 零件 → 证据（**10 条**，6 列：`req_id,requirement,source,part_no,evidence,status`；`part_no` 可为空=系统级） | ✅ |
 | `data_lineage.md` | 核心参数血缘（7 个参数；v3 按梯形图核实温度/频率行） | ✅ |
 | `changes/CHG-YYYYMMDD-NN.md` | 变更记录（`plm.ps1 change finish` 生成；`-aborted.md` = 放弃记录） | ✅ |

@@ -1,0 +1,10 @@
+--- a/Assets/Script/FiberTubeMesh.cs
++++ b/Assets/Script/FiberTubeMesh.cs
+@@ -172,6 +172,6 @@
+                 int b = s * sides + k2;
+                 int c = (s + 1) * sides + k;
+                 int d = (s + 1) * sides + k2;
+-                _tris[t2++] = a; _tris[t2++] = c; _tris[t2++] = b;
++                _tris[t2++] = a; _tris[t2++] = b; _tris[t2++] = c;
+                 _tris[t2++] = b; _tris[t2++] = d; _tris[t2++] = c;
+             }

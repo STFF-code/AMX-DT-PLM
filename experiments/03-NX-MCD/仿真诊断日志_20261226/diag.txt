@@ -1,0 +1,9 @@
+CsvPath=D:\Users\stffs\file\AMX-DT-PLM\tools\print-pipeline\output\nx_traj\nx_traj.csv
+FileExists=True
+Dir=D:\Users\stffs\file\AMX-DT-PLM\tools\print-pipeline\output\nx_traj exists=True
+Files=D:\Users\stffs\file\AMX-DT-PLM\tools\print-pipeline\output\nx_traj\nx_traj.csv
+loaded=True n=5985 tEnd=2469.890691 state=0
+plcMode=True
+mappedPos=6 spdDrive=True spdFeed=True
+axes: J1=ok J2=ok J3=ok J4=ok J5=ok J6=ok spdDriveAxis=ok spdFeedAxis=ok
+home_rad: J1=0.0000 J2=0.0000 J3=0.0000 J4=0.0000 J5=0.0000 J6=0.0000

@@ -1,7 +1,7 @@
 # plc · PLC 程序与信号
 
 > 硬件：**AMX-FX3U-M32MT-E**（三菱 FX3U 兼容，32 点；Modbus TCP 服务器，端口 **502**，2 路连接）。
-> 通讯：Unity 作 Modbus TCP 客户端；**地址 0 基、无偏移**：保持寄存器 N ⇄ D N（FC03/FC06），线圈 N ⇄ M N（FC01/FC05）。
+> 通讯：HMI / Unity / NX MCD 均作 Modbus TCP 客户端，PLC 只作服务器；**地址 0 基、无偏移**：保持寄存器 N ⇄ D N（FC03/FC06），线圈 N ⇄ M N（FC01/FC05）。
 > 程序：`print-head.gxw`（GX Works2，LFS）；**梯形图纯文本**（学员 2026-12-27 导出，388 步，步 0~408）= `program_ladder.txt`；结构化阅读稿 = `program_notes.md`。**以 .gxw 原件为准。**
 
 ## 目录
@@ -11,7 +11,7 @@
 | `print-head.gxw` | PLC 工程原件 |
 | `program_ladder.txt` | 梯形图纯文本（原样保存，不加工） |
 | `program_notes.md` | 按文本整理的结构化阅读稿（含步号依据、更正、待核项） |
-| `hmi/` | HMI 触控屏预留（未到货；接口约定见 `hmi/README.md`） |
+| — | HMI 工程已迁到仓库根 `hmi/`（SmartManager PRO 工程 + 文档，见 `hmi/README.md`） |
 
 ## 程序事实（据梯形图文本，步号为原文步号）
 
@@ -35,11 +35,11 @@
 | 轴3 | `M14 → PLSY D303 K0 Y002`；`M15 → Y004`（探针/功能？待核；是否接线待核） | 步 377/385 |
 | 通讯设置 | M8411 → `MOV K2 D8200`、`MOV H181 D8420`、`MOV K1 D8434`（语义待核） | 步 387/394/401 |
 
-> **未在梯形图出现**：M600~M603（HMI 四按钮）、D7100~D7105（打印桥寄存器）。它们是 Unity/面板的约定（`PlcHmiBridge.cs` / `PlcPrintBridge.cs`），PLC 程序不引用——已核对文本确认。
+> **输入由 HMI 写入真实 PLC 输入**（2026-12-28 起）：`hmi/` 工程写 M100/M10/M12/M14/M19/M16/M22/M11/M13/M15 + D301/D302/D303/D4/D154；Unity（默认只读）与 NX MCD（只读镜像）都只读 PLC 状态。早期的 M600~M603 / D7100~D7105 预留已废弃（梯形图从未引用；旧 PlcPrintBridge 已删除）。
 
 **信号全表**（含 MCD 信号、Unity 字段、`verified`）：`signals/signal_map.csv`（唯一权威，勿在别处另抄）。
 
 ## 注意
 
-- Unity 侧 `PlcLink` 占 1 路 Modbus 连接；不要再开第二个进程抢连接——`PlcPrintBridge` 复用同一快照，不新增连接。
+- 连接路数：HMI（Modbus TCP 客户端）+ Unity（PlcLink 长连接）+ NX MCD（Modbus TCP 客户端）三方同时在线占 3 路；手册写 2 路（另一本写 4 路）——三方同时在线前先实测；GX Works2 在线也算一路。演示被拒就少开一端。
 - 改程序后：更新 `program_ladder.txt` / `program_notes.md` / `signals/signal_map.csv`，并走 `plm.ps1 change` 留 CHG 记录。
