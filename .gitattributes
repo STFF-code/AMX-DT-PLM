@@ -1,13 +1,10 @@
 # ============================================================
 # 原位浸渍加压共混复合材料成形装备 · 数字孪生（PLM 仓库）
 # .gitattributes —— Git LFS 与换行符规则
-# 放置位置：仓库根目录；必须在第一次提交二进制文件之前提交
-# 维护约定：新增一类二进制资产时，先改本文件并单独提交
+# 放置位置：仓库根目录
 # ============================================================
 
 # ---- 默认：自动识别文本，按 LF 存取 ----
-# 显式 eol=lf：避免 Windows 上 * text=auto 默认按 CRLF 检出，
-# 导致 Unity 写回 LF 后出现“整文件被改”的假 diff（本仓库实测过该告警）。
 * text=auto eol=lf
 
 # Windows 下必须保持 CRLF 的脚本（避免 cmd/pwsh 解析异常）
@@ -17,7 +14,7 @@
 *.sln          text eol=crlf
 
 # ============================================================
-# 一、CAD / NX（二进制，全部走 LFS；lockable 允许 git lfs lock）
+# 1     CAD / NX（二进制，走 LFS）
 # ============================================================
 *.SLDPRT       filter=lfs diff=lfs merge=lfs -text lockable
 *.sldprt       filter=lfs diff=lfs merge=lfs -text lockable
@@ -40,9 +37,9 @@
 *.3mf          filter=lfs diff=lfs merge=lfs -text
 
 # ============================================================
-# 二、Unity 大资产（只把“大 / 不可合并”的放 LFS）
+# 2     Unity 大资产
 # 注意：.unity/.prefab/.asset/.mat/.meta 是 YAML 文本，留在普通 Git
-#       以便 diff 与 UnityYAMLMerge 合并；不要把它们塞进 LFS
+#       以便 diff 与 UnityYAMLMerge 合并
 # ============================================================
 *.fbx          filter=lfs diff=lfs merge=lfs -text
 *.obj          filter=lfs diff=lfs merge=lfs -text
@@ -68,16 +65,18 @@
 *.unitypackage filter=lfs diff=lfs merge=lfs -text
 
 # ============================================================
-# 三、PLC 工程（GX Works 2/3 为二进制工程，整包 LFS）
-# 具体扩展名以本机 GX Works 实际生成的文件为准：先 `git status`
-# 看到什么就补什么；不要把整个工程目录直接 git add
+# 3     PLC 工程（GX Works 2 为二进制工程）
 # ============================================================
 *.gxw          filter=lfs diff=lfs merge=lfs -text lockable
 *.gx3          filter=lfs diff=lfs merge=lfs -text lockable
 *.gx2          filter=lfs diff=lfs merge=lfs -text lockable
 
+# HMI 组态工程（SmartManager PRO 的 .hmi 工程 / .exhmi 编译映像，二进制）
+*.hmi          filter=lfs diff=lfs merge=lfs -text
+*.exhmi        filter=lfs diff=lfs merge=lfs -text
+
 # ============================================================
-# 四、Office / PDF / 视频 / 压缩包
+# 4     Office / PDF / 视频 / 压缩包
 # ============================================================
 *.doc           filter=lfs diff=lfs merge=lfs -text
 *.docx          filter=lfs diff=lfs merge=lfs -text
@@ -93,7 +92,7 @@
 *.sqlite        filter=lfs diff=lfs merge=lfs -text
 
 # ============================================================
-# 五、明确保留为文本（便于 diff / 追溯）
+# 5     明确保留为文本（便于 diff / 追溯）
 # ============================================================
 *.md           text
 *.csv          text

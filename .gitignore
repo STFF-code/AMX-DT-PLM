@@ -1,10 +1,8 @@
 # ============================================================
 # 原位浸渍加压共混复合材料成形装备 · 数字孪生（PLM 仓库）
-# .gitignore —— 只放“本机生成、可重建、不该进版本库”的东西
-# 原则：不确定要不要忽略 → 先不忽略；生成物 / 缓存 / 本机配置才忽略
 # ============================================================
 
-# ---------- Unity 工程（官方要求排除的目录） ----------
+# ---------- Unity 工程 ----------
 # Library/ 是 Unity 的导入缓存，可达数 GB，且与本机强绑定
 [Ll]ibrary/
 [Tt]emp/
@@ -85,12 +83,12 @@ __pycache__/
 plm/plm_index.sqlite-wal
 plm/plm_index.sqlite-shm
 
-# ---- P1 重建时增补 ----
+# ---- tool方面增补 ----
 tools/print-pipeline/output/csv/
 tools/print-pipeline/output/src/
 tools/print-pipeline/output/nx_traj/
 plm/generated/
-# 例外：这是 MCD 交付物，不是生成物
+# 这是 MCD 交付物，不是生成物
 !nx-mcd/exports/
 
 plm/parts/_review.csv

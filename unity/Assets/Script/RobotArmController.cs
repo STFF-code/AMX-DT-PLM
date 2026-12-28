@@ -1,21 +1,10 @@
 using UnityEngine;
 
 /// <summary>
-///
-///   这是六轴绝对角驱动脚本，用来替换controlL1..controlL6（实验性阶段）的累加角度驱动。这是为接下来接受关节角值序列驱动做准备。
-///   
-///   设计约束：
-///   1) 执行端要求喷嘴竖直向下。
-///   2) nodeL*负责坐标系补偿，Link*承载关节角，初态时Link*的本地旋转应为(0,0,0)
-///     
-///   对外接口：
-///   SetJointAnglesDeg(new float[]{Link1,a2,a3,a4,a6,0})   // 一次性写 6 个目标角
-///   SetJointAngleDeg(1, -30f)                          // 只写某一轴
-///   GetJointAnglesDeg()                                // 读当前 6 个角
-///   ResetToZero()                                      // 字面意思
-/// 
+/// 六轴机械臂：按关节角（度）驱动 Link 物体。
+/// 约定：nodeL* 负责坐标系补偿，Link* 承载关节角；执行端（腕部）保持竖直向下。
+/// TrajectoryPlayer 等数据源写入目标角，LateUpdate 统一落地。
 /// </summary>
-
 [DefaultExecutionOrder(-100)]
 [DisallowMultipleComponent]
 public class RobotArmController : MonoBehaviour
@@ -25,72 +14,48 @@ public class RobotArmController : MonoBehaviour
     {
         [Tooltip("关节名")]
         public string name = "Link1";
-
         public Transform target;
-
         [Tooltip("本地旋转轴")]
         public Vector3 localAxis = Vector3.forward;
-
         public float sign = 1f;
-
-        [Tooltip("零位偏置")]
+        [Tooltip("零位偏置（度）")]
         public float zeroOffsetDeg = 0f;
-
         [Tooltip("零位时的基准旋转")]
         public Quaternion baseRotation = Quaternion.identity;
-
-        [Tooltip("当前关节角")]
+        [Tooltip("当前关节角（度）")]
         public float currentDeg;
     }
 
     [Header("六轴")]
     public Joint[] joints = new Joint[6];
 
-    [Header("腕部并联补偿")]
+    [Header("腕部补偿")]
+    [Tooltip("A5 = wristConstDeg − Σ(wristFrom 指定轴)；CSV 自带 A5 时应关闭")]
     public bool useWristCompensation = true;
-
     public int wristIndex = 4;
-
     public int[] wristFrom = new int[] { 1, 2 };
-
     public float wristConstDeg = -90f;
 
-    [Header("调试")]
-
+    [Header("调试面板")]
     public bool showDebugGUI = false;
     [Range(1f, 4f)]
-    public float guiScale = 1.1f;  
+    public float guiScale = 1.1f;
 
-    float[] _deg = new float[6];
-
-    // ---------------- 生命周期 ----------------
+    readonly float[] _deg = new float[6];
 
     void Awake() { EnsureJoints(); }
 
-    void Start()
-    {
-        SyncFromScene();
-    }
+    void Start() { SyncFromScene(); }
 
-    /// <summary>数据源在 Update 写目标角，在 LateUpdate 统一落地。</summary>
     void LateUpdate()
     {
-        if (useWristCompensation && wristIndex >= 0 && wristIndex < 6)
-        {
-            float sum = 0f;
-            for (int k = 0; k < wristFrom.Length; k++)
-            {
-                int i = wristFrom[k];
-                if (i >= 0 && i < 6) sum += _deg[i];
-            }
-            _deg[wristIndex] = wristConstDeg - sum;
-        }
+        ApplyWristCompensation();
         ApplyAll();
     }
 
     // ---------------- 对外接口 ----------------
 
-    /// <summary>一次性写入 6 个目标关节角（度）。长度不足的轴忽略。</summary>
+    /// <summary>一次写入六个目标角（度）；不足六个的轴忽略。</summary>
     public void SetJointAnglesDeg(float[] deg)
     {
         if (deg == null) return;
@@ -98,39 +63,28 @@ public class RobotArmController : MonoBehaviour
         for (int i = 0; i < n; i++) _deg[i] = deg[i];
     }
 
-    /// <summary>只写某一轴（0=Link1 … 5=A6）。</summary>
+    /// <summary>写单个轴（0=Link1 … 5=A6）。</summary>
     public void SetJointAngleDeg(int index, float deg)
     {
         if (index >= 0 && index < 6) _deg[index] = deg;
     }
 
-    /// <summary>读当前 6 个角。</summary>
     public float[] GetJointAnglesDeg() { return (float[])_deg.Clone(); }
 
-    /// <summary>立即按当前关节角刷新一次（含腕部补偿）。Edit 模式调试与外部驱动都调它。</summary>
+    /// <summary>立即按当前关节角刷新一次（含腕部补偿），供 Edit 模式或外部驱动调用。</summary>
     public void ApplyNow()
     {
-        if (useWristCompensation && wristIndex >= 0 && wristIndex < 6)
-        {
-            float sum = 0f;
-            for (int k = 0; k < wristFrom.Length; k++)
-            {
-                int i = wristFrom[k];
-                if (i >= 0 && i < 6) sum += _deg[i];
-            }
-            _deg[wristIndex] = wristConstDeg - sum;
-        }
+        ApplyWristCompensation();
         ApplyAll();
     }
 
-    /// <summary>六轴回零。</summary>
     public void ResetToZero()
     {
         for (int i = 0; i < 6; i++) _deg[i] = 0f;
         ApplyAll();
     }
 
-    /// <summary>把场景里"当前实际姿态"读成角度。</summary>
+    /// <summary>把场景中的当前姿态读回为关节角。</summary>
     public void SyncFromScene()
     {
         EnsureJoints();
@@ -145,21 +99,36 @@ public class RobotArmController : MonoBehaviour
 
     // ---------------- 内部实现 ----------------
 
+    void ApplyWristCompensation()
+    {
+        if (!useWristCompensation || wristIndex < 0 || wristIndex >= 6) return;
+        float sum = 0f;
+        if (wristFrom != null)
+        {
+            for (int k = 0; k < wristFrom.Length; k++)
+            {
+                int i = wristFrom[k];
+                if (i >= 0 && i < 6) sum += _deg[i];
+            }
+        }
+        _deg[wristIndex] = wristConstDeg - sum;
+    }
+
     void ApplyAll()
     {
         for (int i = 0; i < 6; i++)
         {
             Joint j = joints[i];
-            if (j == null || j.target == null ) continue;
+            if (j == null || j.target == null) continue;
             float applied = j.sign * (_deg[i] + j.zeroOffsetDeg);
             Vector3 axis = j.localAxis.sqrMagnitude > 1e-8f ? j.localAxis.normalized : Vector3.forward;
-            // baseRotation * AngleAxis：先摆基准，再绕物体本地轴旋转，等价于 Space.Self
+            // 先摆基准，再绕本地轴旋转，等价于 Space.Self
             j.target.localRotation = j.baseRotation * Quaternion.AngleAxis(applied, axis);
             j.currentDeg = _deg[i];
         }
     }
 
-    /// <summary>把一个物体的本地旋转投影到指定本地轴上，得到角度（度，−180..180）。</summary>
+    /// <summary>把目标物体的本地旋转投影到指定本地轴，返回角度（度，−180..180）。</summary>
     float ProjectAngle(Joint j)
     {
         Quaternion rel = Quaternion.Inverse(j.baseRotation) * j.target.localRotation;
@@ -168,7 +137,6 @@ public class RobotArmController : MonoBehaviour
         float ang = 2f * Mathf.Atan2(d, rel.w) * Mathf.Rad2Deg;
         while (ang > 180f) ang -= 360f;
         while (ang < -180f) ang += 360f;
-        // applied = sign * (deg + zero)  →  deg = ang / sign − zero
         float s = Mathf.Approximately(j.sign, 0f) ? 1f : j.sign;
         return ang / s - j.zeroOffsetDeg;
     }
@@ -187,29 +155,31 @@ public class RobotArmController : MonoBehaviour
         joints[0].name = "Link1"; joints[0].localAxis = Vector3.forward;
         joints[1].name = "A2"; joints[1].localAxis = Vector3.right;
         joints[2].name = "A3"; joints[2].localAxis = Vector3.right;
-        joints[3].name = "A4"; joints[3].localAxis = Vector3.up; 
+        joints[3].name = "A4"; joints[3].localAxis = Vector3.up;
         joints[4].name = "A5"; joints[4].localAxis = Vector3.right;
         joints[5].name = "A6"; joints[5].localAxis = Vector3.up;
-        Debug.Log("[RobotArmController] 已初始化 6 轴，现需拖拽Link*建立引用。");
+        Debug.Log("[RobotArmController] 已初始化六轴，请在 Inspector 中为各轴绑定 Link 引用。");
     }
 
     [ContextMenu("从场景读当前姿态")]
-    void EditorSync() { SyncFromScene(); Debug.Log("[RobotArmController] 已从场景读取当前关节角。"); }
+    void EditorSync()
+    {
+        SyncFromScene();
+        Debug.Log("[RobotArmController] 已从场景读取当前关节角。");
+    }
 
-    // ---------------- 演示滑块 ----------------
+    // ---------------- 调试滑块 ----------------
 
     void OnGUI()
     {
         if (!showDebugGUI) return;
 
-        // 想自适应分辨率就保留这一行；不需要的话直接写 float scale = guiScale;
         float scale = guiScale * Mathf.Clamp(Screen.height / 720f, 1f, 3f);
-
         Matrix4x4 prev = GUI.matrix;
         GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
 
         GUILayout.BeginArea(new Rect(10f, 10f, 300f, 250f), GUI.skin.box);
-        GUILayout.Label("RobotArm 调试（单位：度）");
+        GUILayout.Label("机械臂关节角（度）");
         for (int i = 0; i < 6; i++)
         {
             string nm = (joints != null && joints[i] != null && !string.IsNullOrEmpty(joints[i].name))
@@ -223,6 +193,6 @@ public class RobotArmController : MonoBehaviour
         if (GUILayout.Button("六轴回零")) ResetToZero();
         GUILayout.EndArea();
 
-        GUI.matrix = prev;   // 必须恢复，否则会影响其它脚本的 OnGUI
+        GUI.matrix = prev;
     }
 }

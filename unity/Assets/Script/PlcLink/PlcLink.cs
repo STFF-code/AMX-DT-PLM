@@ -3,18 +3,20 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading;
 using UnityEngine;
-using PlcComms;   // PlcModbusClient 所在的命名空间
+using PlcComms;
 
+/// <summary>
+/// 后台线程轮询 PLC（Modbus TCP 主站），主线程从快照读取。
+/// 地址规则：保持寄存器 N ↔ D N；线圈 N ↔ M N（均 0 基）。
+/// 写操作入队，由后台线程在轮询间隙执行。
+/// </summary>
 public class PlcLink : MonoBehaviour
 {
-    public const string PlcLinkVersion = "4.0";
-
     [Serializable]
     public class Block
     {
-        [Tooltip("起始地址（0 基）")]
         public ushort start = 0;
-        [Tooltip("读数（≤125）")]
+        [Tooltip("一次读取的寄存器个数（≤125）")]
         public ushort count = 8;
     }
 
@@ -23,30 +25,30 @@ public class PlcLink : MonoBehaviour
     public int port = 502;
     [Range(0, 255)] public byte unitId = 1;
     public int timeoutMs = 1000;
+    public int pollIntervalMs = 200;
 
     [Header("轮询块")]
     public Block[] blocks = new Block[]
     {
-        new Block { start = 0,   count = 8  },   // D0..D7   ：设定/测量温度
-        new Block { start = 96,  count = 8  },   // D96..D103：PID 输出
-        new Block { start = 296, count = 12 },   // D296..D307：三轴频率 D301/D302/D303
+        new Block { start = 0,   count = 8  },   // D0..D7   温度设定/测量
+        new Block { start = 96,  count = 8  },   // D96..D103 PID 输出（含 D100）
+        new Block { start = 296, count = 12 },   // D296..D307 三轴频率（D301..D303）
     };
-    public int pollIntervalMs = 200;
 
-    [Header("线圈块")]
+    [Header("线圈块（M0..M31）")]
     public bool pollCoils = true;
     public ushort coilStart = 0;
     public ushort coilCount = 32;
 
-    [Header("打印命令区（v3，可选；每次一次 FC03；地址 = D 号）")]
-    public bool pollPrintBlock = true;
-    public ushort printBlockStart = 7100;
-    public ushort printBlockCount = 16;
+    [Header("热工区（D148..D155；D152 加热棒测量、D154 加热棒目标）")]
+    public bool pollThermalBlock = true;
+    public ushort thermalBlockStart = 148;
+    public ushort thermalBlockCount = 8;
 
-    [Header("HMI 按钮区（v4：线圈；地址 = M 号；每次一次 FC01）")]
-    public bool pollHmiCoils = true;
-    public ushort hmiCoilStart = 600;
-    public ushort hmiCoilCount = 16;
+    [Header("加热棒 PID 输出区（D248..D255；D250 加热棒输出）")]
+    public bool pollRodBlock = true;
+    public ushort rodBlockStart = 248;
+    public ushort rodBlockCount = 8;
 
     [Header("运行状态（只读）")]
     public bool connected;
@@ -54,9 +56,6 @@ public class PlcLink : MonoBehaviour
     public float rttMs;
     public long pollsDone;
     public float secondsSinceData;
-
-    /// <summary>每次拿到新数据回调（主线程）。</summary>
-    public event Action<Dictionary<ushort, ushort>> OnData;
 
     readonly ConcurrentQueue<Action<PlcModbusClient>> _writes = new ConcurrentQueue<Action<PlcModbusClient>>();
     readonly object _gate = new object();
@@ -86,33 +85,21 @@ public class PlcLink : MonoBehaviour
         _thread = null;
     }
 
-    // ---------------- 主线程 ----------------
-
     void Update()
     {
         secondsSinceData += Time.unscaledDeltaTime;
+        if (!_hasNew) return;
 
-        Dictionary<ushort, ushort> data = null;
-        if (_hasNew)
+        lock (_gate)
         {
-            lock (_gate)
-            {
-                data = _data;
-                Dictionary<ushort, bool> coilSnap = _coils;
-                _hasNew = false;
-                _prevCoils = coilSnap;
-            }
+            _prev = _data;
+            _prevCoils = _coils;
+            _hasNew = false;
         }
-        if (data != null)
-        {
-            _prev = data;
-            secondsSinceData = 0f;
-            Action<Dictionary<ushort, ushort>> cb = OnData;
-            if (cb != null) cb(data);
-        }
+        secondsSinceData = 0f;
     }
 
-    // ---------------- 对外接口 ----------------
+    // ---------------- 对外接口（主线程读快照） ----------------
 
     public ushort GetRegister(ushort address)
     {
@@ -120,15 +107,16 @@ public class PlcLink : MonoBehaviour
         return _prev.TryGetValue(address, out v) ? v : (ushort)0;
     }
 
+    /// <summary>按 16 位有符号数解释寄存器（温度/PID 输出可能为负）。</summary>
+    public short GetRegisterSigned(ushort address)
+    {
+        return unchecked((short)GetRegister(address));
+    }
+
     public bool GetCoil(ushort address)
     {
         bool v;
         return _prevCoils.TryGetValue(address, out v) && v;
-    }
-
-    public short GetRegisterSigned(ushort address)
-    {
-        return unchecked((short)GetRegister(address));
     }
 
     public bool IsFresh(float staleSeconds)
@@ -141,13 +129,6 @@ public class PlcLink : MonoBehaviour
         _writes.Enqueue(c => c.WriteSingleRegister(address, value));
     }
 
-    public void RequestWriteMultiple(ushort start, ushort[] values)
-    {
-        ushort[] copy = (ushort[])values.Clone();
-        _writes.Enqueue(c => c.WriteMultipleRegisters(start, copy));
-    }
-
-    /// <summary>请求写单个线圈（M 区，地址 = M 号）。</summary>
     public void RequestWriteCoil(ushort address, bool on)
     {
         _writes.Enqueue(c => c.WriteSingleCoil(address, on));
@@ -178,17 +159,11 @@ public class PlcLink : MonoBehaviour
                 {
                     Block blk = blocks[b];
                     if (blk == null || blk.count == 0) continue;
-                    ushort[] vals = _client.ReadHoldingRegisters(blk.start, blk.count);
-                    for (int i = 0; i < vals.Length; i++)
-                        fresh[(ushort)(blk.start + i)] = vals[i];
+                    ReadBlock(fresh, blk.start, blk.count);
                 }
-                if (pollPrintBlock && printBlockCount > 0)
-                {
-                    // 独立于 blocks 数组：这样老场景里已经序列化的 blocks（3 个）不用手动改也能读到打印命令区
-                    ushort[] pv = _client.ReadHoldingRegisters(printBlockStart, printBlockCount);
-                    for (int i = 0; i < pv.Length; i++)
-                        fresh[(ushort)(printBlockStart + i)] = pv[i];
-                }
+                if (pollThermalBlock && thermalBlockCount > 0) ReadBlock(fresh, thermalBlockStart, thermalBlockCount);
+                if (pollRodBlock && rodBlockCount > 0) ReadBlock(fresh, rodBlockStart, rodBlockCount);
+
                 Dictionary<ushort, bool> freshCoils = new Dictionary<ushort, bool>();
                 if (pollCoils && coilCount > 0)
                 {
@@ -196,16 +171,9 @@ public class PlcLink : MonoBehaviour
                     for (int i = 0; i < bits.Length; i++)
                         freshCoils[(ushort)(coilStart + i)] = bits[i];
                 }
-                if (pollHmiCoils && hmiCoilCount > 0)
-                {
-                    // v4：HMI 的四个按钮（M600~M603）在远端线圈区，单独读一小段
-                    bool[] hb = _client.ReadCoils(hmiCoilStart, hmiCoilCount);
-                    for (int i = 0; i < hb.Length; i++)
-                        freshCoils[(ushort)(hmiCoilStart + i)] = hb[i];
-                }
+
                 rttMs = (float)((DateTime.Now.Ticks - t0) / 10000.0);
                 pollsDone++;
-
                 lock (_gate)
                 {
                     _data = fresh;
@@ -230,32 +198,34 @@ public class PlcLink : MonoBehaviour
                 waited += 10;
             }
         }
-
         try { if (_client != null) _client.Close(); } catch { /* ignore */ }
     }
 
-    // ---------------- 调试面板 ----------------
+    void ReadBlock(Dictionary<ushort, ushort> target, ushort start, ushort count)
+    {
+        ushort[] vals = _client.ReadHoldingRegisters(start, count);
+        for (int i = 0; i < vals.Length; i++)
+            target[(ushort)(start + i)] = vals[i];
+    }
 
-    [Header("调试面板")]
-    public bool showHud = true;
+    // ---------------- 调试 HUD ----------------
+
+    [Header("调试 HUD")]
+    public bool showHud = false;
 
     void OnGUI()
     {
         if (!showHud) return;
-        GUILayout.BeginArea(new Rect(10, 10, 340, 300), GUI.skin.box);
-        GUILayout.Label("PlcLink v" + PlcLinkVersion + "   " + host + ":" + port + "  unit=" + unitId);
+        GUILayout.BeginArea(new Rect(10, 10, 320, 190), GUI.skin.box);
+        GUILayout.Label("PLC 轮询  " + host + ":" + port + "  unit=" + unitId);
         GUILayout.Label(connected ? ("● 已连接  RTT " + rttMs.ToString("F1") + " ms")
                                   : ("○ 未连接  " + lastError));
         GUILayout.Label("轮询 " + pollsDone + " 次，最近数据 " + secondsSinceData.ToString("F1") + " s 前");
-
-        GUILayout.Label("D301(轴1 Hz) = " + GetRegister(301) + "    D302(轴2 Hz) = " + GetRegister(302));
-        GUILayout.Label("D2(温度1) = " + GetRegister(2) + "    D152(温度2) = " + GetRegister(152));
-        GUILayout.Label("D100(PID1) = " + GetRegister(100) + "    D250(PID2) = " + GetRegister(250));
-        GUILayout.Label("M10(轴1启动) = " + GetCoil(10) + "    M12(轴2启动) = " + GetCoil(12));
-        GUILayout.Label("D7100 命令=" + GetRegister(7100) + "  序号=" + GetRegister(7101) +
-                        "  状态=" + GetRegister(7103) + "  进度‰=" + GetRegister(7104));
-        GUILayout.Label("HMI: M600送料=" + GetCoil(600) + " M601运动=" + GetCoil(601) +
-                        " M602停止=" + GetCoil(602) + " M603复位=" + GetCoil(603));
+        GUILayout.Label("D301=" + GetRegister(301) + "  D302=" + GetRegister(302) + "  D303=" + GetRegister(303) + " Hz");
+        GUILayout.Label("D2=" + GetRegister(2) + "  D152=" + GetRegister(152) + "  D4=" + GetRegister(4) + "  D154=" + GetRegister(154));
+        GUILayout.Label("D100=" + GetRegisterSigned(100) + "  D250=" + GetRegisterSigned(250));
+        GUILayout.Label("M10=" + GetCoil(10) + " M12=" + GetCoil(12) + " M14=" + GetCoil(14) + " M16=" + GetCoil(16) +
+                        " M18=" + GetCoil(18) + " M19=" + GetCoil(19) + " M22=" + GetCoil(22));
         GUILayout.EndArea();
     }
 }

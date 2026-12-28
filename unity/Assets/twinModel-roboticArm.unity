@@ -696,15 +696,15 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 102272435}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 32.5, y: 0, z: 10}
+  m_LocalRotation: {x: 0.00000006705521, y: 0.7071068, z: 0.000000037252896, w: 0.7071068}
+  m_LocalPosition: {x: 104.00003, y: 97.99997, z: 51.500313}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 709542651}
   - {fileID: 1764693610}
   - {fileID: 533886798}
-  m_Father: {fileID: 1916230457}
+  m_Father: {fileID: 275152098}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &136282668
 GameObject:
@@ -1289,7 +1289,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 206d41e063407cf4ca94b4e0b2944bb4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  speedSource: {fileID: 0}
   gearSpeed: 10
   feedRatio: 3.8636363
   unitToMeter: 0.001
@@ -1588,18 +1587,6 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 1592840896}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &275152099
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 275152097}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: abe198cb2b60212499731df0c1cfe858, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!64 &275152100
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -1635,7 +1622,6 @@ GameObject:
   - component: {fileID: 280401045}
   - component: {fileID: 280401046}
   - component: {fileID: 280401047}
-  - component: {fileID: 280401048}
   m_Layer: 0
   m_Name: mainControl
   m_TagString: Untagged
@@ -1814,6 +1800,7 @@ MonoBehaviour:
   Gear2: {fileID: 1158779315}
   Gear3: {fileID: 170438840}
   Gear4: {fileID: 2126592599}
+  fiberSpool: {fileID: 0}
   bevel2Sign: -1
   gear1Sign: -1
   gear2Ratio: 0.22727272
@@ -1822,50 +1809,28 @@ MonoBehaviour:
   link: {fileID: 1431097514}
   bevelSpeedRegister: 301
   gearSpeedRegister: 302
+  spoolSpeedRegister: 303
   requireRunBit: 1
   bevelRunCoil: 10
   gearRunCoil: 12
+  spoolRunCoil: 14
+  pauseGateCoil: 18
+  fastFeedCoil: 19
+  dualMotorCoil: 22
   bevelDegPerHz: 0.225
   gearDegPerHz: 0.225
+  spoolDegPerHz: 0.225
   bevelSign: 1
   gearSign: 1
+  spoolSign: 1
   maxDegPerSecond: 900
   staleSeconds: 1
   smoothTime: 0.15
   useManualSpeed: 0
   manualBevelDegPerSecond: 90
   manualGearDegPerSecond: 60
+  manualSpoolDegPerSecond: 0
   showHud: 1
---- !u!114 &280401048
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 280401040}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d097e579124a6ef4188fe62f7fc58495, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  link: {fileID: 1431097514}
-  player: {fileID: 280401045}
-  cmdReg: 7100
-  seqReg: 7101
-  ackReg: 7102
-  stateReg: 7103
-  progressReg: 7104
-  heartbeatReg: 7105
-  forceIdleOnStart: 1
-  writeHeartbeat: 1
-  mirrorPauseToPlc: 0
-  plcPauseCoil: 16
-  progressWriteInterval: 0.5
-  lastCommand: 0
-  lastSeq: -1
-  initialized: 0
-  stateWord: 0
-  progressPermille: 0
 --- !u!1001 &282799618
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2639,31 +2604,12 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 396922428}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &435134507 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: b9d4ffa74569a1f4ba4d6695360bdd49,
-    type: 3}
-  m_PrefabInstance: {fileID: 1515172243}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &435134508 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: b9d4ffa74569a1f4ba4d6695360bdd49,
     type: 3}
   m_PrefabInstance: {fileID: 1515172243}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &435134509
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 435134507}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2eb5ba1802df44340a7e2a900aa8cceb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  L2_speed_uord: 0
 --- !u!1001 &435997929
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2815,26 +2761,28 @@ MonoBehaviour:
   link: {fileID: 1431097514}
   player: {fileID: 280401045}
   spray: {fileID: 1134189699}
-  feedCoil: 600
-  motionCoil: 601
-  stopCoil: 602
-  resetCoil: 603
-  driveGears: 1
-  axis1FreqReg: 301
-  axis2FreqReg: 302
-  axis1StartCoil: 10
-  axis2StartCoil: 12
-  axis1EnableCoil: 11
-  axis2EnableCoil: 13
-  alsoWriteEnableBits: 0
-  feedHz: 300
+  thermal: {fileID: 0}
+  autoCreateThermal: 1
+  bevelCoil: 10
+  gearFeedCoil: 12
+  spoolCoil: 14
+  pauseCoil: 16
+  pauseGateCoil: 18
+  fastFeedCoil: 19
+  dualMotorCoil: 22
+  twinMotionOn: 0
+  twinPaused: 0
   forceIdleOnStart: 1
+  autoStartTwin: 0
   gateSpray: 1
-  feedOn: 0
-  motionOn: 0
-  paused: 0
-  gearsRunning: 0
+  requireThermalReady: 0
   hudShow: 1
+  bevelRunning: 0
+  gearRunning: 0
+  spoolRunning: 0
+  pausedByPlc: 0
+  feedActive: 0
+  thermalReady: 0
 --- !u!4 &479673021
 Transform:
   m_ObjectHideFlags: 0
@@ -3154,11 +3102,7 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 162988315}
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: e5e3c1b226fead64f80975a77a0c2453,
-        type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1124558305}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e5e3c1b226fead64f80975a77a0c2453, type: 3}
 --- !u!1 &533886797
 GameObject:
@@ -3655,31 +3599,12 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b4a44feb617bed54bb44dfc8fde3993b, type: 3}
---- !u!1 &677497836 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 5bc10b3f5f5d5154cab9daa6fa98303b,
-    type: 3}
-  m_PrefabInstance: {fileID: 1134388307}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &677497837 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 5bc10b3f5f5d5154cab9daa6fa98303b,
     type: 3}
   m_PrefabInstance: {fileID: 1134388307}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &677497838
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 677497836}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fa489dad9fa8fd14d882fbbf7ef44f81, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  L3_speed_uord: 0
 --- !u!1 &678577853
 GameObject:
   m_ObjectHideFlags: 0
@@ -4689,11 +4614,7 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 2107009144}
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5f847fcc85fd5e343b394830977d4bd8,
-        type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1216885397}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 5f847fcc85fd5e343b394830977d4bd8, type: 3}
 --- !u!1001 &966018339
 PrefabInstance:
@@ -5293,32 +5214,12 @@ Transform:
   - {fileID: 2125513870}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: -90, y: 0, z: 0}
---- !u!1 &1124558303 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: e5e3c1b226fead64f80975a77a0c2453,
-    type: 3}
-  m_PrefabInstance: {fileID: 533014889}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1124558304 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: e5e3c1b226fead64f80975a77a0c2453,
     type: 3}
   m_PrefabInstance: {fileID: 533014889}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1124558305
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1124558303}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5fc6dd5f1852ecf4fbe6883230f75d3d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Link2: {fileID: 435134507}
-  Link3: {fileID: 677497836}
 --- !u!1 &1134189698
 GameObject:
   m_ObjectHideFlags: 0
@@ -10262,11 +10163,7 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 493472638}
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5bc10b3f5f5d5154cab9daa6fa98303b,
-        type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 677497838}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 5bc10b3f5f5d5154cab9daa6fa98303b, type: 3}
 --- !u!1001 &1149583459
 PrefabInstance:
@@ -10456,25 +10353,6 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 282799618}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &1216885396 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 5f847fcc85fd5e343b394830977d4bd8,
-    type: 3}
-  m_PrefabInstance: {fileID: 950128683}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1216885397
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1216885396}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f1a3df53b61914641acae805014ea61e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  L6_speed_forb: 0
 --- !u!4 &1216885400 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 5f847fcc85fd5e343b394830977d4bd8,
@@ -11195,6 +11073,7 @@ GameObject:
   - component: {fileID: 1431097513}
   - component: {fileID: 1431097514}
   - component: {fileID: 1431097515}
+  - component: {fileID: 1431097516}
   m_Layer: 0
   m_Name: PlcLink
   m_TagString: Untagged
@@ -11233,6 +11112,7 @@ MonoBehaviour:
   port: 502
   unitId: 1
   timeoutMs: 1000
+  pollIntervalMs: 200
   blocks:
   - start: 0
     count: 8
@@ -11240,16 +11120,15 @@ MonoBehaviour:
     count: 8
   - start: 296
     count: 12
-  pollIntervalMs: 200
   pollCoils: 1
   coilStart: 0
   coilCount: 32
-  pollPrintBlock: 1
-  printBlockStart: 7100
-  printBlockCount: 16
-  pollHmiCoils: 1
-  hmiCoilStart: 600
-  hmiCoilCount: 16
+  pollThermalBlock: 1
+  thermalBlockStart: 148
+  thermalBlockCount: 8
+  pollRodBlock: 1
+  rodBlockStart: 248
+  rodBlockCount: 8
   connected: 0
   lastError: 
   rttMs: 0
@@ -11270,21 +11149,77 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   link: {fileID: 1431097514}
   hmi: {fileID: 479673020}
-  axis1FreqReg: 301
-  axis2FreqReg: 302
-  axis1StartCoil: 10
-  axis2StartCoil: 12
-  axis1EnableCoil: 11
-  axis2EnableCoil: 13
-  alsoDriveEnableBits: 0
-  axis1Freq: 300
-  axis2Freq: 300
-  maxFreq: 3000
-  armed: 1
-  host: 192.168.1.18
-  port: 502
-  unitId: 1
+  thermal: {fileID: 0}
+  mainEnableCoil: 100
+  bevelCoil: 10
+  gearFeedCoil: 12
+  fiberSpoolCoil: 14
+  fastFeedCoil: 19
+  pauseCoil: 16
+  dualMotorCoil: 22
+  dir1Coil: 11
+  dir2Coil: 13
+  aux15Coil: 15
+  bevelHzReg: 301
+  gearHzReg: 302
+  spoolHzReg: 303
+  ringTargetReg: 4
+  rodTargetReg: 154
+  mainEnable: 0
+  bevelOn: 0
+  gearFeedOn: 0
+  fiberSpoolOn: 0
+  fastFeedOn: 0
+  paused: 0
+  dualMotorOn: 0
+  dir1On: 0
+  dir2On: 0
+  aux15On: 0
+  maxHz: 3000
+  bevelHz: 300
+  gearHz: 300
+  spoolHz: 300
+  ringTarget: 3200
+  rodTarget: 3100
+  hmiWriteEnabled: 0
+  applyOnStart: 1
+  stopMotionOnDisable: 1
   showHud: 0
+--- !u!114 &1431097516
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1431097512}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64cac8edd3330a14cb52b35687174a6f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  link: {fileID: 1431097514}
+  ringPvReg: 2
+  ringSvReg: 4
+  ringMvReg: 100
+  rodPvReg: 152
+  rodSvReg: 154
+  rodMvReg: 250
+  mvFullScale: 100
+  usePlcPower: 1
+  manualRodPowerPct: 0
+  manualRingPowerPct: 0
+  ambientC: 25
+  rodMaxC: 360
+  ringMaxC: 430
+  rodTauS: 12
+  ringTauS: 20
+  resinToChamberCoupling: 0.15
+  startResinC: 25
+  startChamberC: 25
+  resinMeltC: 180
+  chamberReadyC: 280
+  showHud: 1
+  showPlcReadback: 1
 --- !u!1001 &1443333365
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -11797,11 +11732,7 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 1694887933}
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b9d4ffa74569a1f4ba4d6695360bdd49,
-        type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 435134509}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b9d4ffa74569a1f4ba4d6695360bdd49, type: 3}
 --- !u!4 &1530736105 stripped
 Transform:
@@ -11993,11 +11924,7 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 1821404265}
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3accf067206cec744ba38349783c7cd8,
-        type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1639847766}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 3accf067206cec744ba38349783c7cd8, type: 3}
 --- !u!1001 &1585872312
 PrefabInstance:
@@ -12193,11 +12120,11 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 1916230457}
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a5b5f254fabeb38429e5eec426c94820,
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: a5b5f254fabeb38429e5eec426c94820,
         type: 3}
       insertIndex: -1
-      addedObject: {fileID: 275152099}
+      addedObject: {fileID: 102272436}
+    m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a5b5f254fabeb38429e5eec426c94820,
         type: 3}
       insertIndex: -1
@@ -12309,31 +12236,12 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 871881557}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &1639847764 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 3accf067206cec744ba38349783c7cd8,
-    type: 3}
-  m_PrefabInstance: {fileID: 1561562339}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1639847765 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 3accf067206cec744ba38349783c7cd8,
     type: 3}
   m_PrefabInstance: {fileID: 1561562339}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1639847766
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1639847764}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 82ee7f3a61b53af4495fbbc3828975b0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  L1_speed_lorf: 0
 --- !u!1001 &1641561468
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12507,11 +12415,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 715ba7fb991fbd64098cd39195a71e38,
-        type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 102272436}
+    m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 715ba7fb991fbd64098cd39195a71e38, type: 3}
 --- !u!1 &1674415878
@@ -13357,7 +13261,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 206d41e063407cf4ca94b4e0b2944bb4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  speedSource: {fileID: 0}
   gearSpeed: 10
   feedRatio: 3.8636363
   unitToMeter: 0.001

@@ -4,119 +4,90 @@ using System.Globalization;
 using System.IO;
 using UnityEngine;
 
-// ============================================================
-// TrajectoryPlayer.cs —— 按 CSV 播放机械臂轨迹
-//
-// 一个完整的"打印流程"分四段（smoothStartStop 打开时）：
-//   Approach  从当前摆放姿态，平滑插值到 CSV 第 1 帧（打印起点）
-//   Print     按 CSV 的 time_ms 正常播放（打印进度 0 → 100%）
-//   Retreat   从 CSV 末帧（打印终点）平滑插值送回摆放姿态
-//   Done      停住；不清空、不重播
-// 想再打一遍：点"再次打印"（或按 F）→ 清空轨迹 + 从摆放姿态重新开始。
-//
-// v3（2026-12-20）新增"面板/PLC 寄存器控制"接口（其余行为不变）：
-//   PrintStart()  启动 / 继续
-//   PrintPause()  暂停（Approach / Print / Retreat 三个阶段都停）
-//   PrintReset()  复位：停止、回到摆放姿态、清空轨迹、回待机（不自动开始）
-//   ForceIdle()   与 PrintReset 相同但不清轨迹（供 PlcPrintBridge 在 Play 时强制待机）
-//   AtIdle        是否处于待机
-// 为了让"待机"真的停在原处，Approach / Retreat 也改为受 _playing 门控（原来只有 Print 段受控）。
-//
-// 时间对外语义（供 PrintTrailLightup 的 clockSource 使用）：
-//   Approach 期间 CurrentTimeS 恒为 0（进度 0）
-//   Retreat/Done 期间 CurrentTimeS = 总时长（进度 100%）
-// ============================================================
-
+/// <summary>
+/// 按 CSV 播放六轴关节角轨迹，并驱动 PrintTrailLightup 的出料记录。
+/// 流程（smoothStartStop 开启时）：Approach（摆放姿态→首帧）→ Print（按 time_ms）→ Retreat（末帧→摆放姿态）→ Done。
+/// 关闭 smoothStartStop 时退化为按时间线性播放/循环。
+/// 出料状态：CurrentExtrude = 相位/CSV 允许出料 && feedEnabled（由 PlcHmiBridge 按 PLC 供料状态设置）。
+/// </summary>
 [DefaultExecutionOrder(-50)]
 [DisallowMultipleComponent]
 public class TrajectoryPlayer : MonoBehaviour, ITrailExtrude
 {
     public enum Phase
     {
-        Approach = 0,   // 摆放姿态 → 打印起点
-        Print = 1,      // 打印中
-        Retreat = 2,    // 打印终点 → 摆放姿态
-        Done = 3        // 结束（画面保留）
+        Approach = 0,
+        Print = 1,
+        Retreat = 2,
+        Done = 3
     }
 
     [Header("数据源")]
     [FilePath("csv")]
     public string fileName = "traj.csv";
-
     public RobotArmController arm;
 
     [Header("播放")]
     public bool playOnStart = true;
-
-    [Range(0f, 20f)]
-    public float speed = 1f;
-
-    [Tooltip("smoothStartStop 打开时此项被忽略（打完就停在摆放姿态，不再自动重播）")]
+    [Range(0f, 20f)] public float speed = 1f;
+    [Tooltip("仅关闭 smoothStartStop 时生效：到末尾自动循环")]
     public bool loop = true;
-
     public bool hotkeyRestart = true;
 
-    [Header("启动/收尾：摆放姿态 ↔ 打印起点/终点")]
-    [Tooltip("打开：先平滑走到打印起点再开始打印，打完再平滑回摆放姿态并停住")]
+    [Header("启动/收尾")]
+    [Tooltip("开启：先平滑走到打印起点，结束再平滑回到摆放姿态并停住")]
     public bool smoothStartStop = true;
-    [Tooltip("从摆放姿态走到打印起点用多久（秒）；0 = 直接跳到起点")]
+    [Tooltip("摆放姿态→打印起点用时（秒）；0 = 直接跳到起点")]
     public float approachSeconds = 2.5f;
-    [Tooltip("打完从终点走回摆放姿态用多久（秒）；0 = 不回位，停在终点")]
+    [Tooltip("打印终点→摆放姿态用时（秒）；0 = 不回位")]
     public float retreatSeconds = 2.5f;
-    [Tooltip("点“再次打印”时自动清空轨迹（自动找场景里的 PrintTrailLightup）")]
+    [Tooltip("再次打印时清空场景中 PrintTrailLightup 的轨迹")]
     public bool clearTrailOnReplay = true;
 
     [Header("显示")]
     public bool showOverlay = true;
 
     // ---------------- 内部数据 ----------------
-    float[] _t;            // 毫秒
-    float[,] _q;           // [帧, 6]
-    int[] _ext;            // 每帧的出料标志：1=从本帧走到下一帧出料
+    float[] _t;
+    float[,] _q;
+    int[] _ext;
     int _n;
     float _timeMs;
     bool _playing;
     string _err;
     float[] _buf = new float[6];
 
-    float[] _firstRow = new float[6];   // CSV 第 1 帧（打印起点）
-    float[] _lastRow = new float[6];    // CSV 末帧（打印终点）
-    float[] _home = new float[6];       // 摆放姿态（Play 开始时机械臂所在姿态）
-    float[] _home0 = new float[6];      // 原始摆放姿态（Start 时记下；复位永远回到这里）
+    float[] _firstRow = new float[6];
+    float[] _lastRow = new float[6];
+    float[] _home = new float[6];
+    float[] _home0 = new float[6];
 
     Phase _phase = Phase.Done;
-    float _phaseT;                      // 当前阶段的 0..1 进度
+    float _phaseT;
+    bool _extrudeWanted = true;
 
-    // ---------------- 对外只读 ----------------
+    // ---------------- 只读状态 ----------------
     public Phase CurrentPhase { get { return _phase; } }
     public float PhaseProgress { get { return Mathf.Clamp01(_phaseT); } }
+    public float DurationMs { get { return _n > 1 ? _t[_n - 1] : 0f; } }
+    /// <summary>对外时间（秒）。</summary>
+    public float CurrentTimeS { get { return _timeMs * 0.001f; } }
+    public float DurationS { get { return DurationMs * 0.001f; } }
+    public float CurrentMs { get { return _timeMs; } }
+    public bool HasExtrude { get { return _ext != null; } }
 
-    public float DurationMs => _n > 1 ? _t[_n - 1] : 0f;
-
-    /// <summary>对外时间（秒）。PrintTrailLightup 的 clockSource 会按 "time" 自动认出它。</summary>
-    public float CurrentTimeS => _timeMs * 0.001f;
-
-    /// <summary>总时长（秒）。</summary>
-    public float DurationS => DurationMs * 0.001f;
-    public float CurrentMs => _timeMs;
-
-    /// <summary>CSV 里有没有 extrude 列。</summary>
-    public bool HasExtrude => _ext != null;
-
-    // ---- v4：出料门控（HMI 的"开始送料"开关） ----
-    // _extrudeWanted = 相位/CSV 要求的出料（接近段/回位段恒为 false）；feedEnabled = 外部送料使能。
-    // 对外 CurrentExtrude（ITrailExtrude）= 两者相与 → 不送料时机械臂照走，但 PrintTrailLightup 不记录、不出料。
-    bool _extrudeWanted = true;
+    [Tooltip("外部送料使能；为 false 时机械臂照走，但不出料、不记录轨迹")]
     public bool feedEnabled = true;
-    /// <summary>当前是否在出料（ITrailExtrude）。接近段/回位段恒为 false；不送料时恒为 false。</summary>
+    /// <summary>当前是否出料（ITrailExtrude）。接近/回位段恒为 false。</summary>
     public bool CurrentExtrude { get { return _extrudeWanted && feedEnabled; } }
 
-    public bool IsPlaying => _playing;
-    public string LastError => _err;
+    public bool IsPlaying { get { return _playing; } }
+    public string LastError { get { return _err; } }
 
     // ============================================================
     // 生命周期
     // ============================================================
+
     void Start()
     {
         if (arm == null) arm = GetComponent<RobotArmController>();
@@ -124,23 +95,18 @@ public class TrajectoryPlayer : MonoBehaviour, ITrailExtrude
         if (arm == null) arm = FindObjectOfType<RobotArmController>();
         if (arm == null)
         {
-            _err = "找不到 RobotArmController；请手动拖到 arm 字段";
+            _err = "找不到 RobotArmController；请拖到 arm 字段";
             Debug.LogError("[TrajectoryPlayer] " + _err);
             enabled = false;
             return;
         }
         if (arm.useWristCompensation)
-        {
-            Debug.LogWarning("[TrajectoryPlayer] RobotArmController.useWristCompensation = true，" +
-                             "A5 会被覆盖成 (-90 - A2 - A3)，CSV 里的 A5 将失效。请关闭它。");
-        }
+            Debug.LogWarning("[TrajectoryPlayer] RobotArmController.useWristCompensation 为 true：A5 会被腕部补偿覆盖，CSV 的 A5 将失效。");
 
         Load();
         if (_n < 2) return;
 
         for (int k = 0; k < 6; k++) { _firstRow[k] = _q[0, k]; _lastRow[k] = _q[_n - 1, k]; }
-
-        // 记下"摆放姿态"：RobotArmController 执行顺序 -100，它的 Start 已经 SyncFromScene 过
         CaptureHome();
         for (int k = 0; k < 6; k++) _home0[k] = _home[k];
 
@@ -150,8 +116,7 @@ public class TrajectoryPlayer : MonoBehaviour, ITrailExtrude
             _phaseT = 0f;
             _timeMs = 0f;
             _playing = playOnStart;
-            _extrudeWanted = false;                 // 接近段不出料
-            // 先把手臂摆到 home，保证第一帧插值起点正确
+            _extrudeWanted = false;
             arm.SetJointAnglesDeg(_home);
             if (approachSeconds <= 0.01f) FinishApproach();
         }
@@ -176,7 +141,6 @@ public class TrajectoryPlayer : MonoBehaviour, ITrailExtrude
     void Update()
     {
         if (_n < 2) return;
-
         if (hotkeyRestart && Input.GetKeyDown(KeyCode.F)) { PrintAgain(); return; }
         if (Input.GetKeyDown(KeyCode.Space) && _phase == Phase.Print) _playing = !_playing;
 
@@ -185,8 +149,8 @@ public class TrajectoryPlayer : MonoBehaviour, ITrailExtrude
         switch (_phase)
         {
             case Phase.Approach:
-                if (!_playing) return;                          // v3：待机/暂停时停在原处
-                _timeMs = 0f;                                   // 进度恒 0
+                if (!_playing) return;
+                _timeMs = 0f;
                 _extrudeWanted = false;
                 if (approachSeconds > 0.01f)
                 {
@@ -210,8 +174,8 @@ public class TrajectoryPlayer : MonoBehaviour, ITrailExtrude
                 break;
 
             case Phase.Retreat:
-                if (!_playing) return;                          // v3：回位也可暂停
-                _timeMs = DurationMs;                           // 进度恒 100%
+                if (!_playing) return;
+                _timeMs = DurationMs;
                 _extrudeWanted = false;
                 if (retreatSeconds > 0.01f)
                 {
@@ -233,27 +197,27 @@ public class TrajectoryPlayer : MonoBehaviour, ITrailExtrude
         _phaseT = 1f;
         _phase = Phase.Print;
         ApplyAt(0f);
-        Debug.Log("[TrajectoryPlayer] 已到打印起点，开始打印（" + DurationS.ToString("F1") + " s）");
+        Debug.Log("[TrajectoryPlayer] 到达打印起点，开始打印（" + DurationS.ToString("F1") + " s）");
     }
 
     void BeginRetreat()
     {
-        _playing = retreatSeconds > 0.01f;   // v3：回位段需要 _playing 才能动；暂停键可停回位
+        _playing = retreatSeconds > 0.01f;
         if (retreatSeconds > 0.01f)
         {
             _phase = Phase.Retreat;
             _phaseT = 0f;
             for (int k = 0; k < 6; k++) _lastRow[k] = _q[_n - 1, k];
-            Debug.Log("[TrajectoryPlayer] 打印结束，正在回到摆放姿态…");
+            Debug.Log("[TrajectoryPlayer] 打印结束，回到摆放姿态");
         }
         else
         {
             _phase = Phase.Done;
-            Debug.Log("[TrajectoryPlayer] 打印结束（不回位），停在终点。");
+            Debug.Log("[TrajectoryPlayer] 打印结束（不回位）");
         }
     }
 
-    /// <summary>旧行为：到末尾按 loop 决定重播还是停住（smoothStartStop 关闭时使用）。</summary>
+    /// <summary>关闭 smoothStartStop 时的线性播放。</summary>
     void LegacyUpdate()
     {
         if (Input.GetKeyDown(KeyCode.Space)) _playing = !_playing;
@@ -272,17 +236,14 @@ public class TrajectoryPlayer : MonoBehaviour, ITrailExtrude
     // 对外接口
     // ============================================================
 
-    /// <summary>再次打印：清空轨迹 → 回到摆放姿态 → 重新走一遍（接近 → 打印 → 回位）。</summary>
+    /// <summary>清空轨迹、回到摆放姿态并从头播放（含接近/回位）。</summary>
     [ContextMenu("再次打印")]
     public void PrintAgain()
     {
         if (_n < 2) return;
-
         if (clearTrailOnReplay) ClearTrailInScene();
 
-        // 以"当前位置"作为新的摆放姿态（打完时就在 home，中途点击也平滑）
         CaptureHome();
-
         _timeMs = 0f;
         _phaseT = 0f;
         _extrudeWanted = false;
@@ -300,35 +261,25 @@ public class TrajectoryPlayer : MonoBehaviour, ITrailExtrude
             _playing = true;
             ApplyAt(0f);
         }
-        Debug.Log("[TrajectoryPlayer] 再次打印：已重置到摆放姿态并清空轨迹。");
+        Debug.Log("[TrajectoryPlayer] 再次打印：已重置到摆放姿态。");
     }
 
-    /// <summary>兼容旧接口：等同"再次打印"。</summary>
-    public void Restart() { PrintAgain(); }
-
-    public void Pause() { _playing = false; }
-
-    // ============================================================
-    // v3：面板 / PLC 寄存器控制接口
-    // ============================================================
-
-    /// <summary>启动或继续打印。已完成时等同"再次打印"。</summary>
+    /// <summary>启动或继续；已完成时从头再来。</summary>
     public void PrintStart()
     {
         if (_n < 2) return;
         if (_phase == Phase.Done) { PrintAgain(); return; }
         _playing = true;
-        Debug.Log("[TrajectoryPlayer] 面板：启动/继续（phase=" + _phase + "）");
+        Debug.Log("[TrajectoryPlayer] 启动/继续（" + _phase + "）");
     }
 
     /// <summary>暂停（Approach / Print / Retreat 都停住，位置保持）。</summary>
     public void PrintPause()
     {
         _playing = false;
-        Debug.Log("[TrajectoryPlayer] 面板：暂停（phase=" + _phase + "）");
+        Debug.Log("[TrajectoryPlayer] 暂停（" + _phase + "）");
     }
 
-    /// <summary>是否处于"待机"（初始或复位后，尚未开始）。</summary>
     public bool AtIdle
     {
         get
@@ -340,17 +291,11 @@ public class TrajectoryPlayer : MonoBehaviour, ITrailExtrude
         }
     }
 
-    /// <summary>复位（面板/寄存器）：停止 → 回摆放姿态 → 清空轨迹 → 待机（不自动开始）。</summary>
-    public void PrintReset()
-    {
-        ResetInternal(true);
-    }
+    /// <summary>复位：停止、回到摆放姿态、清空轨迹、待机（不自动开始）。</summary>
+    public void PrintReset() { ResetInternal(true); }
 
-    /// <summary>强制待机但不清轨迹（供 PlcPrintBridge 在 Play 时使用，避免干扰 PrintTrailLightup 的录制起点判断）。</summary>
-    public void ForceIdle()
-    {
-        ResetInternal(false);
-    }
+    /// <summary>强制待机但不清轨迹；用于 Play 启动时归位。</summary>
+    public void ForceIdle() { ResetInternal(false); }
 
     void ResetInternal(bool clearTrail)
     {
@@ -371,28 +316,19 @@ public class TrajectoryPlayer : MonoBehaviour, ITrailExtrude
             ApplyAt(0f);
         }
         if (clearTrail) ClearTrailInScene();
-        Debug.Log("[TrajectoryPlayer] 复位" + (clearTrail ? "（清空轨迹）" : "（仅回待机）") +
-                  "：回到摆放姿态，_playing=false");
+        Debug.Log("[TrajectoryPlayer] 复位" + (clearTrail ? "（清空轨迹）" : "（回到待机）"));
     }
 
-    public void Resume()
-    {
-        if (_n < 2) return;
-        if (_phase == Phase.Done) { PrintAgain(); return; }
-        _playing = true;
-    }
-
+    /// <summary>跳到指定毫秒（进度条拖动）。</summary>
     public void SeekMs(float ms)
     {
         if (_n < 2) return;
         _timeMs = Mathf.Clamp(ms, 0f, DurationMs);
         if (smoothStartStop && (_phase == Phase.Approach || _phase == Phase.Retreat))
-            _phase = Phase.Print;   // 拖动进度条即视为直接进入打印段
+            _phase = Phase.Print;
         _phaseT = _timeMs >= DurationMs ? 1f : 0f;
         ApplyAt(_timeMs);
     }
-
-    public void SetSpeed(float s) { speed = Mathf.Clamp(s, 0f, 20f); }
 
     void ClearTrailInScene()
     {
@@ -403,6 +339,7 @@ public class TrajectoryPlayer : MonoBehaviour, ITrailExtrude
     // ============================================================
     // 姿态落地
     // ============================================================
+
     void ApplyAt(float ms)
     {
         int i = FindSegment(ms);
@@ -412,12 +349,9 @@ public class TrajectoryPlayer : MonoBehaviour, ITrailExtrude
         for (int k = 0; k < 6; k++)
             _buf[k] = Mathf.LerpUnclamped(_q[i, k], _q[j, k], u);
         arm.SetJointAnglesDeg(_buf);
-
-        // 当前段是否出料（i = 从本帧走向下一帧的那一段）
         _extrudeWanted = (_ext == null) || (_ext[i] != 0);
     }
 
-    /// <summary>把关节角从 a 平滑插值到 b（u 已经是 0..1）。</summary>
     void BlendTo(float[] a, float[] b, float u)
     {
         for (int k = 0; k < 6; k++) _buf[k] = Mathf.LerpUnclamped(a[k], b[k], u);
@@ -438,6 +372,7 @@ public class TrajectoryPlayer : MonoBehaviour, ITrailExtrude
     // ============================================================
     // 读文件
     // ============================================================
+
     void Load()
     {
         _err = null;
@@ -448,22 +383,28 @@ public class TrajectoryPlayer : MonoBehaviour, ITrailExtrude
         if (!File.Exists(path))
         {
             _err = "文件不存在：" + path;
-            Debug.LogError("[TrajectoryPlayer] " + _err +
-                           "\n（把 CSV 放到 Assets/StreamingAssets/ 下，WebGL 平台除外）");
+            Debug.LogError("[TrajectoryPlayer] " + _err + "（请把 CSV 放到 Assets/StreamingAssets/）");
             enabled = false;
             return;
         }
 
         string[] lines;
         try { lines = File.ReadAllLines(path); }
-        catch (Exception e) { _err = "读文件失败：" + e.Message; Debug.LogError("[TrajectoryPlayer] " + _err); enabled = false; return; }
+        catch (Exception e)
+        {
+            _err = "读文件失败：" + e.Message;
+            Debug.LogError("[TrajectoryPlayer] " + _err);
+            enabled = false;
+            return;
+        }
 
-        // ---- 表头
         int headerIdx = -1;
         for (int i = 0; i < Mathf.Min(lines.Length, 5); i++)
+        {
             if (lines[i].Length > 0 && lines[i].IndexOf("A1", StringComparison.OrdinalIgnoreCase) >= 0)
             { headerIdx = i; break; }
-        if (headerIdx < 0) { _err = "前 5 行里找不到含 A1 的表头"; Debug.LogError("[TrajectoryPlayer] " + _err); enabled = false; return; }
+        }
+        if (headerIdx < 0) { Fail("前 5 行里找不到含 A1 的表头"); return; }
 
         string[] head = lines[headerIdx].Split(',');
         int cTime = -1, cA1 = -1, cExt = -1;
@@ -474,8 +415,8 @@ public class TrajectoryPlayer : MonoBehaviour, ITrailExtrude
             if (h == "a1") cA1 = i;
             if (h == "extrude" || h == "extruding" || h == "flow" || h == "deposit") cExt = i;
         }
-        if (cTime < 0) cTime = 0;                       // 兜底：第 0 列当时间
-        if (cA1 < 0) cA1 = 1;                           // 兜底：A1 从第 1 列开始
+        if (cTime < 0) cTime = 0;
+        if (cA1 < 0) cA1 = 1;
         bool timeIsSeconds = head[cTime].Trim().ToLowerInvariant().IndexOf("ms") < 0;
 
         var ts = new List<float>();
@@ -488,8 +429,7 @@ public class TrajectoryPlayer : MonoBehaviour, ITrailExtrude
             string[] c = ln.Split(',');
             if (c.Length < cA1 + 6) continue;
             float tv;
-            if (!float.TryParse(c[cTime].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out tv))
-                continue;
+            if (!float.TryParse(c[cTime].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out tv)) continue;
             var row = new float[6];
             bool ok = true;
             for (int k = 0; k < 6; k++)
@@ -511,7 +451,7 @@ public class TrajectoryPlayer : MonoBehaviour, ITrailExtrude
         }
 
         _n = ts.Count;
-        if (_n < 2) { _err = "有效数据行 < 2（读到 " + _n + " 行）"; Debug.LogError("[TrajectoryPlayer] " + _err); enabled = false; return; }
+        if (_n < 2) { Fail("有效数据行 < 2（读到 " + _n + " 行）"); return; }
 
         _t = ts.ToArray();
         _q = new float[_n, 6];
@@ -523,24 +463,30 @@ public class TrajectoryPlayer : MonoBehaviour, ITrailExtrude
             for (int i = 0; i < _ext.Length; i++) if (_ext[i] != 0) nEx++;
             Debug.Log("[TrajectoryPlayer] extrude 列：出料 " + nEx + " 段 / 空走 " + (_n - nEx) + " 段");
         }
-        Debug.Log("[TrajectoryPlayer] 载入 " + _n + " 帧，时长 " + (DurationMs / 1000f).ToString("F2") + " s"
-                  + (cExt >= 0 ? "" : "（CSV 无 extrude 列，全程按出料处理）"));
+        Debug.Log("[TrajectoryPlayer] 载入 " + _n + " 帧，时长 " + DurationS.ToString("F2") + " s" +
+                  (_ext == null ? "（无 extrude 列，全程按出料处理）" : ""));
+    }
+
+    void Fail(string msg)
+    {
+        _err = msg;
+        Debug.LogError("[TrajectoryPlayer] " + msg);
+        enabled = false;
     }
 
     // ============================================================
-    // 调试面板
+    // 进度面板
     // ============================================================
+
     void OnGUI()
     {
         if (!showOverlay || _n == 0) return;
 
         float boxH = smoothStartStop ? 132f : 96f;
         GUILayout.BeginArea(new Rect(10f, 10f, 380f, boxH), GUI.skin.box);
-
-        string phaseText = smoothStartStop ? ("[" + _phase + "] ") : "";
-        GUILayout.Label(phaseText + "打印进度 " + (_timeMs / 1000f).ToString("F1") + " / "
-                        + (DurationMs / 1000f).ToString("F1") + " s"
-                        + (_playing ? "  ▶" : "  ⏸"));
+        GUILayout.Label((smoothStartStop ? "[" + _phase + "] " : "") +
+                        "打印进度 " + (_timeMs / 1000f).ToString("F1") + " / " + DurationS.ToString("F1") + " s" +
+                        (_playing ? "  ▶" : "  ⏸"));
 
         if (SliderEnabled())
         {
@@ -562,7 +508,6 @@ public class TrajectoryPlayer : MonoBehaviour, ITrailExtrude
         speed = GUILayout.HorizontalSlider(speed, 0.1f, 5f, GUILayout.Width(150f));
         GUILayout.Label(speed.ToString("F1") + "×", GUILayout.Width(44f));
         GUILayout.EndHorizontal();
-
         GUILayout.EndArea();
     }
 

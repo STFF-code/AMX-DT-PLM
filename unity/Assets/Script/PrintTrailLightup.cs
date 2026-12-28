@@ -10,7 +10,6 @@ using UnityEngine;
 using UnityEditor;
 #endif
 
-// 喷嘴轨迹依次点亮
 
 public interface ITrailClock
 {
@@ -18,11 +17,18 @@ public interface ITrailClock
 }
 
 
-/// <summary>播放脚本实现这个接口。</summary>
+/// <summary>出料状态接口：TrajectoryPlayer 实现，供本脚本判断当前是否记录轨迹。</summary>
 public interface ITrailExtrude
 {
     bool CurrentExtrude { get; }
 }
+
+/// <summary>
+/// 喷嘴沉积轨迹可视化：两种数据源——
+///   NozzleMotion：按喷嘴尖端实际轨迹实时记录（当前主用法；受 ITrailExtrude 出料门控）
+///   CsvPath：按 CSV 的 time 预生成并按时间轴逐步显示
+/// 轨迹按块生成管状网格（Tube）或线带（Ribbon）；本类同时提供 ClearTrail/RecomputeThickness 等维护接口。
+/// </summary>
 
 public class PrintTrailLightup : MonoBehaviour
 {

@@ -1,6 +1,15 @@
-// PlcMotorPanel.cs —— v6：HMI 四按键模拟调试台（写 M600–M603 线圈，复用 PlcHmiBridge 的触控屏逻辑）+ 手动通路测试
-// 原 v3 的「打印启动/暂停/复位」D7100 按钮已从本面板移除；打印相关一律走 HMI 四按键。
-// 仍保留：手动写频率 / 启动 / 停止（M10/M12/D301/D302）——仅供通路测试，和 HMI 同时用会互相抢寄存器。
+// 虚拟 HMI：把面板状态写成真实 PLC 的输入线圈与寄存器（只写不读）。
+// 地址对应（0 基；以 print-head.gxw 梯形图为准）：
+//   M100 → M0：总控 / PID 使能
+//   M10  → Y001（D301）：熔腔搅拌（BevelGear1）
+//   M12  → Y003（D302）：树脂送料（Gear1）
+//   M19  → Y003 的 OR 支路：快速进丝（仍用 D302，绕过 T1，仍受 M18 限制）
+//   M22  → M21：双电机（Y001、Y003 两支路并联使能）
+//   M16  → M17 → T11 → M18：打印中暂停（M18 只门控 Y001/Y003）
+//   M14  → Y002（D303）：纤维料盘（欧拉 z）
+//   M11→Y005、M13→Y006、M15→Y004：方向/使能/辅助位
+//   D301/D302/D303：三轴频率；D4：铜圈/熔腔温度目标；D154：加热棒/树脂预热温度目标
+// 写总开关 hmiWriteEnabled 默认关闭（只读）；Unity 作为 HMI 使用时再勾选，避免覆盖外部 HMI。
 
 using UnityEngine;
 
@@ -8,214 +17,213 @@ public class PlcMotorPanel : MonoBehaviour
 {
     [Header("引用")]
     public PlcLink link;
-    [Tooltip("HMI 四按键的解释器（v4）。不拖会在访问时自动找场景里的 PlcHmiBridge。")]
     public PlcHmiBridge hmi;
+    public PlcThermalSim thermal;
 
-    [Header("手动电机测试（地址 0 基）")]
-    public ushort axis1FreqReg = 301;   // D301
-    public ushort axis2FreqReg = 302;   // D302
-    public ushort axis1StartCoil = 10;  // M10
-    public ushort axis2StartCoil = 12;  // M12
-    public ushort axis1EnableCoil = 11; // M11 → Y005（方向/使能）
-    public ushort axis2EnableCoil = 13; // M13 → Y006
-    public bool alsoDriveEnableBits = false;
+    [Header("HMI → PLC 线圈（M 号，0 基）")]
+    public ushort mainEnableCoil = 100;   // M100 总控/PID 使能
+    public ushort bevelCoil = 10;         // M10 熔腔搅拌
+    public ushort gearFeedCoil = 12;      // M12 树脂送料
+    public ushort fiberSpoolCoil = 14;    // M14 纤维料盘
+    public ushort fastFeedCoil = 19;      // M19 快速进丝
+    public ushort pauseCoil = 16;         // M16 打印中暂停
+    public ushort dualMotorCoil = 22;     // M22 双电机
+    public ushort dir1Coil = 11;          // M11 → Y005
+    public ushort dir2Coil = 13;          // M13 → Y006
+    public ushort aux15Coil = 15;         // M15 → Y004
 
-    [Header("参数")]
-    public int axis1Freq = 300;
-    public int axis2Freq = 300;
-    public int maxFreq = 3000;
-    [Tooltip("勾上才允许发命令")]
-    public bool armed = false;
+    [Header("HMI → PLC 寄存器（D 号）")]
+    public ushort bevelHzReg = 301;       // D301 锥齿轮1 频率
+    public ushort gearHzReg = 302;        // D302 送料齿轮1 频率
+    public ushort spoolHzReg = 303;       // D303 纤维料盘 频率
+    public ushort ringTargetReg = 4;      // D4  铜圈/熔腔 目标温度（0.1°C）
+    public ushort rodTargetReg = 154;     // D154 加热棒/树脂预热 目标温度（0.1°C）
 
-    [Header("连接（停止用，必须与 PlcLink 一致）")]
-    public string host = "192.168.1.18";
-    public int port = 502;
-    public byte unitId = 1;
+    [Header("HMI 状态（写入 PLC，电平保持）")]
+    [Tooltip("M100 总控 / PID 使能（M100→M0）")] public bool mainEnable = false;
+    [Tooltip("M10 熔腔搅拌：BevelGear1（Y001 PLSY D301）")] public bool bevelOn = false;
+    [Tooltip("M12 树脂送料：Gear1（Y003 PLSY D302）")] public bool gearFeedOn = false;
+    [Tooltip("M14 纤维料盘：Y002 PLSY D303；不受 M16/M18 暂停门控")] public bool fiberSpoolOn = false;
+    [Tooltip("M19 快速进丝：Gear1 的 OR 分支（绕过 T1；仍受 M18 限制）；速度用 D302")] public bool fastFeedOn = false;
+    [Tooltip("M16 打印中暂停：经 M17→T11(15s)→M18 节拍门控 Y001/Y003")] public bool paused = false;
+    [Tooltip("M22 双电机：M21=M22，Y001 与 Y003 两支路都并联使能")] public bool dualMotorOn = false;
+    [Tooltip("M11 → Y005（轴1 方向/使能）")] public bool dir1On = false;
+    [Tooltip("M13 → Y006（轴2 方向/使能）")] public bool dir2On = false;
+    [Tooltip("M15 → Y004（轴3 控制位，语义待核）")] public bool aux15On = false;
 
-    [Header("显示")]
+    [Header("HMI 设定值（写入 PLC）")]
+    public int maxHz = 3000;
+    [Range(0, 3000)] public int bevelHz = 300;   // D301
+    [Range(0, 3000)] public int gearHz = 300;    // D302
+    [Range(0, 3000)] public int spoolHz = 300;   // D303
+    [Range(0, 6200)] public int ringTarget = 3200; // D4   (0.1°C；3200=320.0°C)
+    [Range(0, 6100)] public int rodTarget = 3100;  // D154 (0.1°C；3100=310.0°C)
+
+    [Header("选项")]
+    [Tooltip("虚拟 HMI 写总开关：默认 false = 只读监视（Unity 不写 PLC 任何控制位/设定值，独立 HMI 模拟器实验用）。需要 Unity 当 HMI 时在 Inspector 勾选")]
+    public bool hmiWriteEnabled = false;
+    [Tooltip("首次连上 PLC 时把当前 HMI 状态/设定值全部写入。默认 false：避免 Unity Play 把外部 HMI 已设好的 M 位/D 值覆盖为 Unity 面板默认值")]
+    public bool applyOnStart = false;
+    [Tooltip("失能（退出 Play）时把运动类线圈写 0。默认 false：避免 Unity 退出时把外部 HMI 正在使用的 M 位清零")]
+    public bool stopMotionOnDisable = false;
+    [Tooltip("Game 视图 HUD（Inspector 面板才是主 UI）")]
     public bool showHud = true;
 
-    // ---------------- HMI 四按键（写线圈，复用触控屏逻辑） ----------------
+    bool _hasCache = false;
+    bool _wMain, _wBevel, _wFeed, _wSpool, _wFast, _wPause, _wDual, _wDir1, _wDir2, _wAux15;
+    int _wBevelHz, _wGearHz, _wSpoolHz, _wRingTarget, _wRodTarget;
 
-    /// <summary>HMI 逻辑解释器（没拖就自动找）。</summary>
-    public PlcHmiBridge Hmi
+    public PlcHmiBridge Hmi { get { if (hmi == null) hmi = FindObjectOfType<PlcHmiBridge>(); return hmi; } }
+
+    // ---- HMI 读回（只读；供 Inspector / 外部脚本使用） ----
+    /// <summary>PLC 数据是否在线且新鲜（1 s 内）。</summary>
+    public bool PlcFresh { get { return link != null && link.connected && link.IsFresh(1.0f); } }
+    /// <summary>D2 铜圈/熔腔测量（原始 0.1 °C → °C）。</summary>
+    public float CopperTempC { get { return link != null ? link.GetRegisterSigned(2) / 10f : 0f; } }
+    /// <summary>D152 加热棒/树脂预热测量（原始 0.1 °C → °C）。</summary>
+    public float RodTempC { get { return link != null ? link.GetRegisterSigned(152) / 10f : 0f; } }
+    public float CopperTargetC { get { return ringTarget / 10f; } }
+    public float RodTargetC { get { return rodTarget / 10f; } }
+    public short CopperMv { get { return link != null ? link.GetRegisterSigned(100) : (short)0; } }
+    public short RodMv { get { return link != null ? link.GetRegisterSigned(250) : (short)0; } }
+
+    void Start()
     {
-        get
-        {
-            if (hmi == null) hmi = FindObjectOfType<PlcHmiBridge>();
-            return hmi;
-        }
+        if (link == null) link = FindObjectOfType<PlcLink>();
+        if (hmi == null) hmi = FindObjectOfType<PlcHmiBridge>();
+        if (thermal == null) thermal = FindObjectOfType<PlcThermalSim>();
+        if (!applyOnStart) CacheCurrent();
     }
 
-    public ushort HmiFeedCoil { get { PlcHmiBridge h = Hmi; return h != null ? h.feedCoil : (ushort)600; } }
-    public ushort HmiMotionCoil { get { PlcHmiBridge h = Hmi; return h != null ? h.motionCoil : (ushort)601; } }
-    public ushort HmiStopCoil { get { PlcHmiBridge h = Hmi; return h != null ? h.stopCoil : (ushort)602; } }
-    public ushort HmiResetCoil { get { PlcHmiBridge h = Hmi; return h != null ? h.resetCoil : (ushort)603; } }
-
-    public bool HmiFeedOn { get { PlcHmiBridge h = Hmi; return h != null && h.feedOn; } }
-    public bool HmiMotionOn { get { PlcHmiBridge h = Hmi; return h != null && h.motionOn; } }
-    public bool HmiPaused { get { PlcHmiBridge h = Hmi; return h != null && h.paused; } }
-
-    /// <summary>模拟按一下触控屏的「开始送料/停止送料」。写完线圈由 PlcHmiBridge 读取、执行并清零。</summary>
-    public void HmiPressFeed() { PulseHmiCoil(HmiFeedCoil, "开始/停止送料"); }
-    /// <summary>模拟按一下触控屏的「开始运动/停止运动」。</summary>
-    public void HmiPressMotion() { PulseHmiCoil(HmiMotionCoil, "开始/停止运动"); }
-    /// <summary>模拟按一下触控屏的「停止/继续」。</summary>
-    public void HmiPressStop() { PulseHmiCoil(HmiStopCoil, "停止/继续"); }
-    /// <summary>模拟按一下触控屏的「复位」。</summary>
-    public void HmiPressReset() { PulseHmiCoil(HmiResetCoil, "复位"); }
-
-    void PulseHmiCoil(ushort coil, string label)
+    void CacheCurrent()
     {
-        if (link == null) { Debug.LogWarning("[PlcMotorPanel] 没有 PlcLink，HMI 模拟按键未发出"); return; }
-        if (Hmi == null) { Debug.LogWarning("[PlcMotorPanel] 场景里没有 PlcHmiBridge：线圈 " + coil + " 写了也不会被执行"); }
-        link.RequestWriteCoil(coil, true);
-        Debug.Log("[PlcMotorPanel] 模拟 HMI 按键「" + label + "」→ 线圈 " + coil + "=1（随后由 PlcHmiBridge 读取并清 0）");
+        _wMain = mainEnable; _wBevel = bevelOn; _wFeed = gearFeedOn; _wSpool = fiberSpoolOn;
+        _wFast = fastFeedOn; _wPause = paused; _wDual = dualMotorOn;
+        _wDir1 = dir1On; _wDir2 = dir2On; _wAux15 = aux15On;
+        _wBevelHz = bevelHz; _wGearHz = gearHz; _wSpoolHz = spoolHz;
+        _wRingTarget = ringTarget; _wRodTarget = rodTarget;
+        _hasCache = true;
     }
 
-    // ---------------- 快捷键 ----------------
+    static ushort ClampHz(int v, int maxHz) { return (ushort)Mathf.Clamp(v, 0, Mathf.Max(0, Mathf.Min(maxHz, 30000))); }
+    static ushort ClampReg(int v, int max) { return (ushort)Mathf.Clamp(v, 0, Mathf.Max(0, Mathf.Min(max, 32767))); }
+
+    void WriteAll()
+    {
+        if (!hmiWriteEnabled) return;
+        link.RequestWriteCoil(mainEnableCoil, mainEnable);
+        link.RequestWriteCoil(bevelCoil, bevelOn);
+        link.RequestWriteCoil(gearFeedCoil, gearFeedOn);
+        link.RequestWriteCoil(fiberSpoolCoil, fiberSpoolOn);
+        link.RequestWriteCoil(fastFeedCoil, fastFeedOn);
+        link.RequestWriteCoil(pauseCoil, paused);
+        link.RequestWriteCoil(dualMotorCoil, dualMotorOn);
+        link.RequestWriteCoil(dir1Coil, dir1On);
+        link.RequestWriteCoil(dir2Coil, dir2On);
+        link.RequestWriteCoil(aux15Coil, aux15On);
+        link.RequestWrite(bevelHzReg, ClampHz(bevelHz, maxHz));
+        link.RequestWrite(gearHzReg, ClampHz(gearHz, maxHz));
+        link.RequestWrite(spoolHzReg, ClampHz(spoolHz, maxHz));
+        link.RequestWrite(ringTargetReg, ClampReg(ringTarget, 32767));
+        link.RequestWrite(rodTargetReg, ClampReg(rodTarget, 32767));
+        CacheCurrent();
+    }
+
     void Update()
     {
         if (link == null) return;
-        if (Input.GetKeyDown(KeyCode.Alpha1)) WriteFrequencies();
-        if (Input.GetKeyDown(KeyCode.Alpha2)) StartBoth();
-        if (Input.GetKeyDown(KeyCode.Alpha3)) StopBoth();
-        if (Input.GetKeyDown(KeyCode.Alpha4)) HmiPressFeed();
-        if (Input.GetKeyDown(KeyCode.Alpha5)) HmiPressMotion();
-        if (Input.GetKeyDown(KeyCode.Alpha6)) HmiPressStop();
-        if (Input.GetKeyDown(KeyCode.Alpha7)) HmiPressReset();
+        if (!link.connected || link.pollsDone <= 0) return;
+        if (!hmiWriteEnabled) return;
+
+        if (!_hasCache) { WriteAll(); return; }
+
+        // 变化才写（请求进 PlcLink 队列）
+        if (mainEnable != _wMain) { link.RequestWriteCoil(mainEnableCoil, mainEnable); _wMain = mainEnable; }
+        if (bevelOn != _wBevel) { link.RequestWriteCoil(bevelCoil, bevelOn); _wBevel = bevelOn; }
+        if (gearFeedOn != _wFeed) { link.RequestWriteCoil(gearFeedCoil, gearFeedOn); _wFeed = gearFeedOn; }
+        if (fiberSpoolOn != _wSpool) { link.RequestWriteCoil(fiberSpoolCoil, fiberSpoolOn); _wSpool = fiberSpoolOn; }
+        if (fastFeedOn != _wFast) { link.RequestWriteCoil(fastFeedCoil, fastFeedOn); _wFast = fastFeedOn; }
+        if (paused != _wPause) { link.RequestWriteCoil(pauseCoil, paused); _wPause = paused; }
+        if (dualMotorOn != _wDual) { link.RequestWriteCoil(dualMotorCoil, dualMotorOn); _wDual = dualMotorOn; }
+        if (dir1On != _wDir1) { link.RequestWriteCoil(dir1Coil, dir1On); _wDir1 = dir1On; }
+        if (dir2On != _wDir2) { link.RequestWriteCoil(dir2Coil, dir2On); _wDir2 = dir2On; }
+        if (aux15On != _wAux15) { link.RequestWriteCoil(aux15Coil, aux15On); _wAux15 = aux15On; }
+
+        if (bevelHz != _wBevelHz) { link.RequestWrite(bevelHzReg, ClampHz(bevelHz, maxHz)); _wBevelHz = bevelHz; }
+        if (gearHz != _wGearHz) { link.RequestWrite(gearHzReg, ClampHz(gearHz, maxHz)); _wGearHz = gearHz; }
+        if (spoolHz != _wSpoolHz) { link.RequestWrite(spoolHzReg, ClampHz(spoolHz, maxHz)); _wSpoolHz = spoolHz; }
+        if (ringTarget != _wRingTarget) { link.RequestWrite(ringTargetReg, ClampReg(ringTarget, 32767)); _wRingTarget = ringTarget; }
+        if (rodTarget != _wRodTarget) { link.RequestWrite(rodTargetReg, ClampReg(rodTarget, 32767)); _wRodTarget = rodTarget; }
     }
 
-    // ---------------- 手动通路测试（绕过 HMI，直接写频率/启动位） ----------------
+    // ---------------- HMI 按钮动作（Inspector 调用） ----------------
+    public void ToggleMain() { mainEnable = !mainEnable; }
+    public void ToggleBevel() { bevelOn = !bevelOn; }
+    public void ToggleGearFeed() { gearFeedOn = !gearFeedOn; }
+    public void ToggleFiberSpool() { fiberSpoolOn = !fiberSpoolOn; }
+    public void ToggleFastFeed() { fastFeedOn = !fastFeedOn; }
+    public void TogglePaused() { paused = !paused; }
+    public void ToggleDualMotor() { dualMotorOn = !dualMotorOn; }
+    public void ToggleDir1() { dir1On = !dir1On; }
+    public void ToggleDir2() { dir2On = !dir2On; }
+    public void ToggleAux15() { aux15On = !aux15On; }
 
-    [ContextMenu("写频率（D301/D302）")]
-    public void WriteFrequencies()
+    /// <summary>全部停止运动类线圈（保留 M100 总控 / 频率 / 温度设定）。等价于 HMI 的"停止运动"。</summary>
+    public void StopMotion()
     {
-        if (link == null) return;
-        link.RequestWrite(axis1FreqReg, (ushort)Mathf.Clamp(axis1Freq, 0, maxFreq));
-        link.RequestWrite(axis2FreqReg, (ushort)Mathf.Clamp(axis2Freq, 0, maxFreq));
-        Debug.Log("[PlcMotorPanel] 写频率 D" + axis1FreqReg + "=" + axis1Freq + "  D" + axis2FreqReg + "=" + axis2Freq);
+        bevelOn = false; gearFeedOn = false; fiberSpoolOn = false; fastFeedOn = false;
+        paused = false; dualMotorOn = false; dir1On = false; dir2On = false; aux15On = false;
     }
 
-    [ContextMenu("启动（M10/M12 = ON）")]
-    public void StartBoth()
+    /// <summary>急停：运动类全关 + M100 总控关（温度 PID 停）。</summary>
+    public void EmergencyStop()
     {
-        if (!armed)
-        {
-            Debug.LogWarning("[PlcMotorPanel] 未勾选 armed，拒绝启动");
-            return;
-        }
-        if (link == null) return;
-        WriteFrequencies();
-        if (alsoDriveEnableBits)
-        {
-            link.RequestWriteCoil(axis1EnableCoil, true);
-            link.RequestWriteCoil(axis2EnableCoil, true);
-        }
-        link.RequestWriteCoil(axis1StartCoil, true);
-        link.RequestWriteCoil(axis2StartCoil, true);
-        Debug.Log("[PlcMotorPanel] 启动：M" + axis1StartCoil + "=1  M" + axis2StartCoil + "=1");
+        StopMotion();
+        mainEnable = false;
     }
 
-    [ContextMenu("停止")]
-    public void StopBoth()
-    {
-        if (link != null)
-        {
-            link.RequestWrite(axis1FreqReg, 0);
-            link.RequestWrite(axis2FreqReg, 0);
-            link.RequestWriteCoil(axis1StartCoil, false);
-            link.RequestWriteCoil(axis2StartCoil, false);
-        }
-        Debug.Log("[PlcMotorPanel] 停止：频率清零 + 关启动位");
-    }
+    /// <summary>测试用：把状态清空但保留频率/温度设定；下一次 Update 会把全 0 写入（经变化检测）。</summary>
+    [ContextMenu("把运动类/HMI状态清零（不写温度频率）")]
+    public void ClearAllBits() { StopMotion(); mainEnable = false; }
 
-    void OnDisable() { HardStop(); }
-    void OnApplicationQuit() { HardStop(); }
-
-    void HardStop()
+    void OnDisable()
     {
+        if (!stopMotionOnDisable || !hmiWriteEnabled || link == null) return;
+        // 尽力而为：队列写到 PlcLink 后台线程；若正在退出 Play 可能来不及，仅作兜底。
         try
         {
-            using (PlcComms.PlcModbusClient c = new PlcComms.PlcModbusClient(host, port, unitId, 500))
-            {
-                c.Connect();
-                c.WriteSingleRegister(axis1FreqReg, 0);
-                c.WriteSingleRegister(axis2FreqReg, 0);
-                c.WriteSingleCoil(axis1StartCoil, false);
-                c.WriteSingleCoil(axis2StartCoil, false);
-                if (alsoDriveEnableBits)
-                {
-                    c.WriteSingleCoil(axis1EnableCoil, false);
-                    c.WriteSingleCoil(axis2EnableCoil, false);
-                }
-            }
-            Debug.Log("[PlcMotorPanel] HardStop 已执行");
+            link.RequestWriteCoil(bevelCoil, false);
+            link.RequestWriteCoil(gearFeedCoil, false);
+            link.RequestWriteCoil(fiberSpoolCoil, false);
+            link.RequestWriteCoil(fastFeedCoil, false);
+            link.RequestWriteCoil(pauseCoil, false);
+            link.RequestWriteCoil(dualMotorCoil, false);
+            link.RequestWriteCoil(dir1Coil, false);
+            link.RequestWriteCoil(dir2Coil, false);
+            link.RequestWriteCoil(aux15Coil, false);
         }
-        catch (System.Exception e)
-        {
-            Debug.LogWarning("[PlcMotorPanel] HardStop 失败（PLC 或已断线）：" + e.Message);
-        }
+        catch { }
     }
 
-    // ---------------- Game 视图 HUD ----------------
-
+    // ---------------- Game 视图 HUD（简版；Inspector 面板是主 UI） ----------------
     void OnGUI()
     {
         if (!showHud) return;
-        GUILayout.BeginArea(new Rect(360, 10, 420, 420), GUI.skin.box);
-        GUILayout.Label("PLC 控制台  PlcLink v" + PlcLink.PlcLinkVersion + "   [HMI 四按键模拟 + 手动通路测试]");
-        GUILayout.Label("快捷键：1=写频率 2=手动启动 3=手动停止 | 4=送料 5=运动 6=停止/继续 7=复位");
-
-        bool conn = link != null && link.connected;
-        GUILayout.Label(conn ? "● 已连接" : "○ 未连接");
-        if (link != null)
+        GUILayout.BeginArea(new Rect(360, 10, 420, 300), GUI.skin.box);
+        GUILayout.Label("虚拟 HMI（写使能 " + (hmiWriteEnabled ? "ON" : "OFF · 只读") + "）");
+        GUILayout.Label((link != null && link.connected) ? "● PLC 已连接" : "○ PLC 未连接");
+        GUILayout.Label("读回温度：铜圈/熔腔 D2=" + CopperTempC.ToString("F1") + " °C   加热棒/预热 D152=" + RodTempC.ToString("F1") + " °C");
+        GUILayout.Label("读回目标：D4=" + CopperTargetC.ToString("F1") + " °C   D154=" + RodTargetC.ToString("F1") + " °C   MV D100=" + CopperMv + "  D250=" + RodMv);
+        GUILayout.Label("M100 总控=" + B(mainEnable) + "  M10 搅拌=" + B(bevelOn) + "  M12 送料=" + B(gearFeedOn) + "  M14 料盘=" + B(fiberSpoolOn));
+        GUILayout.Label("M19 快进=" + B(fastFeedOn) + "  M16 暂停=" + B(paused) + "  M22 双电机=" + B(dualMotorOn));
+        GUILayout.Label("D301=" + bevelHz + " Hz   D302=" + gearHz + " Hz   D303=" + spoolHz + " Hz");
+        GUILayout.Label("D4 铜圈目标=" + (ringTarget / 10f).ToString("F1") + " °C   D154 加热棒目标=" + (rodTarget / 10f).ToString("F1") + " °C");
+        if (link != null && link.connected)
         {
-            GUILayout.Label("PLC 当前：D" + axis1FreqReg + "=" + link.GetRegister(axis1FreqReg) +
-                            "   D" + axis2FreqReg + "=" + link.GetRegister(axis2FreqReg));
-            GUILayout.Label("D2=" + link.GetRegister(2) + "   D152=" + link.GetRegister(152));
-        }
-
-        GUILayout.Space(4);
-        PlcHmiBridge h = Hmi;
-        if (h == null) GUILayout.Label("⚠ 场景里没有 PlcHmiBridge：HMI 四按键不会生效");
-        GUILayout.Label("HMI 状态：送料=" + (HmiFeedOn ? "ON" : "off") + "  运动=" + (HmiMotionOn ? "ON" : "off") +
-                        "  暂停=" + (HmiPaused ? "是" : "否"));
-        GUILayout.Label("HMI 模拟键（写线圈）：送料 M" + HmiFeedCoil + " / 运动 M" + HmiMotionCoil +
-                        " / 停止 M" + HmiStopCoil + " / 复位 M" + HmiResetCoil);
-
-        GUILayout.Space(6);
-        GUILayout.Label("—— 手动通路测试（绕过 HMI，直接写 D301/D302 + M10/M12）——");
-        armed = GUILayout.Toggle(armed, "armed（勾上才允许手动启动）");
-        GUILayout.Label("⚠ 第一次务必确认驱动器断开/电机空载；HMI 运行时不要用本区按钮");
-
-        GUILayout.BeginHorizontal();
-        GUILayout.Label("轴1 Hz", GUILayout.Width(48));
-        axis1Freq = (int)GUILayout.HorizontalSlider(axis1Freq, 0, maxFreq);
-        GUILayout.Label(axis1Freq.ToString(), GUILayout.Width(48));
-        GUILayout.EndHorizontal();
-
-        GUILayout.BeginHorizontal();
-        GUILayout.Label("轴2 Hz", GUILayout.Width(48));
-        axis2Freq = (int)GUILayout.HorizontalSlider(axis2Freq, 0, maxFreq);
-        GUILayout.Label(axis2Freq.ToString(), GUILayout.Width(48));
-        GUILayout.EndHorizontal();
-
-        GUILayout.BeginHorizontal();
-        if (GUILayout.Button("写频率")) WriteFrequencies();
-        if (GUILayout.Button("启动")) StartBoth();
-        if (GUILayout.Button("停止")) StopBoth();
-        GUILayout.EndHorizontal();
-
-        if (GUILayout.Button("全部停止（频率 0 + 关启动位 + 关使能）"))
-        {
-            StopBoth();
-            if (link != null && alsoDriveEnableBits)
-            {
-                link.RequestWriteCoil(axis1EnableCoil, false);
-                link.RequestWriteCoil(axis2EnableCoil, false);
-            }
+            GUILayout.Label("PLC 读回：M18 暂停门控=" + B(link.GetCoil((ushort)(pauseCoil + 2))) + "   M17=" + B(link.GetCoil((ushort)(pauseCoil + 1))));
         }
         GUILayout.EndArea();
     }
+
+    static string B(bool v) { return v ? "ON" : "off"; }
 }

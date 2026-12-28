@@ -1,0 +1,1350 @@
+{
+ "schema": "amx-mcd-export-v3",
+ "script_version": "v3-2026-12-28",
+ "script_path": "D:\\Users\\stffs\\file\\AMX-DT-PLM\\tools\\nx\\nx_mcd_export.py",
+ "exported_at": "2026-12-28T07:44:53+0800",
+ "work_part": "D:\\Users\\stffs\\file\\AMX-DT-PLM\\cad\\nx-parts\\0复合材料打印机械臂.prt",
+ "part_file": {
+  "path": "D:\\Users\\stffs\\file\\AMX-DT-PLM\\cad\\nx-parts\\0复合材料打印机械臂.prt",
+  "size": 344493,
+  "mtime": "2026-12-28T07:44:21",
+  "sha256": "2724265fea3ebc316f35ba3b93c70e9d5d8d69f09358860de0546b4100175ace"
+ },
+ "script_sha256": "ac8ff2718bb733d2470b98ba0b73add1164b886ae886feab52f56c14fa183ac5",
+ "collections": {
+  "RigidBodies": {
+   "count": 17,
+   "objects": [
+    {
+     "collection": "RigidBodies",
+     "type": "RigidBody",
+     "name": "RB(4)",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "RigidBody[RB(4)]",
+      "LineWidth": "0",
+      "Name": "RB(4)",
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+     }
+    },
+    {
+     "collection": "RigidBodies",
+     "type": "RigidBody",
+     "name": "RB(0)",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "RigidBody[RB(0)]",
+      "LineWidth": "0",
+      "Name": "RB(0)",
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+     }
+    },
+    {
+     "collection": "RigidBodies",
+     "type": "RigidBody",
+     "name": "RB(1)",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "RigidBody[RB(1)]",
+      "LineWidth": "0",
+      "Name": "RB(1)",
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+     }
+    },
+    {
+     "collection": "RigidBodies",
+     "type": "RigidBody",
+     "name": "RB(2)",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "RigidBody[RB(2)]",
+      "LineWidth": "0",
+      "Name": "RB(2)",
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+     }
+    },
+    {
+     "collection": "RigidBodies",
+     "type": "RigidBody",
+     "name": "RB(3)",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "RigidBody[RB(3)]",
+      "LineWidth": "0",
+      "Name": "RB(3)",
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+     }
+    },
+    {
+     "collection": "RigidBodies",
+     "type": "RigidBody",
+     "name": "RB(5)",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "RigidBody[RB(5)]",
+      "LineWidth": "0",
+      "Name": "RB(5)",
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+     }
+    },
+    {
+     "collection": "RigidBodies",
+     "type": "RigidBody",
+     "name": "RB(6)",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "RigidBody[RB(6)]",
+      "LineWidth": "0",
+      "Name": "RB(6)",
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+     }
+    },
+    {
+     "collection": "RigidBodies",
+     "type": "RigidBody",
+     "name": "执行端",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "RigidBody[执行端]",
+      "LineWidth": "0",
+      "Name": "执行端",
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+     }
+    },
+    {
+     "collection": "RigidBodies",
+     "type": "RigidBody",
+     "name": "主动轴齿轮BevelGear1",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "RigidBody[主动轴齿轮BevelGear1]",
+      "LineWidth": "0",
+      "Name": "主动轴齿轮BevelGear1",
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+     }
+    },
+    {
+     "collection": "RigidBodies",
+     "type": "RigidBody",
+     "name": "从动轴齿轮BevelGear2",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "RigidBody[从动轴齿轮BevelGear2]",
+      "LineWidth": "0",
+      "Name": "从动轴齿轮BevelGear2",
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+     }
+    },
+    {
+     "collection": "RigidBodies",
+     "type": "RigidBody",
+     "name": "双螺旋螺杆",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "RigidBody[双螺旋螺杆]",
+      "LineWidth": "0",
+      "Name": "双螺旋螺杆",
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+     }
+    },
+    {
+     "collection": "RigidBodies",
+     "type": "RigidBody",
+     "name": "送料齿轮Gear3",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "RigidBody[送料齿轮Gear3]",
+      "LineWidth": "0",
+      "Name": "送料齿轮Gear3",
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+     }
+    },
+    {
+     "collection": "RigidBodies",
+     "type": "RigidBody",
+     "name": "送料齿轮副Gear4",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "RigidBody[送料齿轮副Gear4]",
+      "LineWidth": "0",
+      "Name": "送料齿轮副Gear4",
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+     }
+    },
+    {
+     "collection": "RigidBodies",
+     "type": "RigidBody",
+     "name": "送料齿轮1Gear2",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "RigidBody[送料齿轮1Gear2]",
+      "LineWidth": "0",
+      "Name": "送料齿轮1Gear2",
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+     }
+    },
+    {
+     "collection": "RigidBodies",
+     "type": "RigidBody",
+     "name": "送料齿轮2Gear1",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "RigidBody[送料齿轮2Gear1]",
+      "LineWidth": "0",
+      "Name": "送料齿轮2Gear1",
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+     }
+    },
+    {
+     "collection": "RigidBodies",
+     "type": "RigidBody",
+     "name": "电机驱动机构装配",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "RigidBody[电机驱动机构装配]",
+      "LineWidth": "0",
+      "Name": "电机驱动机构装配",
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+     }
+    },
+    {
+     "collection": "RigidBodies",
+     "type": "RigidBody",
+     "name": "纤维料盘",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "RigidBody[纤维料盘]",
+      "LineWidth": "0",
+      "Name": "纤维料盘",
+      "Null": "<NXOpen.Mechatronics.RigidBody object at 0x000002A3A28BB0F0>"
+     }
+    }
+   ]
+  },
+  "CollisionBodies": {
+   "count": 9,
+   "objects": [
+    {
+     "collection": "CollisionBodies",
+     "type": "CollisionBody",
+     "name": "Floor",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "CollisionBody[Floor]",
+      "LineWidth": "0",
+      "Name": "Floor",
+      "Null": "<NXOpen.Mechatronics.CollisionBody object at 0x000002A3A27E0F00>"
+     }
+    },
+    {
+     "collection": "CollisionBodies",
+     "type": "CollisionBody",
+     "name": "CB(0)",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "CollisionBody[CB(0)]",
+      "LineWidth": "0",
+      "Name": "CB(0)",
+      "Null": "<NXOpen.Mechatronics.CollisionBody object at 0x000002A3A27E0F00>"
+     }
+    },
+    {
+     "collection": "CollisionBodies",
+     "type": "CollisionBody",
+     "name": "CB(1)",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "CollisionBody[CB(1)]",
+      "LineWidth": "0",
+      "Name": "CB(1)",
+      "Null": "<NXOpen.Mechatronics.CollisionBody object at 0x000002A3A27E0F00>"
+     }
+    },
+    {
+     "collection": "CollisionBodies",
+     "type": "CollisionBody",
+     "name": "CB(2)",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "CollisionBody[CB(2)]",
+      "LineWidth": "0",
+      "Name": "CB(2)",
+      "Null": "<NXOpen.Mechatronics.CollisionBody object at 0x000002A3A27E0F00>"
+     }
+    },
+    {
+     "collection": "CollisionBodies",
+     "type": "CollisionBody",
+     "name": "CB(3)",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "CollisionBody[CB(3)]",
+      "LineWidth": "0",
+      "Name": "CB(3)",
+      "Null": "<NXOpen.Mechatronics.CollisionBody object at 0x000002A3A27E0F00>"
+     }
+    },
+    {
+     "collection": "CollisionBodies",
+     "type": "CollisionBody",
+     "name": "CB(4)",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "CollisionBody[CB(4)]",
+      "LineWidth": "0",
+      "Name": "CB(4)",
+      "Null": "<NXOpen.Mechatronics.CollisionBody object at 0x000002A3A27E0F00>"
+     }
+    },
+    {
+     "collection": "CollisionBodies",
+     "type": "CollisionBody",
+     "name": "CB(5)",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "CollisionBody[CB(5)]",
+      "LineWidth": "0",
+      "Name": "CB(5)",
+      "Null": "<NXOpen.Mechatronics.CollisionBody object at 0x000002A3A27E0F00>"
+     }
+    },
+    {
+     "collection": "CollisionBodies",
+     "type": "CollisionBody",
+     "name": "CB(6)",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "CollisionBody[CB(6)]",
+      "LineWidth": "0",
+      "Name": "CB(6)",
+      "Null": "<NXOpen.Mechatronics.CollisionBody object at 0x000002A3A27E0F00>"
+     }
+    },
+    {
+     "collection": "CollisionBodies",
+     "type": "CollisionBody",
+     "name": "CB(8)",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "CollisionBody[CB(8)]",
+      "LineWidth": "0",
+      "Name": "CB(8)",
+      "Null": "<NXOpen.Mechatronics.CollisionBody object at 0x000002A3A27E0F00>"
+     }
+    }
+   ]
+  },
+  "HingeJoints": {
+   "count": 13,
+   "objects": [
+    {
+     "collection": "HingeJoints",
+     "type": "HingeJoint",
+     "name": "Link1",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "HingeJoint[Link1]",
+      "LineWidth": "0",
+      "Name": "Link1",
+      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>"
+     }
+    },
+    {
+     "collection": "HingeJoints",
+     "type": "HingeJoint",
+     "name": "Link2",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "HingeJoint[Link2]",
+      "LineWidth": "0",
+      "Name": "Link2",
+      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>"
+     }
+    },
+    {
+     "collection": "HingeJoints",
+     "type": "HingeJoint",
+     "name": "Link3",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "HingeJoint[Link3]",
+      "LineWidth": "0",
+      "Name": "Link3",
+      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>"
+     }
+    },
+    {
+     "collection": "HingeJoints",
+     "type": "HingeJoint",
+     "name": "Link4",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "HingeJoint[Link4]",
+      "LineWidth": "0",
+      "Name": "Link4",
+      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>"
+     }
+    },
+    {
+     "collection": "HingeJoints",
+     "type": "HingeJoint",
+     "name": "Link5",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "HingeJoint[Link5]",
+      "LineWidth": "0",
+      "Name": "Link5",
+      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>"
+     }
+    },
+    {
+     "collection": "HingeJoints",
+     "type": "HingeJoint",
+     "name": "Link6",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "HingeJoint[Link6]",
+      "LineWidth": "0",
+      "Name": "Link6",
+      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>"
+     }
+    },
+    {
+     "collection": "HingeJoints",
+     "type": "HingeJoint",
+     "name": "主动轴齿轮BevelGear1铰链副",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "HingeJoint[主动轴齿轮BevelGear1铰链副]",
+      "LineWidth": "0",
+      "Name": "主动轴齿轮BevelGear1铰链副",
+      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>"
+     }
+    },
+    {
+     "collection": "HingeJoints",
+     "type": "HingeJoint",
+     "name": "从动轴齿轮BevelGear2铰链副",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "HingeJoint[从动轴齿轮BevelGear2铰链副]",
+      "LineWidth": "0",
+      "Name": "从动轴齿轮BevelGear2铰链副",
+      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>"
+     }
+    },
+    {
+     "collection": "HingeJoints",
+     "type": "HingeJoint",
+     "name": "送料齿轮2Gear1铰链副",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "HingeJoint[送料齿轮2Gear1铰链副]",
+      "LineWidth": "0",
+      "Name": "送料齿轮2Gear1铰链副",
+      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>"
+     }
+    },
+    {
+     "collection": "HingeJoints",
+     "type": "HingeJoint",
+     "name": "送料齿轮1Gear2铰链副",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "HingeJoint[送料齿轮1Gear2铰链副]",
+      "LineWidth": "0",
+      "Name": "送料齿轮1Gear2铰链副",
+      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>"
+     }
+    },
+    {
+     "collection": "HingeJoints",
+     "type": "HingeJoint",
+     "name": "送料齿轮副Gear4铰链副",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "HingeJoint[送料齿轮副Gear4铰链副]",
+      "LineWidth": "0",
+      "Name": "送料齿轮副Gear4铰链副",
+      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>"
+     }
+    },
+    {
+     "collection": "HingeJoints",
+     "type": "HingeJoint",
+     "name": "送料齿轮Gear3铰链副",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "HingeJoint[送料齿轮Gear3铰链副]",
+      "LineWidth": "0",
+      "Name": "送料齿轮Gear3铰链副",
+      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>"
+     }
+    },
+    {
+     "collection": "HingeJoints",
+     "type": "HingeJoint",
+     "name": "纤维料盘铰链副",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "HingeJoint[纤维料盘铰链副]",
+      "LineWidth": "0",
+      "Name": "纤维料盘铰链副",
+      "Null": "<NXOpen.Mechatronics.HingeJoint object at 0x000002A3A28B9AD0>"
+     }
+    }
+   ]
+  },
+  "SlidingJoints": {
+   "count": 0,
+   "objects": []
+  },
+  "CylindricalJoints": {
+   "count": 0,
+   "objects": []
+  },
+  "AngularLimitJoints": {
+   "count": 0,
+   "objects": []
+  },
+  "LinearLimitJoints": {
+   "count": 0,
+   "objects": []
+  },
+  "FixedJoints": {
+   "count": 4,
+   "objects": [
+    {
+     "collection": "FixedJoints",
+     "type": "FixedJoint",
+     "name": "Link0",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "FixedJoint[Link0]",
+      "LineWidth": "0",
+      "Name": "Link0",
+      "Null": "<NXOpen.Mechatronics.FixedJoint object at 0x000002A3A2877900>"
+     }
+    },
+    {
+     "collection": "FixedJoints",
+     "type": "FixedJoint",
+     "name": "电机驱动机构固定",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "FixedJoint[电机驱动机构固定]",
+      "LineWidth": "0",
+      "Name": "电机驱动机构固定",
+      "Null": "<NXOpen.Mechatronics.FixedJoint object at 0x000002A3A2877900>"
+     }
+    },
+    {
+     "collection": "FixedJoints",
+     "type": "FixedJoint",
+     "name": "执行端固定",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "FixedJoint[执行端固定]",
+      "LineWidth": "0",
+      "Name": "执行端固定",
+      "Null": "<NXOpen.Mechatronics.FixedJoint object at 0x000002A3A2877900>"
+     }
+    },
+    {
+     "collection": "FixedJoints",
+     "type": "FixedJoint",
+     "name": "双螺旋螺杆连接",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "FixedJoint[双螺旋螺杆连接]",
+      "LineWidth": "0",
+      "Name": "双螺旋螺杆连接",
+      "Null": "<NXOpen.Mechatronics.FixedJoint object at 0x000002A3A2877900>"
+     }
+    }
+   ]
+  },
+  "BallJoints": {
+   "count": 0,
+   "objects": []
+  },
+  "ScrewJoints": {
+   "count": 0,
+   "objects": []
+  },
+  "RackPinions": {
+   "count": 0,
+   "objects": []
+  },
+  "PlanarJoints": {
+   "count": 0,
+   "objects": []
+  },
+  "PointOnCurveJoints": {
+   "count": 0,
+   "objects": []
+  },
+  "CurveOnCurveJoints": {
+   "count": 0,
+   "objects": []
+  },
+  "PathConstraintJoints": {
+   "count": 0,
+   "objects": []
+  },
+  "SpeedControls": {
+   "count": 3,
+   "objects": [
+    {
+     "collection": "SpeedControls",
+     "type": "SpeedControl",
+     "name": "SPD_DRIVE",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "SpeedControl[SPD_DRIVE]",
+      "LineWidth": "0",
+      "Name": "SPD_DRIVE",
+      "Null": "<NXOpen.Mechatronics.SpeedControl object at 0x000002A3A28B9860>"
+     }
+    },
+    {
+     "collection": "SpeedControls",
+     "type": "SpeedControl",
+     "name": "SPD_FEED",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "SpeedControl[SPD_FEED]",
+      "LineWidth": "0",
+      "Name": "SPD_FEED",
+      "Null": "<NXOpen.Mechatronics.SpeedControl object at 0x000002A3A28B9860>"
+     }
+    },
+    {
+     "collection": "SpeedControls",
+     "type": "SpeedControl",
+     "name": "SPD_SPOOL",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "SpeedControl[SPD_SPOOL]",
+      "LineWidth": "0",
+      "Name": "SPD_SPOOL",
+      "Null": "<NXOpen.Mechatronics.SpeedControl object at 0x000002A3A28B9860>"
+     }
+    }
+   ]
+  },
+  "PositionControls": {
+   "count": 6,
+   "objects": [
+    {
+     "collection": "PositionControls",
+     "type": "PositionControl",
+     "name": "POS_J1",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "PositionControl[POS_J1]",
+      "LineWidth": "0",
+      "Name": "POS_J1",
+      "Null": "<NXOpen.Mechatronics.PositionControl object at 0x000002A3A282BA20>"
+     }
+    },
+    {
+     "collection": "PositionControls",
+     "type": "PositionControl",
+     "name": "POS_J2",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "PositionControl[POS_J2]",
+      "LineWidth": "0",
+      "Name": "POS_J2",
+      "Null": "<NXOpen.Mechatronics.PositionControl object at 0x000002A3A282BA20>"
+     }
+    },
+    {
+     "collection": "PositionControls",
+     "type": "PositionControl",
+     "name": "POS_J3",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "PositionControl[POS_J3]",
+      "LineWidth": "0",
+      "Name": "POS_J3",
+      "Null": "<NXOpen.Mechatronics.PositionControl object at 0x000002A3A282BA20>"
+     }
+    },
+    {
+     "collection": "PositionControls",
+     "type": "PositionControl",
+     "name": "POS_J4",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "PositionControl[POS_J4]",
+      "LineWidth": "0",
+      "Name": "POS_J4",
+      "Null": "<NXOpen.Mechatronics.PositionControl object at 0x000002A3A282BA20>"
+     }
+    },
+    {
+     "collection": "PositionControls",
+     "type": "PositionControl",
+     "name": "POS_J5",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "PositionControl[POS_J5]",
+      "LineWidth": "0",
+      "Name": "POS_J5",
+      "Null": "<NXOpen.Mechatronics.PositionControl object at 0x000002A3A282BA20>"
+     }
+    },
+    {
+     "collection": "PositionControls",
+     "type": "PositionControl",
+     "name": "POS_J6",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "PositionControl[POS_J6]",
+      "LineWidth": "0",
+      "Name": "POS_J6",
+      "Null": "<NXOpen.Mechatronics.PositionControl object at 0x000002A3A282BA20>"
+     }
+    }
+   ]
+  },
+  "PositionSensors": {
+   "count": 0,
+   "objects": []
+  },
+  "VelocitySensors": {
+   "count": 0,
+   "objects": []
+  },
+  "DistanceSensors": {
+   "count": 0,
+   "objects": []
+  },
+  "CollisionSensors": {
+   "count": 0,
+   "objects": []
+  },
+  "Accelerometers": {
+   "count": 0,
+   "objects": []
+  },
+  "Inclinometers": {
+   "count": 0,
+   "objects": []
+  },
+  "ForceTorqueControls": {
+   "count": 0,
+   "objects": []
+  },
+  "Gears": {
+   "count": 4,
+   "objects": [
+    {
+     "collection": "Gears",
+     "type": "Gear",
+     "name": "熔腔齿轮组",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "Gear[熔腔齿轮组]",
+      "LineWidth": "0",
+      "Name": "熔腔齿轮组",
+      "Null": "<NXOpen.Mechatronics.Gear object at 0x000002A3A28B9E90>"
+     }
+    },
+    {
+     "collection": "Gears",
+     "type": "Gear",
+     "name": "Gear(1)",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "Gear[Gear(1)]",
+      "LineWidth": "0",
+      "Name": "Gear(1)",
+      "Null": "<NXOpen.Mechatronics.Gear object at 0x000002A3A28B9E90>"
+     }
+    },
+    {
+     "collection": "Gears",
+     "type": "Gear",
+     "name": "Gear(2)",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "Gear[Gear(2)]",
+      "LineWidth": "0",
+      "Name": "Gear(2)",
+      "Null": "<NXOpen.Mechatronics.Gear object at 0x000002A3A28B9E90>"
+     }
+    },
+    {
+     "collection": "Gears",
+     "type": "Gear",
+     "name": "Gear(3)",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "Gear[Gear(3)]",
+      "LineWidth": "0",
+      "Name": "Gear(3)",
+      "Null": "<NXOpen.Mechatronics.Gear object at 0x000002A3A28B9E90>"
+     }
+    }
+   ]
+  },
+  "SpringDampers": {
+   "count": 0,
+   "objects": []
+  },
+  "Signals": {
+   "count": 13,
+   "objects": [
+    {
+     "collection": "Signals",
+     "type": "Signal",
+     "name": "plc_hz_drive",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "Signal[plc_hz_drive]",
+      "Name": "plc_hz_drive",
+      "Null": "<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>"
+     }
+    },
+    {
+     "collection": "Signals",
+     "type": "Signal",
+     "name": "plc_hz_feed",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "Signal[plc_hz_feed]",
+      "Name": "plc_hz_feed",
+      "Null": "<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>"
+     }
+    },
+    {
+     "collection": "Signals",
+     "type": "Signal",
+     "name": "plc_m10",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "Signal[plc_m10]",
+      "Name": "plc_m10",
+      "Null": "<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>"
+     }
+    },
+    {
+     "collection": "Signals",
+     "type": "Signal",
+     "name": "plc_m12",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "Signal[plc_m12]",
+      "Name": "plc_m12",
+      "Null": "<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>"
+     }
+    },
+    {
+     "collection": "Signals",
+     "type": "Signal",
+     "name": "plc_m14",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "Signal[plc_m14]",
+      "Name": "plc_m14",
+      "Null": "<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>"
+     }
+    },
+    {
+     "collection": "Signals",
+     "type": "Signal",
+     "name": "plc_m16",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "Signal[plc_m16]",
+      "Name": "plc_m16",
+      "Null": "<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>"
+     }
+    },
+    {
+     "collection": "Signals",
+     "type": "Signal",
+     "name": "plc_m18",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "Signal[plc_m18]",
+      "Name": "plc_m18",
+      "Null": "<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>"
+     }
+    },
+    {
+     "collection": "Signals",
+     "type": "Signal",
+     "name": "plc_m19",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "Signal[plc_m19]",
+      "Name": "plc_m19",
+      "Null": "<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>"
+     }
+    },
+    {
+     "collection": "Signals",
+     "type": "Signal",
+     "name": "plc_m22",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "Signal[plc_m22]",
+      "Name": "plc_m22",
+      "Null": "<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>"
+     }
+    },
+    {
+     "collection": "Signals",
+     "type": "Signal",
+     "name": "plc_hz_spool",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "Signal[plc_hz_spool]",
+      "Name": "plc_hz_spool",
+      "Null": "<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>"
+     }
+    },
+    {
+     "collection": "Signals",
+     "type": "Signal",
+     "name": "btn_motion",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "Signal[btn_motion]",
+      "Name": "btn_motion",
+      "Null": "<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>"
+     }
+    },
+    {
+     "collection": "Signals",
+     "type": "Signal",
+     "name": "btn_stop",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "Signal[btn_stop]",
+      "Name": "btn_stop",
+      "Null": "<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>"
+     }
+    },
+    {
+     "collection": "Signals",
+     "type": "Signal",
+     "name": "btn_reset",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "Signal[btn_reset]",
+      "Name": "btn_reset",
+      "Null": "<NXOpen.Mechatronics.Signal object at 0x000002A3A2875650>"
+     }
+    }
+   ]
+  },
+  "SignalConnections": {
+   "count": 0,
+   "objects": []
+  },
+  "SignalMappingConnections": {
+   "count": 10,
+   "objects": [
+    {
+     "collection": "SignalMappingConnections",
+     "type": "SignalMappingConnection",
+     "name": "Global_plc_hz_drive_plc_hz_drive",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "SignalMappingConnection[Global_plc_hz_drive_plc_hz_drive]",
+      "LineWidth": "0",
+      "Name": "Global_plc_hz_drive_plc_hz_drive",
+      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>"
+     }
+    },
+    {
+     "collection": "SignalMappingConnections",
+     "type": "SignalMappingConnection",
+     "name": "Global_plc_hz_feed_plc_hz_feed",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "SignalMappingConnection[Global_plc_hz_feed_plc_hz_feed]",
+      "LineWidth": "0",
+      "Name": "Global_plc_hz_feed_plc_hz_feed",
+      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>"
+     }
+    },
+    {
+     "collection": "SignalMappingConnections",
+     "type": "SignalMappingConnection",
+     "name": "Global_plc_m10_plc_m10",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "SignalMappingConnection[Global_plc_m10_plc_m10]",
+      "LineWidth": "0",
+      "Name": "Global_plc_m10_plc_m10",
+      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>"
+     }
+    },
+    {
+     "collection": "SignalMappingConnections",
+     "type": "SignalMappingConnection",
+     "name": "Global_plc_m12_plc_m12",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "SignalMappingConnection[Global_plc_m12_plc_m12]",
+      "LineWidth": "0",
+      "Name": "Global_plc_m12_plc_m12",
+      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>"
+     }
+    },
+    {
+     "collection": "SignalMappingConnections",
+     "type": "SignalMappingConnection",
+     "name": "Global_plc_m14_plc_m14",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "SignalMappingConnection[Global_plc_m14_plc_m14]",
+      "LineWidth": "0",
+      "Name": "Global_plc_m14_plc_m14",
+      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>"
+     }
+    },
+    {
+     "collection": "SignalMappingConnections",
+     "type": "SignalMappingConnection",
+     "name": "Global_plc_m16_plc_m16",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "SignalMappingConnection[Global_plc_m16_plc_m16]",
+      "LineWidth": "0",
+      "Name": "Global_plc_m16_plc_m16",
+      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>"
+     }
+    },
+    {
+     "collection": "SignalMappingConnections",
+     "type": "SignalMappingConnection",
+     "name": "Global_plc_m18_plc_m18",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "SignalMappingConnection[Global_plc_m18_plc_m18]",
+      "LineWidth": "0",
+      "Name": "Global_plc_m18_plc_m18",
+      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>"
+     }
+    },
+    {
+     "collection": "SignalMappingConnections",
+     "type": "SignalMappingConnection",
+     "name": "Global_plc_m19_plc_m19",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "SignalMappingConnection[Global_plc_m19_plc_m19]",
+      "LineWidth": "0",
+      "Name": "Global_plc_m19_plc_m19",
+      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>"
+     }
+    },
+    {
+     "collection": "SignalMappingConnections",
+     "type": "SignalMappingConnection",
+     "name": "Global_plc_m22_plc_m22",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "SignalMappingConnection[Global_plc_m22_plc_m22]",
+      "LineWidth": "0",
+      "Name": "Global_plc_m22_plc_m22",
+      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>"
+     }
+    },
+    {
+     "collection": "SignalMappingConnections",
+     "type": "SignalMappingConnection",
+     "name": "Global_plc_hz_spool_plc_hz_spool",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "SignalMappingConnection[Global_plc_hz_spool_plc_hz_spool]",
+      "LineWidth": "0",
+      "Name": "Global_plc_hz_spool_plc_hz_spool",
+      "Null": "<NXOpen.Mechatronics.SignalMappingConnection object at 0x000002A3A2874270>"
+     }
+    }
+   ]
+  },
+  "SignalAdapters": {
+   "count": 0,
+   "objects": []
+  },
+  "ExternalConnections": {
+   "count": 0,
+   "objects": []
+  },
+  "ExternalSignalConfigurations": {
+   "count": 1,
+   "objects": [
+    {
+     "collection": "ExternalSignalConfigurations",
+     "type": "ExternalSignalConfigurationObject",
+     "name": "",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "ExternalSignalConfigurationObject[]",
+      "Null": "<NXOpen.Mechatronics.ExternalSignalConfigurationObject object at 0x000002A3A28298F0>"
+     }
+    }
+   ]
+  },
+  "SHMSignalConnections": {
+   "count": 0,
+   "objects": []
+  },
+  "MCDSignalServerConfigurations": {
+   "count": 0,
+   "objects": []
+  },
+  "RuntimeBehaviors": {
+   "count": 1,
+   "objects": [
+    {
+     "collection": "RuntimeBehaviors",
+     "type": "RuntimeBehavior",
+     "name": "RuntimeCode(1)",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "RuntimeBehavior[RuntimeCode(1)]",
+      "Name": "RuntimeCode(1)",
+      "Null": "<NXOpen.Mechatronics.RuntimeBehavior object at 0x000002A3A2828360>"
+     }
+    }
+   ]
+  },
+  "RuntimeButtons": {
+   "count": 0,
+   "objects": []
+  },
+  "RuntimeFormulas": {
+   "count": 0,
+   "objects": []
+  },
+  "RuntimeNCs": {
+   "count": 0,
+   "objects": []
+  },
+  "MotionProfiles": {
+   "count": 0,
+   "objects": []
+  },
+  "Cams": {
+   "count": 0,
+   "objects": []
+  },
+  "TransportSurfaces": {
+   "count": 0,
+   "objects": []
+  },
+  "ReadWriteDevices": {
+   "count": 0,
+   "objects": []
+  },
+  "SymbolTables": {
+   "count": 1,
+   "objects": [
+    {
+     "collection": "SymbolTables",
+     "type": "SymbolTable",
+     "name": "SymbolTable(1)",
+     "external_signal_name": "",
+     "display_name": "",
+     "props": {
+      "JournalIdentifier": "SymbolTable[SymbolTable(1)]",
+      "Name": "SymbolTable(1)",
+      "Null": "<NXOpen.Mechatronics.SymbolTable object at 0x000002A3A282A550>"
+     }
+    }
+   ]
+  },
+  "TagForms": {
+   "count": 0,
+   "objects": []
+  },
+  "TagTables": {
+   "count": 0,
+   "objects": []
+  },
+  "Tracers": {
+   "count": 0,
+   "objects": []
+  },
+  "VirtualAxis": {
+   "count": 0,
+   "objects": []
+  },
+  "Measures": {
+   "count": 79,
+   "objects": []
+  },
+  "Observers": {
+   "count": 0,
+   "objects": []
+  },
+  "LimitSwitchs": {
+   "count": 0,
+   "objects": []
+  },
+  "GenericSensors": {
+   "count": 0,
+   "objects": []
+  }
+ },
+ "contract": {
+  "required_signals_plc_missing": [],
+  "expected_local_signals_missing": [],
+  "optional_spool_present": [
+   "SPD_SPOOL",
+   "plc_hz_spool"
+  ],
+  "obsolete_signals_present": [],
+  "required_position_controls_missing": [],
+  "required_speed_controls_missing": [],
+  "signals_all": [
+   "btn_motion",
+   "btn_reset",
+   "btn_stop",
+   "plc_hz_drive",
+   "plc_hz_feed",
+   "plc_hz_spool",
+   "plc_m10",
+   "plc_m12",
+   "plc_m14",
+   "plc_m16",
+   "plc_m18",
+   "plc_m19",
+   "plc_m22"
+  ],
+  "mapping_connections": [
+   "Global_plc_hz_drive_plc_hz_drive",
+   "Global_plc_hz_feed_plc_hz_feed",
+   "Global_plc_hz_spool_plc_hz_spool",
+   "Global_plc_m10_plc_m10",
+   "Global_plc_m12_plc_m12",
+   "Global_plc_m14_plc_m14",
+   "Global_plc_m16_plc_m16",
+   "Global_plc_m18_plc_m18",
+   "Global_plc_m19_plc_m19",
+   "Global_plc_m22_plc_m22"
+  ],
+  "runtime_behaviors": [
+   "RuntimeCode(1)"
+  ],
+  "collision_bodies": [
+   "CB(0)",
+   "CB(1)",
+   "CB(2)",
+   "CB(3)",
+   "CB(4)",
+   "CB(5)",
+   "CB(6)",
+   "CB(8)",
+   "Floor"
+  ],
+  "collision_sensors": [],
+  "sensor_collections_counts": {
+   "PositionSensors": 0,
+   "VelocitySensors": 0,
+   "DistanceSensors": 0,
+   "CollisionSensors": 0,
+   "AngularLimitJoints": 0,
+   "LinearLimitJoints": 0
+  }
+ },
+ "runtime_source": {
+  "extracted": true,
+  "chars": 23156,
+  "file": "runtime_behavior_source.cs.txt"
+ },
+ "errors": [],
+ "warnings": [],
+ "signals_csv_ok": true
+}

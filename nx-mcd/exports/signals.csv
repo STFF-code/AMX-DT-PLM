@@ -1,7 +1,11 @@
 ﻿Name,Source,Target,External,Server Name
-Global_btn_feed_btn_feed,线圈通道.btn_feed,btn_feed,ModbusTCP_0
-Global_btn_motion_btn_motion,线圈通道.btn_motion,btn_motion,ModbusTCP_0
-Global_btn_stop_btn_stop,线圈通道.btn_stop,btn_stop,ModbusTCP_0
-Global_btn_reset_btn_reset,线圈通道.btn_reset,btn_reset,ModbusTCP_0
 Global_plc_hz_drive_plc_hz_drive,保持寄存器通道.plc_hz_drive,plc_hz_drive,ModbusTCP_0
 Global_plc_hz_feed_plc_hz_feed,保持寄存器通道.plc_hz_feed,plc_hz_feed,ModbusTCP_0
+Global_plc_m10_plc_m10,线圈通道.plc_m10,plc_m10,ModbusTCP_0
+Global_plc_m12_plc_m12,线圈通道.plc_m12,plc_m12,ModbusTCP_0
+Global_plc_m14_plc_m14,线圈通道.plc_m14,plc_m14,ModbusTCP_0
+Global_plc_m16_plc_m16,线圈通道.plc_m16,plc_m16,ModbusTCP_0
+Global_plc_m18_plc_m18,线圈通道.plc_m18,plc_m18,ModbusTCP_0
+Global_plc_m19_plc_m19,线圈通道.plc_m19,plc_m19,ModbusTCP_0
+Global_plc_m22_plc_m22,线圈通道.plc_m22,plc_m22,ModbusTCP_0
+Global_plc_hz_spool_plc_hz_spool,保持寄存器通道.plc_hz_spool,plc_hz_spool,ModbusTCP_0

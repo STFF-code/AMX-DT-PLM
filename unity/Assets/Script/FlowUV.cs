@@ -1,31 +1,23 @@
-using System.Reflection;
 using UnityEngine;
 
+/// <summary>
+/// 通过材质 UV 偏移表现丝束/树脂流动。流动速度 = gearSpeed × feedRatio × unitToMeter（米/秒）。
+/// 优先用 MaterialPropertyBlock，避免实例化共享材质。
+/// </summary>
 [RequireComponent(typeof(MeshRenderer))]
-[DefaultExecutionOrder(110)]   // 在 FiberTubeMesh(+100) 之后
+[DefaultExecutionOrder(110)]
 public class FlowUV : MonoBehaviour
 {
-    [Header("速度来源")]
-   
-    public MonoBehaviour speedSource;
- 
+    [Header("速度")]
     public float gearSpeed = 10f;
-
-   
     public float feedRatio = 85f / 22f;
-   
     public float unitToMeter = 0.001f;
 
     [Header("渲染目标")]
-  
     public Renderer target;
-   
     public float uvTileLength = 0.02f;
-   
     public float flowSign = -1f;
-   
     public string textureProperty = "_BaseMap";
-    
     public bool useMPB = true;
 
     [Header("程序化条纹")]
@@ -41,10 +33,7 @@ public class FlowUV : MonoBehaviour
     MaterialPropertyBlock _mpb;
     Material _matInstance;
     Texture2D _tex;
-    Vector4 _st = new Vector4(1f, 1f, 0f, 0f);
     float _offsetX;
-    FieldInfo _gearField;
-    bool _gearFieldSearched;
     int _logFrame;
 
     void Awake()
@@ -54,16 +43,10 @@ public class FlowUV : MonoBehaviour
         _mpb = new MaterialPropertyBlock();
     }
 
-    void Start()
-    {
-        Debug.Log(string.Format("[Flow] Start 目标={0} 贴图={1} MPB={2} 送丝系数={3:F3} 单位换算={4}",
-            _r != null ? _r.name : "无", generateStripeTexture ? "程序化条纹" : "用材质自带", useMPB, feedRatio, unitToMeter), this);
-    }
-
     void LateUpdate()
     {
-        float gs = ReadGearSpeed();
-        float metersPerSec = gs * feedRatio * unitToMeter;     
+        float gs = gearSpeed;
+        float metersPerSec = gs * feedRatio * unitToMeter;
         _offsetX += flowSign * (metersPerSec * Time.deltaTime) / Mathf.Max(1e-4f, uvTileLength);
 
         Apply();
@@ -71,52 +54,33 @@ public class FlowUV : MonoBehaviour
         if (logSpeed && Time.frameCount - _logFrame > 60)
         {
             _logFrame = Time.frameCount;
-            Debug.Log(string.Format("[Flow] GearSpeed={0:F2} → 送丝={1:F2} mm/s，UV偏移={2:F2}", gs, gs * feedRatio, _offsetX), this);
+            Debug.Log(string.Format("[FlowUV] 转速={0:F2} → 送丝={1:F2} mm/s，UV 偏移={2:F2}", gs, gs * feedRatio, _offsetX), this);
         }
     }
 
     void Apply()
     {
         if (_r == null) return;
-        _st = new Vector4(1f, 1f, _offsetX, 0f);
+        var st = new Vector4(1f, 1f, _offsetX, 0f);
 
         if (useMPB)
         {
             _r.GetPropertyBlock(_mpb);
-            _mpb.SetVector(textureProperty + "_ST", _st);
+            _mpb.SetVector(textureProperty + "_ST", st);
             if (_tex != null) _mpb.SetTexture(textureProperty, _tex);
             _r.SetPropertyBlock(_mpb);
         }
         else
         {
-            // 注意：这条路径会创建材质实例
             if (_matInstance == null) _matInstance = _r.material;
             if (_tex != null) _matInstance.SetTexture(textureProperty, _tex);
-            _matInstance.SetVector(textureProperty + "_ST", _st);
+            _matInstance.SetVector(textureProperty + "_ST", st);
         }
     }
 
-    float ReadGearSpeed()
-    {
-        if (speedSource != null)
-        {
-            if (!_gearFieldSearched)
-            {
-                _gearFieldSearched = true;
-                _gearField = speedSource.GetType().GetField("GearSpeed", BindingFlags.Public | BindingFlags.Instance);
-                if (_gearField == null)
-                    Debug.LogWarning("[Flow] speedSource 上找不到 public float GearSpeed，改用脚本里的 gearSpeed。", this);
-            }
-            if (_gearField != null && _gearField.FieldType == typeof(float))
-                return (float)_gearField.GetValue(speedSource);
-        }
-        return gearSpeed;
-    }
+    /// <summary>设置转速（单位与 feedRatio/unitToMeter 匹配）。</summary>
+    public void SetGearSpeed(float v) { gearSpeed = v; }
 
-    /// <summary>外部（数据源 / 手动）直接设转速。</summary>
-    public void SetGearSpeed(float v) { gearSpeed = v; speedSource = null; }
-
-    /// <summary>重置 UV 偏移。</summary>
     public void ResetOffset() { _offsetX = 0f; Apply(); }
 
     Texture2D BuildStripeTexture(int stripes)
@@ -135,7 +99,7 @@ public class FlowUV : MonoBehaviour
                 if (stripes > 0)
                 {
                     float u = (float)x / w;
-                    float s = Mathf.Abs(Mathf.Sin(u * Mathf.PI * stripes));   // 0..1 的明暗带
+                    float s = Mathf.Abs(Mathf.Sin(u * Mathf.PI * stripes));
                     v = Mathf.Lerp(stripeBrightness * (1f - stripeContrast), stripeBrightness, Mathf.Pow(s, 1.5f));
                 }
                 byte b = (byte)(Mathf.Clamp01(v) * 255f);
@@ -147,4 +111,3 @@ public class FlowUV : MonoBehaviour
         return t;
     }
 }
-
