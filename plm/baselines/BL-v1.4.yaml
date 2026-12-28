@@ -1,0 +1,127 @@
+# BL-v1.4 —— 基线清单（由 tools/plm/plm.ps1 baseline 生成）
+tag: "rel/v1.4"
+generated_at: "2026-12-29 00:34"
+commit: "0788acc"
+previous_tag: "rel/v1.3"
+note: "阶段一收尾：P5–P9 同步（新 PLC 程序 / MCD v3 / HMI 文档 / 全资产指纹）"
+parts:
+  - { id: "ASM-001", name: "00喷头加机械臂总成", type: "assembly", rev: "A01", status: "draft", number: 1, "sw_sha256": "5a55cd30b0a69ee66192a8bb8d3aec83129d6186a80007039b0d3fa4d15a1810", "nx_sha256": "ea540bbff4ded072a3045eec5f125ec6f40db1ec6a97338c1f6250be8862ca63" }
+  - { id: "ASM-002", name: "电机驱动机构装配", type: "assembly", rev: "A01", status: "draft", number: 1, "sw_sha256": "7c0a52b081ce5a4150edc316b72a1d9fd7bbfc621afd9cdd8afbb7df590417da", "nx_sha256": "da4f89bd5fa2efb4d8953f3cee4256c44df9b51f2fa35db6b924695db0f9ccba" }
+  - { id: "ASM-003", name: "执行端含滚轮版", type: "assembly", rev: "A01", status: "draft", number: 1, "sw_sha256": "084c3e3c266483c48b2f01e215c6fc40929f0f576815be2bfba053155aa659d7", "nx_sha256": "2c022af4876c975a697bb7589b0ec1f6a53b8ad8a88db7f75a57c76b4f24f80f" }
+  - { id: "ASM-004", name: "库卡机械臂", type: "assembly", rev: "A01", status: "draft", number: 1, "sw_sha256": "8a5a40923ff1a1a1c2c0ffe2c9ed8788f36cddecfb1e0909652a7e29446afc6e" }
+  - { id: "EXE-001", name: "滚轮", type: "mbdpart", rev: "A01", status: "draft", number: 1, "sw_sha256": "21a587e7cd7e1cf87a2de04da1ae2eb2ed9373991e796840b21b06178a5972dc", "sw_mbd_sha256": "d09d03c9fa00d7169d683e7e9915afdb2991ecf9713eb5a2122e2dc044f12294", "nx_sha256": "891c468a74dcba930955dbfe34513b326e7c8d50fa3f603b7a780324499b9055" }
+  - { id: "EXE-002", name: "双螺旋加压送料螺杆改造", type: "mbdpart", rev: "A01", status: "draft", number: 1, "sw_sha256": "c88369f9d2a486bcd10114c6ac0d05b5fcabbf71d49c222c1337178ab9117b71", "sw_mbd_sha256": "997a3a1c8ff6b74504eb6d184cfffefcdad7294ab9da94e0bc1a66ac9af7c0be", "nx_sha256": "982b2a4e088549f062366b8dd08581fa01259b8ea51cb187ccee6b492b875c62" }
+  - { id: "EXE-003", name: "锥齿轮", type: "mbdpart", rev: "A01", status: "draft", number: 2, "sw_sha256": "3784421e701e5213c9aecdb1c247b0c08b51301d13e05edb3720d49cfd73a514", "sw_mbd_sha256": "c0032ac2095be2d953f5c3c51620ac0ad468b9a30fb5b5a6fc7515ef86866246", "nx_sha256": "53f7dcd490b9f9211ebdaae0d0957163a7edbad63b1f17660c8827bb9ae2bc3c" }
+  - { id: "EXE-101", name: "10mm隔热柱", type: "part", rev: "A01", status: "draft", number: 4, "sw_sha256": "7229bf0d9e874a8aeb49c0dd5f57aadfd264c7d02517d25847ff782f59a39160", "nx_sha256": "e44882d1223f92a884db73ae719ae19e9d3d6a54746ac16372d3ae61c7e50097" }
+  - { id: "EXE-102", name: "8mm隔热黄铜", type: "part", rev: "A01", status: "draft", number: 4, "sw_sha256": "b8d902a936375c8206eb1dfa89ec2dd7ed2c448a66a2199df8402a937f46366a", "nx_sha256": "2a47e5ed7cbed06dd8d452093f5d8099500c1e435b37847a34338765ab8f8b47" }
+  - { id: "EXE-103", name: "磁吸纤维头钩", type: "part", rev: "A01", status: "draft", number: 2, "sw_sha256": "6268e986ac99d9ac52dc5ac5695170f22fe336e6f23906a9a0009b6190f98089", "nx_sha256": "2e71433ae4eb5b07074961a41193ef6366811d8ca52cc598201e5733f64f422e" }
+  - { id: "EXE-104", name: "盖板", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "ab4d69ec47d7ceec3d48f64bbf825a9807c9db8656e8a95ce2271f2dfb9e4a81", "nx_sha256": "584dafbde9edfec772176f27f54faba22b071fdcd9750b3c5b3f8405feda3440" }
+  - { id: "EXE-105", name: "盖板10.31", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "c047ca10421d8c957a7e23d09dcdf02aafc7b6aa7d3d54601b6f4cee3d6bf6c0", "nx_sha256": "27f51885dc4b8d151befad9d7ca8fbf1d77afbbd743d7337ea6b529dd8d27a1f" }
+  - { id: "EXE-106", name: "滚轮安装板弹簧底座", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "1fa4f8c6765e4a55269c3533afddbca77f01109f8a99f51ef9bfda81d4d8d3b4", "nx_sha256": "160756030d5836be756cefb861d38664e32216efc7a87975e87a1b29610e85a4" }
+  - { id: "EXE-107", name: "滚轮安装板支架", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "ed88b163c4d66c8bb214ff16d4935f1fecf137db07d0153197ea1f498b19096f", "nx_sha256": "3ff3d992fdf3841550c6c446231186a93ffa2927fb806ccf11310fee93b017fc" }
+  - { id: "EXE-108", name: "滚轮弹簧", type: "part", rev: "A01", status: "draft", number: 2, "sw_sha256": "1d1e84d9838d8f94c433affea53d54a7b0ced486f39132aaf0483e6bdcaf4592", "nx_sha256": "0066cfee866d77375e9ae754bd06847e626ea9135169eb99756e6cced9efbfc5" }
+  - { id: "EXE-109", name: "滚轮束线架改2", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "661d15836cb679d9f98c8f790f531fa6f1557b2af509ef6ae0a6badef056189e", "nx_sha256": "948385b2a48256f45ae49d5c68b9bd4195c48b16eddbcd5797fb137568e23e29" }
+  - { id: "EXE-110", name: "加热块", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "b5e38ac50eefb5f76ca135f48cb2bac9d0023bc061ca97cd7e7027643cef7413", "nx_sha256": "a2c9dbbae0e187884db5441a56c13912e8c742828eeaf27a1b86229acacb6f21" }
+  - { id: "EXE-111", name: "加热铜圈", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "c1f5430817801d88a513b3f0860c68ac2581403a322abd2ba3b434ad6ee4f2ff", "nx_sha256": "c293296a1108445b4121c1c4611c47b6328042375107cd1bd74ba2bb304ee970" }
+  - { id: "EXE-112", name: "连接法兰10.28", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "26f045f012b073a07be33ccc31291ce2b4c9aa4412fa533c423b6ac38aa08dbd", "nx_sha256": "a36789f616fb5096df455ba4755b7531d413316bd391c5abf48fb7553a113e0d" }
+  - { id: "EXE-113", name: "喷头封箱固定板", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "431a7cb513baa806fd255b4357b80482da6130d1f4d4055194269ba6829af0c7", "nx_sha256": "15e767d9027299c1b2ee865cd71e1541f755bd65eaf4154c60fd1057fdde1271" }
+  - { id: "EXE-114", name: "喷头封箱固定板对称", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "4512b2c166fdbe19484a685ffe7514d7eceea0e7fb0071a8ee897966b4237942", "nx_sha256": "74c33819a6699a76c16b48e00487dbf358fd75571ab9f50691b15eeb21079ba8" }
+  - { id: "EXE-115", name: "喷头改造（无溢流阀）", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "e2db8568b7df88019ce277e15cf03167b49c03cda825fc6add222c7c6b85f96c", "nx_sha256": "e0d7ae29edd6ed7775d2a9ed613df62b316e35d2b4b0030d220a7257c6f4660b" }
+  - { id: "EXE-116", name: "束线滚子", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "f9536b4d13b26ec7e3d2ccb715945f15ce29e2cc48f20dbd5a4563366ed8a324", "nx_sha256": "84616da3f3c6888be4637dc0ca496d9a3c834882c7d89f459b7b4600ae883028" }
+  - { id: "EXE-117", name: "送料1", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "e4e4473e3b7e8ca54bdb1f51b90a3fa91d595186ebbe7eeb3e6b9cc7a62164f1", "nx_sha256": "72e165d8ae4f5c6d7421d1ca1f5c9f53c4e1196211ab9e0df3d17be5f85fb5c8" }
+  - { id: "EXE-118", name: "通用件-钢喷嘴", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "62559d8f5c4db8cb04768e4ccd0c44bb45f08cd3485c62447f95ad1360dab190", "nx_sha256": "857942b9316a63e0befb30630b31b69a3c628a581cf6c1c6a519fcf0fd1ef873" }
+  - { id: "EXE-119", name: "外壳后", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "b020a4a0b15de21d121b92e1c57d48b4c7b232a8672cc042016edb7a6165a041", "nx_sha256": "8d7a773dd6fe49aac00ab82fd21a08bf84507e5e47fd9c13f5322ca342bcb4c8" }
+  - { id: "EXE-120", name: "右侧挤出机连接板", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "9eca249373a746d9f8aaa63d624f02b828a99a286b97bc37fce20f9d83dcf132", "nx_sha256": "3244847ce24be45c0763783b1c94d18c45d55030d3f6d84b2a09842d1de4cec3" }
+  - { id: "EXE-121", name: "左侧挤出机连接板", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "9a9eccf4d6e92f64253b4a87942ff683fd54f5f13dcb03dcc8d265657717569c", "nx_sha256": "2d0f6bbcb748f0e642f09673d2da917568c5abbc135095cef9175d30969841a0" }
+  - { id: "EXE-122", name: "L型连接件", type: "part", rev: "A01", status: "draft", number: 6, "sw_sha256": "ea8ccb669aaab47dc1cbf5091d20c7413f05abf6080027f7f409fd950d367256", "nx_sha256": "c1e946d1b327bdf98b58ad23e0dfcc94f5859616901f3fc792bf2424f8a1e7fe" }
+  - { id: "EXE-123", name: "2.5cm风扇", type: "part", rev: "A01", status: "draft", number: 2, "sw_sha256": "7ad963abf239069aa244757a170992b1975ff554d93c03620214e9cac9aea275", "nx_sha256": "5a68b189b6fdb5a15294dab618cc12c8d7cc555dedbc995c1a5db4bee256038c" }
+  - { id: "EXE-124", name: "2.5cm风扇外壳", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "26cf396c334927e37ae54100fd56fceea19a0d4bf4e38b00072dad85ed60b21d", "nx_sha256": "456084cfe0a7a32b1ed8f6e7f71434c102aa7de1ad37bebd23a9512688ee0826" }
+  - { id: "EXE-125", name: "36电机散热片", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "fb517a51acf59d29c67fea8200d0d40ecb56898d2e8cee62300395ddae8047b2", "nx_sha256": "f10ef88dd575e36ab6673ad26dd5508fddae412959e3af4c721afd27a3cefeea" }
+  - { id: "EXE-126", name: "3cm风扇", type: "part", rev: "A01", status: "draft", number: 2, "sw_sha256": "51f77e97bf05c618c1cf3e6b94630c4948ef0b0fa2657960adb6bdbfb5b3181c", "nx_sha256": "c02b229f6cd7a7547741551b3b5403510701197160092af59c0fb3af24500c17" }
+  - { id: "EXE-127", name: "3cm风扇外壳", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "e29be51d77e8c4ef150b1925b84680358f688debffba723c702d12247d23fb18", "nx_sha256": "818bf14490abdec201c078228f5feee06ead0a7e3f66e7396a481ac562539b2f" }
+  - { id: "EXE-128", name: "标准件-GB╱T 292-2007[锁口内圈型角接触球轴承[B70000C]B706 C]", type: "part", rev: "A01", status: "draft", number: 1, "nx_sha256": "18e4bd3382a293fe39dd4770a2e37a243cf487b96c87dbfc6c07733c451388ec" }
+  - { id: "EXE-129", name: "电机伸长轴", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "d0b0e8c34ecf481a1b360380522ae060a162d84bb3a544943f841ab83b4d148f", "nx_sha256": "8f30471a39491bc7738f58201f43fdf93b8825c9e2547f92fabb81680a6f51fc" }
+  - { id: "EXE-130", name: "风扇支架右", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "82fe3d45c7cc2daff05f4ddeefbbf9197ffcd5e00a6f3b73b183fb98b6f0c083", "nx_sha256": "95c978a9eae14a7707a4c47f0eea4eda5691a5f9ebf0948ca8c9a77f7b32919b" }
+  - { id: "EXE-131", name: "风扇支架左", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "880b4f616a3fdbcb9e04b2e36f1bcd7a60eeae28655298d2d9316143cf912db4", "nx_sha256": "59349b16727b435a12187b437a4837bb39ae858af38a00b6c80215e9b76493f6" }
+  - { id: "EXE-132", name: "鼓风机", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "d0b50307ca9b22979c34a10c1ef69ad42c9ea4d0bfb4b7c13fd0820b5ef10800", "nx_sha256": "9612a6e3458658bc85cb8ae2fe1ba105cc46f960607233bec43c13ad43905449" }
+  - { id: "EXE-133", name: "鼓风机支架改", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "7289bdf2eb1ff939a275b29d4a76ab32044af7ed9f6eb32a03efa267f73efb74", "nx_sha256": "f03ec342322c4680b1642f57f5dffaaa705d61536b294fd1831daaf2e555a0a2" }
+  - { id: "EXE-134", name: "加热棒", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "cbe17d9fcccd88c5a9278511a71a4540e68d10d87c080d6220257eb429f56e6a", "nx_sha256": "70a2e13e03fd0420d92fb8064c9fe4ec6b8e243100c4fb07b6dd0e032fc9ef6f" }
+  - { id: "EXE-135", name: "进树脂喉管", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "44ba391bfbf7ea986e5d4987396ca4eca48d818ffece7d7ad684bd5879b153f8", "nx_sha256": "15b7a761974d0daedd64efe8f716ae43ce4d0269697e0ae7b2fc03f63e02f28c" }
+  - { id: "EXE-136", name: "聚风口1", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "8cd7736752f0f23fd23671cf218daa0224623ff1de8d19a9a6098f5ca196655d", "nx_sha256": "eac4c4f5b41504d71c08af0b974b8cb46310168fafc0aae0f278fcaa209a6883" }
+  - { id: "EXE-137", name: "联轴器", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "5088444fb439bdddd5fdf34841873a34c9e9b6513fdcf8b96095157332fe52f5", "nx_sha256": "d2f6ad4e5e456e0f27b8d301eb98e015d67c6a34c5d5e0a2e549a796fb47b464" }
+  - { id: "EXE-138", name: "镍喉管", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "ef2ab322e3a2ea0feba64f7f595f91011edf69816ed673a8d10fbc1ef3f45c88", "nx_sha256": "96ce6cc38f1584be47558f291861380ef717b7b835bc4d26b6c858b0c8638edf" }
+  - { id: "EXE-139", name: "软管1", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "352bb7485b12af0d0872d7e6ae1327eec98ac3d346013a252fc3b0e117aafa92", "nx_sha256": "f45f1fbe44609327e2c0c093c251651babde594c616d6cf4b3b89c3aca63ee33" }
+  - { id: "EXE-140", name: "散热器", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "692c2fb3eecd0806305a96d4682f959e4749b2ca441a26eda8349162ddad5db7", "nx_sha256": "3a79fa46da187440c285ab6df9fd4a8386c957f7f875a415dca4117271895c43" }
+  - { id: "EXE-141", name: "橡胶套", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "de6c60361a7e203f63e8e483b4dd9b249eec031dde6013938dd187c2cfbf612d", "nx_sha256": "b9ed402dce912283b0a2fcba141a8cc400d5b4ae3ed465f5d966f4acf249b527" }
+  - { id: "FSU-001", name: "内槽连接1", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "ebf960f30a64ca3e651aaa41dc35833d0480ab7376f087a19f093e637897ba9f", "nx_sha256": "4dbd3bb9c08f22cd60caf18f2493f5cf3c2c7327e0d72eb327f6b724b968792c" }
+  - { id: "FSU-002", name: "纤维料盘", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "7cd793deba83e4a79bb0ae54b65f1619342227ec7dd474943eb8da822f616f16", "nx_sha256": "eb8b7442a8947467fbada3213f69734e33789c595103bb806da89f9713b35f29" }
+  - { id: "FSU-003", name: "轴承外套1", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "91c888e14d98b6e21f042b3fe4be8514f2c1fbf97991cb49b7ce729bbb68bdb3", "nx_sha256": "96b2d236d114f4d8d5f948a50d8c4b1364187047a4f4fce35038fbd6c4b85834" }
+  - { id: "FSU-004", name: "angular contact ball bearings gb", type: "part", rev: "A01", status: "draft", number: 1, "nx_sha256": "c50cc5491fba06ee38178b8169e1c82e6ea048b4e078adb9aaf8a21a2ec6ffe9" }
+  - { id: "FSU-005", name: "连续纤维料盘罩1", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "ed02aeee59aa0dd4c0acac8971ab22387d6bc992672da1bd8548f4c433c53b6e", "nx_sha256": "51468d5d6113a4cc57c470e069c12cb8a78339153d116addb518f63a7f6871ef" }
+  - { id: "FSU-006", name: "电机驱动部件1", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "816f64d4cc80d38e204b3d7d54bef616c7c513e7eab0f5b4dd1f2004728d1fc3", "nx_sha256": "d250546a8424e516bf36ea05470c21850072ed7273d60e485c9795f716e3fa87" }
+  - { id: "FSU-007", name: "驱动电机底座", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "bb271cee0cf4a2ab063504dcf5b777d8fdecdd6c69e49d538329784e25b6ecb1", "nx_sha256": "b5487ef46c91dfd59beffbd601a0b0bdd19dd98a1fa935fcedfdfc93ea52e5d4" }
+  - { id: "LIN-001", name: "机械臂第一段", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "aae8896183a28d2aa2fcbf5dd73996fe5b3ebd9e3049688025d650ca773a26d7", "nx_sha256": "c60121c51bc122a05deac8a985e106047f894f0e9760bae711ad3e8890e7f3c3" }
+  - { id: "LIN-002", name: "机械臂第二段", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "094b3f880b7fdb988f0ec860f56f6a99eec2e4ba8de4798d45815e5caf367ec5", "nx_sha256": "75a94c7445de33cd9d39e542210be975a8cb22bc6f617781ee93fc53d07a2436" }
+  - { id: "LIN-003", name: "机械臂第三段", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "ef1d528203f9eec7f3b55d80439eaf343e1e00969756bfaa0eabc14f5734f525", "nx_sha256": "a897e90424f5dc2548d7c874f00e2c821f37044cdf7e2ffe2e350cfb7a25a184" }
+  - { id: "LIN-004", name: "机械臂第四段", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "f031a64dcc4ced086ce9f371b3a710c0e2d6ecaa60d1442ecdce7eafef2cfdd4", "nx_sha256": "eb174286570e5c991df737a93400ddad2b1987ec28a91c4bc55839550004be21" }
+  - { id: "LIN-005", name: "机械臂第五段", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "50d116452eda5547e1f418bc968c1c23e2782c6e40d10aa070edccd4a28089ff", "nx_sha256": "7b1cd2833d39febb7e482d5aa768c53f1ed2503faa640108d1e484a460b22b90" }
+  - { id: "LIN-006", name: "机械臂第六段", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "a22daa69c8a7bf83dbf0e22daf8fd9e87d3282755c92b8e2a5304957e5a8ed01", "nx_sha256": "403621e0e7d49022faf8abc7ed8f0df033a52f0324132573e9e14e5a3ca44974" }
+  - { id: "LIN-007", name: "机械臂第七段", type: "part", rev: "A01", status: "draft", number: 1, "sw_sha256": "ffb48521051dabff6d30fd4c50868b54786bc7c40bd2612fe8b203f888c87f16", "nx_sha256": "ea6d2c8b002c4d35094dc603a51279729ebbfcbd33c39e4d40ccbbc80a3c0aee" }
+  - { id: "REU-001", name: "螺杆电机42×50", type: "part", rev: "A01", status: "draft", number: 2, "sw_sha256": "22f3e7d9d1eb0479cafb4a5fb3baaa044fc22d13044310b26cd442604577b05f", "nx_sha256": "990a235cdea45fc1a3bccffd7e82aabd48472f4f1b3319fa200bfb8c4cc4bd33" }
+assets_fingerprint:
+  note: "P9 起：全资产指纹（除零件模型 sha256 外，另冻结 PLC/HMI/MCD/Unity/print-pipeline/信号表/治理表/PLM 工具）"
+  count: 54
+  - { path: "cad/nx-parts/0复合材料打印机械臂.prt", sha256: "ea540bbff4ded072a3045eec5f125ec6f40db1ec6a97338c1f6250be8862ca63" }
+  - { path: "hmi/HMI工程/AMX_HMI_MotorPanel_RS485_COM3.exhmi", sha256: "344e02973d36fb73faa55cee89bd6517cdefb13b176a9d158026d597e9e0c513" }
+  - { path: "hmi/HMI工程/AMX_HMI_MotorPanel_RS485_COM3.hmi", sha256: "7a0c7f246ed5c68bd359e70ec853d496ac7f49298e5a528702169eac58faf3f1" }
+  - { path: "hmi/HMI工程/AMX_HMI_MotorPanel_TCP.exhmi", sha256: "133d98b3f54106a9735b7485760cda5c2b7a49441a54733ea7d5569318e8e765" }
+  - { path: "hmi/HMI工程/AMX_HMI_MotorPanel_TCP.hmi", sha256: "606470d1f738b89f4bd186c5d745a68a49244466d2254c7aece9c712052f3bb2" }
+  - { path: "nx-mcd/exports/manifest.json", sha256: "827d50ea67e2d4d4e550841100e6aaf70d68f93f3d7bfb45bec8e92f6a0d2004" }
+  - { path: "nx-mcd/exports/mcd_objects.csv", sha256: "50f420efd0264a0fab60645b97cc2f56ccc51664d4f9d947aa30f5e102133208" }
+  - { path: "nx-mcd/exports/mcd_objects.txt", sha256: "f53913f81dd57dfb67cd749b839515bf0d04884723176a5bfe7ec5ae4a0bd032" }
+  - { path: "nx-mcd/exports/mcd_properties.json", sha256: "5afcda7bdbbb2e18042afbf8cd2741de78275bb0a06c25d8fc8e56e0ff199349" }
+  - { path: "nx-mcd/exports/runtime_behavior_source.cs.txt", sha256: "e903bafb16a24e1bc9a9e586f9713a8090e283da7efb773030cc26301d43e4d3" }
+  - { path: "nx-mcd/exports/signals.csv", sha256: "8d8e85f2a01ee6847c208de2cb9ef78ca36c8133ddf22574a162daca226a6a86" }
+  - { path: "nx-mcd/NxTrajectoryBehavior.cs", sha256: "ed4c62bd0b4a6e5947f9745bdb8daa1232b048d31531add373ddaf91ab127b25" }
+  - { path: "plc/PLC_code.txt", sha256: "2ec1dbc9fa7a63d3e67ee58473a87dbb73f8a07deea8864acb7e22e09536d6bb" }
+  - { path: "plc/print-head.gxw", sha256: "239202c86474b5cd98d451018a5e1115e2863edc109681508b919cbf9c9b6e75" }
+  - { path: "plm/assets.yml", sha256: "395ff46f5f490ef94aabad40bb794dfa6f3d64835e916a6338a74ae4af446ac1" }
+  - { path: "plm/data_lineage.md", sha256: "cbf0d3a9f63f6f54f8fc7c3f839f056a1ed73f026b8c40fd00931b1fe897de49" }
+  - { path: "plm/requirements.csv", sha256: "1f4cb7b2e1c5b767eecb136d167be1516c13c6b94aae383f665187b01c8ab857" }
+  - { path: "signals/README.md", sha256: "12dd75121594ad683c3d7c35522c9813e263404efd03e20f25b743b085192b06" }
+  - { path: "signals/signal_map.csv", sha256: "2a25e009f21ed7c8552f6d27da60d958c216551d7852fcd4c4b6a33a4aa4c0c1" }
+  - { path: "tools/plm/plm_index.mjs", sha256: "7d8850067748a1c7533b686d355d21f6cff112dc866b77a141a7490826ae14de" }
+  - { path: "tools/plm/plm_query.mjs", sha256: "ea4e23df5173495871c175468ecdc0e2b16e10e7f06892b8248f923f3a5f0c02" }
+  - { path: "tools/plm/plm.bat", sha256: "54d49019a60c73f6a171ba7f9f0b558db40f29bdf80dc740f5db39953d628e18" }
+  - { path: "tools/plm/plm.ps1", sha256: "ab19afaf13b1585d23ae3a3f653aa3630a71e03a9600ec327790c4ed320ae5c3" }
+  - { path: "tools/plm/yamlkit.mjs", sha256: "73d95d03135167fa3d840c2669943d2fdb9b410ad92a0329845150dcc470d66a" }
+  - { path: "tools/print-pipeline/ik/add_extrude.py", sha256: "5b0b44f5d228578368c9c835976f2e6e42a18b3687c09d9c39405818487fef3c" }
+  - { path: "tools/print-pipeline/ik/src2csv.py", sha256: "32c51ef057dc7cbfc6b05c4fac28a02536d6faee420b0b24fbf04c666d18baff" }
+  - { path: "tools/print-pipeline/README.md", sha256: "1c89a8871c4c1cf7f5d748e546ba8faa62af56a4b349ef168df38c9c605a55c9" }
+  - { path: "tools/print-pipeline/run.bat", sha256: "c59d78c6eecad8de8fd86e1c523b2326a316074977c686a2ce8d1082dbb10e20" }
+  - { path: "tools/print-pipeline/run.ps1", sha256: "2dc709b03166e2e99554cdbdac5976a9e9343e844774eec0df547cd2694b882f" }
+  - { path: "tools/print-pipeline/slice/infill.py", sha256: "d2cff17e3a8fb401630d2ca259396a8796874adb63bc769d7d7fee375bb2c7c5" }
+  - { path: "tools/print-pipeline/slice/render_slices.py", sha256: "ed6bae2922a4b51cea14cfc33fe082424934b91acf660cfa83acb5f233b66817" }
+  - { path: "tools/print-pipeline/slice/stl_advise.py", sha256: "fd1317b88ae68002b213cfa8d59f064445a9b65846435f1f07f258b4771711c6" }
+  - { path: "tools/print-pipeline/slice/stl2src.py", sha256: "1778ed6a661ea079ae552c4a095bd018af7a37c3d0c2e9ed82db6ceccc4d4d9e" }
+  - { path: "tools/print-pipeline/slice/supports.py", sha256: "9fcdac06660b32fc3151343da6abdb5f90d157977658d786409152f9b3ddc17b" }
+  - { path: "tools/print-pipeline/ui/config_server.py", sha256: "8726855e6722166e21891a75fb66326a003c55e44e39ba0022c5b3817cd23ebc" }
+  - { path: "tools/print-pipeline/ui/index.html", sha256: "c73f67b45279307e632d84097fffb913d115f58caa932509bf1ff4971750d581" }
+  - { path: "unity/Assets/Script/FiberPathRenderer.cs", sha256: "89e5a9c18d5b241b2b8358928e228687013bf45f3ba7b91e4efb8a4f8489cc18" }
+  - { path: "unity/Assets/Script/FiberTubeMesh.cs", sha256: "fd2d6b72344e39db869c264b4b7388f253e0dff89cc9ae5b88d9a69ad3efd884" }
+  - { path: "unity/Assets/Script/FilePathAttribute.cs", sha256: "6afa7e0c7126b56c17009e6ed64c11ba2439debb0b53235727eae9c6851e6e83" }
+  - { path: "unity/Assets/Script/FlowUV.cs", sha256: "1a22e5422bc482856a7a63d5d1b0d56502f7412f8bfe9d430b98a5bafb4a0979" }
+  - { path: "unity/Assets/Script/NozzleSpray.cs", sha256: "419b1e9ff355c01020f14853049cc32535330afcf28c519f8655746b56084871" }
+  - { path: "unity/Assets/Script/PlcLink/Editor/PlcMotorPanelEditor.cs", sha256: "7565d9246b2acf4f4a2d0876f6fc665dc87fead5192adb67c3495ad2eecf75cc" }
+  - { path: "unity/Assets/Script/PlcLink/PlcBevelDriver.cs", sha256: "2127294fd244ed4b16b92521416994eab034cfacbd46b7125fc95a7bffdc7c56" }
+  - { path: "unity/Assets/Script/PlcLink/PlcHmiBridge.cs", sha256: "9eb0b563d930203fcd5fc589d8fc2141a19864ce6d1aedc9dbac72eecbaf8a48" }
+  - { path: "unity/Assets/Script/PlcLink/PlcLink.cs", sha256: "86daf752f4684b0e84e1203e0f17560d8cb5f892b0f3463011c4b307d15e2ab6" }
+  - { path: "unity/Assets/Script/PlcLink/PlcModbusClient.cs", sha256: "b40a0201baabb2962da12f4bcb9b296d67a5e995e7e12b8b5743fd18d8949504" }
+  - { path: "unity/Assets/Script/PlcLink/PlcMotorPanel.cs", sha256: "73aa5158976a5fc20238e00f0020ec4eb2d416c4ebb8dcc9a5152f87784794c3" }
+  - { path: "unity/Assets/Script/PlcLink/PlcThermalSim.cs", sha256: "cf8b8c053b188b1a59fd945bf1395a67a3c6f9982f814d394b97134e464749c8" }
+  - { path: "unity/Assets/Script/PrintTrailLightup.cs", sha256: "872bd18c4b904aa12a36d09da37d1d3c4c54e1a5d7f123a61fa14b909cd0bbab" }
+  - { path: "unity/Assets/Script/ResinTubeMesh.cs", sha256: "d614637f36f710ddd8d0e558dce5a90233ee16d0a338a171efacb8f17085009a" }
+  - { path: "unity/Assets/Script/RobotArmController.cs", sha256: "69827eea0a5df4967a8a66eb78c87e2168f3f8ef739ea04ad0f6838b9fa232fb" }
+  - { path: "unity/Assets/Script/TrajectoryPlayer.cs", sha256: "22ac957807dcc16019087c1150390936c1cbe8e148e8c2dbfffb4c9365482bc5" }
+  - { path: "unity/Assets/Script/TubeMeshBuilder.cs", sha256: "6b817bbdcbd81166c030a925021aa33412b1105472cb0fa8fa37b183531a8639" }
+  - { path: "unity/Assets/twinModel-roboticArm.unity", sha256: "fa4ec3ad643f839545071ddc6257b19a15b0529a7bc69c62131fe2e8b3bdd6eb" }
