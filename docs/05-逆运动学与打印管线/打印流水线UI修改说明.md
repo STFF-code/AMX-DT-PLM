@@ -1,7 +1,7 @@
 # print-pipeline 摆位界面 UI 优化说明
 
 - 日期：2026-12-08
-- 运行文件：`D:\Users\stffs\file\复合材料打印机械臂数据仓库PLM\tools\print-pipeline\ui\index.html`
+- 运行文件：`D:\Users\stffs\file\AMX-DT-PLM\tools\print-pipeline\ui\index.html`
 - 约束：纯本地单页；无 CDN / 外部字体 / 新依赖；不改 `config_server.py` 接口与 `config.json` 字段。
 
 ## 一、改动的动机

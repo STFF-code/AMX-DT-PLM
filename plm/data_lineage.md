@@ -10,7 +10,7 @@
 ```
 MBD 模型（mbd/EXE-001~003，几何/公差/材料）
       ↓ 设计依据
-工艺参数：tools/print-pipeline/output/config/<零件>.config.json（layer_height…）
+工艺参数：process/01-打印工艺/打印链默认参数.md；可复用参数在 tools/print-pipeline/profiles.json（界面“参数配置”）。切片临时配置落 %TEMP%\print-pipeline-<guid>\ 并在切片后删除，不再使用 output/config/<零件>.config.json
            └→ tools/print-pipeline 生成轨迹 traj_*.csv
       ↓ 轨迹 × PLC 频率
 NX MCD（cad/nx-parts/0复合材料打印机械臂.prt：17 刚体/13 铰链/3 速度控制/6 位置控制/4 齿轮/13 信号；2026-12-28 导出）

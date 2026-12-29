@@ -15,7 +15,7 @@
 | `03-NX-MCD/碰撞体修复_20261228/` | `验收_新增碰撞体清单.csv`、`验收_重载只读检查.txt`、`创建执行端碰撞体_NXOpen.py` | `PTC模式-20261228-碰撞体选中排查` |
 | `03-NX-MCD/仿真诊断日志_20261226/` | NX Runtime Behavior 的 `diag.txt / diag_step.txt / diag_stop.txt / diag_plc.txt`（Level 1 跑通、24383 步 / 243.83 s 那次） | `C:\Users\stffs\nx_hil\`（NX 运行时写的诊断） |
 | `04-Unity/线条锯齿_20261127/` | 复现图 3 张（fig1_holes / fig2_winding / fig3_repro）+ `FiberTubeMesh-winding-fix.patch` | `标准模式-20261127-Unity线条锯齿诊断` |
-| `05-逆解与打印管线/stl转src实验产出/` | 切片/轨迹校验图 5 张：`割面_原样.png`、`割面_翻面.png`、`校验图_连接板.png`、`校验图_B0.png`、`校验图_C0.png` | `标准模式-20261201-机械臂逆运动学轨迹CSV` |
+| `05-逆解与打印管线/` | 切片/轨迹校验图 5 张：`割面_原样.png`、`割面_翻面.png`、`校验图_连接板.png`、`校验图_B0.png`、`校验图_C0.png`；索引见 `experiments/05-逆解与打印管线/README.md` | `标准模式-20261201-机械臂逆运动学轨迹CSV` |
 
 ## 命名规范（新实验照此）
 

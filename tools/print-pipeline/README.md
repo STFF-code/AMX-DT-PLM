@@ -115,7 +115,7 @@ output/
 | `honeycomb` | 蜂窝 | 省料；细分支会留给周长环 |
 
 `zigzag` 已验证与旧实现**逐点偏差 0.000e+00**，所以默认不改变既有输出。
-实测（120 组参数）孔洞误覆盖 0、覆盖率 95~100%；bio 件上 honeycomb 单独填充 84.6%（加周长环 98.8%）。
+实测：`zigzag` 与旧实现 `raster_fill` 在 3 个数据集 × 15 组角度/边距参数（45 组）上逐点偏差 `0.000e+00`；孔内误覆盖 0、误覆盖面积 `0.000 mm²`；三个测试层的填充覆盖率为 94.5%~100%（bio 件 `honeycomb` 因细分支交由周长环，单独填充 84.6%、加周长环 98.8%）。
 
 ## 插件：树状支撑 `supports.py`
 
@@ -182,4 +182,3 @@ $py = 'C:\Users\stffs\.dsh\dsh-runtimes\primary-runtime\dependencies\python\pyth
 | `ik/add_extrude.py` | 给历史 CSV 补 extrude 列 |
 | `output/` | 产物（`src\`、`csv\`、`nx_traj\nx_traj.csv`）；不含按零件的配置 |
 | `profiles.json` | 界面「参数配置」保存的跨零件工艺参数（首次保存时生成；不含摆位） |
-| `_archive/` | 历史备份（旧补丁备份、旧版 .before_plugins 等）；不参与运行 |

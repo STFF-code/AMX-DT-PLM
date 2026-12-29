@@ -1,3 +1,5 @@
+> **版本横幅（2026-12-29）**：本文主体为 HMI 工程 v1 时期（2026-12-28 05:16）的实现记录，含 M11/M13/M15 控件与“21 个控件”等 v1 表述。v2（2026-12-28 19:40/19:48 保存/编译）已从 HMI 界面删除 M11/M13/M15 并重新编排；现行控件集合与权威说明见 `hmi/README.md`，信号口径见 `signals/signal_map.csv`。本文保留原文作历史记录，不作为现行交付依据。
+
 > **注（2026-12-28 整理）**：本文写于 HMI 工程建立时。文中提到的 Unity 侧 PlcPrintBridge（D7100~D7105 打印命令协议）与 PlcMotorPanel v7 的状态已被同日稍后的 Unity 重构取代：PlcPrintBridge 已删除；PlcMotorPanel 的写总开关 hmiWriteEnabled 默认 alse（只读），Unity 默认不再写 PLC。HMI 控件地址、协议与实验结论仍有效；以 hmi/README.md 与 signals/signal_map.csv 为准。
 
 # AMX SmartManager Pro 实现方案与纯 PC 实验指南（AMX-DT-PLM / Unity 虚拟 HMI 迁移）

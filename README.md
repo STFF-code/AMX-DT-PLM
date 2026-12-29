@@ -2,7 +2,7 @@
 
 > 原位浸渍加压共混连续碳纤维复合材料成形装备的**数字孪生 + PLM 数据库**：
 > 一份 YAML 主数据（63 件）→ 自动派生 BOM / 索引库 / 看板；一次变更一条 `CHG` 记录 + 一个基线 tag；PLC、MCD、Unity、打印链的参数在 `signals/signal_map.csv` 里三方对得上。
-> 更新：2026-12-29（封版 `rel/v1.4`：63 件 + `assets_fingerprint` 全资产指纹；校正 PLC 温控参数、Unity 温度回写口径、59 条信号表、MCD v3、基线 v1.4）。远端 `https://github.com/STFF-code/AMX-DT-PLM.git`（私有）。
+> 更新：2026-12-29（封版 `rel/v1.4`：63 件 + `assets_fingerprint` 全资产指纹；校正 PLC 温控参数、Unity 温度回写口径、59 条信号表、MCD v3、基线 v1.4）。远端 `https://github.com/STFF-code/AMX-DT-PLM.git`（私有）。 另：2026-12-29 二次文档校正——HMI v2 解绑同步（signals/plc/assets/requirements/hmi README）、RS485 寄存器“手册已核、实机未验”口径、MBD 入库工作件与文档状态索引、轨迹管线文档校订注记；不改基线/标签。
 
 ---
 
@@ -12,7 +12,7 @@
 |---|---|
 | 有哪些零件、多少件、谁装在谁下面 | **`plm/parts/<ID>.yml`**（63 份，唯一手写真源）→ `pwsh -File tools\plm\plm.ps1 bom` 或看板 `plm/generated/kanban.html` |
 | 整机 BOM 树、单件用量、复用件 | `ASM-001` 递归：`plm.ps1 bom`；导出 `plm/generated/bom.csv` / `bom_flat.csv` |
-| 三个关键件（MBD 标注成品） | `mbd/EXE-001_滚轮.SLDPRT`、`mbd/EXE-002_双螺旋加压送料螺杆改造.SLDPRT`、`mbd/EXE-003_锥齿轮.SLDPRT`；说明见 `docs/*mbd.md` |
+| 三个关键件（MBD 入库工作件，draft 待签核） | `mbd/EXE-001_滚轮.SLDPRT`、`mbd/EXE-002_双螺旋加压送料螺杆改造.SLDPRT`、`mbd/EXE-003_锥齿轮.SLDPRT`；说明见 `mbd/README.md`、`docs/01-MBD标注/README.md` |
 | NX 机电概念（MCD）对象与信号 | `nx-mcd/README.md` + `nx-mcd/exports/`（`mcd_objects.csv/.txt`、`signals.csv`）；真值在 `cad/nx-parts/0复合材料打印机械臂.prt`（= `ASM-001` 的 `models.nx`） |
 | PLC 程序、指令表、IO | `plc/print-head.gxw`（GX Works2 原件，2026-12-28 22:24 版）+ `plc/PLC_code.txt`（指令表纯文本：130 条 / 459 步 / 步 0~458）+ `plc/README.md`（程序摘要、新旧差异、待核） |
 | 某个信号在 MCD / Unity / PLC 里叫什么 | **`signals/signal_map.csv`**（59 条 SG-01~SG-59，含 `verified` 核对状态） |
@@ -46,7 +46,7 @@ AMX-DT-PLM/
 ├── cad/
 │   ├── sw-parts/          SolidWorks：58 SLDPRT + 4 SLDASM（FSU-004 只有 NX 件，无 SW 件）
 │   └── nx-parts/          NX 零件 71 个（含 MCD 总装 0复合材料打印机械臂.prt）
-├── mbd/                   MBD 标注成品 3 件（EXE-001~003）
+├── mbd/                   MBD 入库工作件 3 件（draft，待签核；EXE-001~003）
 ├── nx-mcd/                MCD 导出物（exports/）+ Runtime Behavior 源码 + 说明
 ├── plc/                   print-head.gxw + 梯形图纯文本 + 整理稿
 ├── hmi/                   HMI 工程（AMX SmartManager Pro：TCP + RS485 两版）
@@ -111,7 +111,7 @@ SELECT id,kind,status,path FROM registry ORDER BY id;
 | 分类（category） | 总装配体 1 · 子装配体FSU/EXE/LIN 各 1 · 打印件 11 · CNC件 14 · 标准件 16 · 外购件 18 | yamlkit |
 | BOM | 直接边 63 条；展平 63 行；整机 **76 件**（ASM-001→ASM-002:8 + ASM-003:61 + ASM-004:7） | `plm/generated/bom*.csv` |
 | 复用件 | `REU-001` 螺杆电机42×50（FSU 1 + EXE 1 = 整机 2） | BOM |
-| MBD 成品 | 3 件（EXE-001 滚轮 / EXE-002 双螺旋加压送料螺杆改造 / EXE-003 锥齿轮） | `mbd/` |
+| MBD 入库工作件（draft，待签核） | 3 件（EXE-001 滚轮 / EXE-002 双螺旋加压送料螺杆改造 / EXE-003 锥齿轮）；送审稿另有 22 条复核意见（3 条正面 + 19 条待澄清/整改） | `mbd/`、`docs/01-MBD标注/README.md` |
 | MCD 对象 | **17 刚体 · 13 铰链 · 4 固定 · 3 速度控制 · 6 位置控制 · 4 齿轮 · 9 碰撞体 · 13 信号 · 10 条映射**（2026-12-28 导出） | `nx-mcd/exports/manifest.json` |
 | 信号总表 | **59 条**（SG-01~SG-59，8 个分区：频率 3 / 电机控制 10 / 温度·PI 24 / 定时器 6 / 内部继电器 4 / 输出 8 / 通讯 1 / MCD 本地 3） | `signals/signal_map.csv` |
 | PLC 程序 | MAIN **459 步**（步 0~458，130 条指令；2026-12-28 22:24 版）；两路**自定义 PI**（1 s 采样）+ **PWM**（T200/T201）+ **看门狗**（D402/D403 → T21 3 s）+ 三轴 PLSY（M19 快速进丝） | `plc/PLC_code.txt` |
@@ -127,7 +127,7 @@ SELECT id,kind,status,path FROM registry ORDER BY id;
 ```yaml
 id: "EXE-001"          # 零件号：ASM 装配体 / EXE 执行端 / FSU 送料供料单元 / LIN 库卡机械臂段 / REU 跨装配复用
 name: "滚轮"
-type: "mbdpart"        # part | mbdpart（有关键 MBD 标注成品）| assembly
+type: "mbdpart"        # part | mbdpart（有关键 MBD 入库工作件）| assembly
 category: "打印件"     # 总装配体 / 子装配体LIN|FSU|EXE / 打印件 / CNC件 / 标准件 / 外购件
 rev: "A01"             # 版次（人工递增；发布时进基线）
 status: "draft"        # draft | in_review | released | obsolete
@@ -173,7 +173,7 @@ git push origin rel/v1.x                                # tag 要单独推（pus
 
 | 任务点 | 仓库里的证据 |
 |---|---|
-| ① 选 2–3 个关键零件（含一个运动件）做 MBD | `mbd/` 三件（EXE-001 运动件·滚轮；EXE-002 螺杆；EXE-003 锥齿轮）；`docs/01-MBD标注/`（整改/审查/审核报告）；`plm/parts/EXE-001~003.yml`（`type: mbdpart`，`models.sw_mbd`） |
+| ① 选 2–3 个关键零件（含一个运动件）做 MBD | `mbd/` 三件（EXE-001 运动件·滚轮；EXE-002 螺杆；EXE-003 锥齿轮）；`docs/01-MBD标注/`（整改/审查/审核报告）；`plm/parts/EXE-001~003.yml`（`type: mbdpart`，`models.sw_mbd`） |；MBD 送审稿于 2026-12-27 完成 22 条复核意见，现行入库件处于迭代/draft 待签核（文档状态见 `docs/01-MBD标注/README.md`）
 | ② MCD 空间模型（刚体/运动副/信号） | `cad/nx-parts/0复合材料打印机械臂.prt`（`ASM-001.models.nx`）；导出物 `nx-mcd/exports/`（`manifest.json`：17 刚体/13 铰链/3 速度控制/6 位置控制/13 信号/10 映射）；运行时脚本 `nx-mcd/NxTrajectoryBehavior.cs`（PlcMode=true，只读镜像 PLC）；统计见 `nx-mcd/README.md` |
 | ③ 数据库贯穿产品生命周期（PLM） | `plm/`（63 YAML → `generated/` 派生）；`plm/changes/`（CHG-20261227-01/02/03、CHG-20261228-01）；`plm/baselines/BL-v1.4.yaml` + tag `rel/v1.0`~`rel/v1.4`（`rel/v1.4`→`31586b5`）；`plm/data_lineage.md`（7 参数血缘）；`plm/requirements.csv`（10 条需求→零件→证据）；看板 `kanban.html` |
 | ④ 硬件在环 / 行为模型（信号） | `signals/signal_map.csv`（59 条：HMI 写 PLC → PLC 程序（`PLC_code.txt`）逻辑 → Unity 只读（`PlcThermalSim` 默认 `usePlcPower=true` 读 `D100`/`D250` 仅作温度模拟显示；默认 `mirrorToPlc=false` 不回写温度/心跳；开启后才写 `D400`/`D401` + `D402`）/ NX MCD 只读镜像，带 `verified`）；`hmi/README.md`；`plc/README.md`；`docs/02-NX-MCD/v3重构说明-真实HMI-PLC逻辑.md` |
@@ -188,12 +188,12 @@ git push origin rel/v1.x                                # tag 要单独推（pus
 | 项 | 状态 | 在哪标着 |
 |---|---|---|
 | 温度 PV（`D2`/`D152`）：**实机 AD 未接时读 0**；**Unity 默认不回写温度、默认不写心跳**（`PlcThermalSim.mirrorToPlc=false` → `MirrorTemps()` 首行 `if (!mirrorToPlc \|\| link == null \|\| !link.IsFresh(1.0f)) return;`；仅 `mirrorToPlc=true` 时才写 `D400`/`D401` 模拟温度镜像与 `D402` 心跳；代码明确“不要写入 D2/D152”） | 待实机 AD/接入验证（量纲 0.1 ℃ 由 PLC 指令注释）；启用 `mirrorToPlc` 后回写 `D400`/`D401`，是否作为 PLC PV 接入待按报告 4.4.1 实施验证 | `unity/Assets/Script/PlcLink/PlcThermalSim.cs`、`signals/README.md`、`docs/03-PLC与HMI/打印喷头PLC程序校对报告.md` F01/F03 |
-| D8200/D8420/D8434 语义、Y004 含义、轴3（D303→Y002 纤维料盘）是否接线 | 待核（以 GX 注释/实机为准） | `plc/README.md`、`signal_map.csv` |
+| D8200/D8420/D8434 语义**已据《FX3U-M32M系列产品手册 V1.0》§5.2.2 核对**（RS485 切 Modbus RTU 从站 / 9600,8,N,1 / 站号 1），**实物 PLC 是否接受并执行待实机验证**；Y004 含义、轴3（D303→Y002 纤维料盘）是否接线 | 手册已核、实机未验（Y004/接线仍待核） | `plc/README.md`、`signal_map.csv` |
 | REQ-07 与零件归属（螺杆电机 42×50 是否即两轴电机） | 待确认（REQ-06 已按新程序注释落到 路1 铜圈/熔腔、路2 加热棒/树脂预热） | `plm/requirements.csv` status |
 | `requirements.csv` 的指标层需求（性能数值） | 未建（现为功能层） | 同上 |
 | 34 个零件 `notes` 为空 | 不影响校验 | `yamlkit check` warnings |
-| `experiments/` 实机实测（打印件/测温）、`report/` 报告正文 | 待补（`experiments/` 已汇入现有取证；`process/` 已建三张参数表）；`report/` 的 R1 研究报告草稿已于 2026-12-29 形成，待用户细改归档（见 `report/README.md`） | 各目录 README |
-| HMI 触控屏 | **工程已建并编译**（TCP 在线模拟 + RS485 两版）；真实屏到货/接屏实测待做 | `hmi/README.md`、`plm/assets.yml` AST-HMI(active) |
+| `experiments/` 实机实测（打印件/测温）、`report/` 报告正文 | 待补（`experiments/` 已汇入现有取证；`process/` 已建三张参数表）；`report/` 的 R1 研究报告 v0.2 已于 2026-12-29 形成（外部交付目录；见 `report/README.md`），待用户细改归档（见 `report/README.md`） | 各目录 README |
+| HMI 触控屏 | **工程已组态/编译**（TCP 在线模拟 + RS485 两版，v2，2026-12-28 19:40/19:48）；v2 U盘负载已生成；实物屏已到货并送电；截至 2026-12-29，上屏版本确认、RS485 与现行 PLC 端到端通信、写入验证**尚无归档通过证据** | `hmi/README.md`、`plm/assets.yml` AST-HMI(active) |
 | 旧 GitHub 仓 `composite-dt-plm` / 旧本地库备份 | 档案，可留可删（备份在 `D:\Users\stffs\file\备份与留根\PLM-旧库-20261224`） | — |
 
 ---

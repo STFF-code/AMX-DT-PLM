@@ -24,6 +24,23 @@
 | `FiberPathRenderer.cs` | 纤维路径渲染辅助 |
 | `FilePathAttribute.cs` | Inspector 文件路径选择属性 |
 
+## StreamingAssets 轨迹文件（2026-12-29 实算）
+
+| 文件 | 来源零件 | 帧数（不含表头） | 时长（末帧 time_ms） |
+|---|---|---|---|
+| `traj.csv` | 左右上下连接板（`TrajectoryPlayer.fileName` 默认名） | 136051 | 51356.8 s |
+| `traj_lianjieban.csv` | 左右上下连接板（与 `traj.csv` 同 SHA-256 `b13def71…`） | 136051 | 51356.8 s |
+| `traj_C0.csv` | C0（报告 4.1 的 25534 帧轨迹） | 25534 | 11010.5 s |
+| `traj_B0.csv` | B0 | 10305 | 3760.3 s |
+| `traj_1.csv` | 件1 | 145670 | 73805.5 s |
+| `traj_QQQQ.csv` | QQQQ | 39570 | 18855.3 s |
+| `traj_锥齿轮1.csv` | 锥齿轮1 | 6410 | 2474.4 s |
+| `traj_HBNTRETHNFD.csv` | HBNTRETHNFD | 109486 | 53707.8 s |
+| `traj_尾部固定件-pro.csv` | 尾部固定件-pro | 189438 | 71492.5 s |
+
+- 列契约：`time_ms,A1..A6,x,y,z,extrude,e_total,layer`；`extrude` 为 0/1 出料标志，`e_total` 为预留列（C0 全量实测恒 0）。`traj.csv` 可切换（改名或改 Inspector 的 `TrajectoryPlayer.fileName`）；文件名里带 `pro`/中文的为 LFS 跟踪的大文件。
+- `traj.csv` 与 `traj_lianjieban.csv` 为同一文件的两个名字（同哈希），未删除重复件（删除须按 `秩序共识.md` 先报备）。
+
 ## 打开与运行（答辩 / 日常）
 
 1. 用 Unity 2022.3.62f3c1 打开本目录（首次会重建 Library，等几分钟）。
