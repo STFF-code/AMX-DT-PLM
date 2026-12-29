@@ -13,7 +13,7 @@
 | `PlcLink/PlcLink.cs` | 后台线程轮询 PLC → 快照（D0–7, D96–103, D148–155, D248–255, D296–307；coils 0–31）；默认 host 192.168.1.18:502, unit 1, 200 ms |
 | `PlcLink/PlcBevelDriver.cs` | 只读 PLC → 6 个齿轮 + 纤维料盘角速度：轴1 `(M10∨M22)∧¬M18`，D301×0.225°/s；轴2 `((M12∨M22)∨M19)∧¬M18`，D302×0.225°/s；料盘 `M14`，D303×0.225°/s |
 | `PlcLink/PlcHmiBridge.cs` | 只读 PLC 状态（M10/M12/M14/M16/M18/M19/M22）→ 臂演示状态机：`feedActive` 门控粒子/轨迹；M16=1 暂停 |
-| `PlcLink/PlcThermalSim.cs` | 读 D2/D152（PV）、D4/D154（SV）、D100/D250（MV）→ 两节点一阶热模型，HUD 显示温度/功率（**演示模型，非标定**；当前 PLC 的 PID 有缺陷，D100/D250 可能为负→停 25℃；可 `usePlcPower=false` 手动） |
+| `PlcLink/PlcThermalSim.cs` | 读 D2/D152（PV）、D4/D154（SV）、D100/D250（MV）→ 两节点一阶热模型，HUD 显示温度/功率（默认 `usePlcPower=true` 以 PLC MV 为功率源；可 `usePlcPower=false` 手动）——**演示模型，非标定**。**默认不回写、不写心跳**：`mirrorToPlc=false` → `MirrorTemps()` 首行 `if (!mirrorToPlc \|\| link == null \|\| !link.IsFresh(1.0f)) return;`；仅 `mirrorToPlc=true` 时才写 `D400`/`D401`（模拟温度镜像，0.1 ℃）与 `D402`（心跳；`mirrorHeartbeat` 默认 true 但同受门控）；代码注释明确“不要写入 D2/D152”。注：文件头“当前 PLC 的 PID 有缺陷”为旧 388 步程序时期的注释（历史）；现行 PLC 为自定义 PI（`plc/PLC_code.txt`） |
 | `PlcLink/PlcMotorPanel.cs` + `Editor/PlcMotorPanelEditor.cs` | 虚拟 HMI 面板（Inspector 为主 UI）：HMI 读回（只读显示 PV/SV/MV/频率/M 位）+ 可选的“Unity 当 HMI”写入；**写总开关 `hmiWriteEnabled` 默认 false（只读）**，`applyOnStart` / `stopMotionOnDisable` 也默认 false（避免 Play 覆盖外部 HMI）；Game 视图 HUD 为简版 |
 | `TrajectoryPlayer.cs` | 读 `Assets/StreamingAssets/traj.csv`（或 StreamingAssets 下 traj*.csv）按时间插值、经 `RobotArmController.SetJointAnglesDeg` 驱动六轴；Approach/Print/Retreat 相位；`feedEnabled` 门控 extrude；含 v3 PrintStart/Pause/Reset/ForceIdle 旧接口 |
 | `RobotArmController.cs` | 六轴 FK 写 `Link1..Link6.localRotation`（**`useWristCompensation` 必须关**） |

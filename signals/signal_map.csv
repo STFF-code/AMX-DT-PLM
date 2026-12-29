@@ -14,8 +14,8 @@ SG-12,电机控制,双电机（M22）,HMI→PLC（coil）；PLC/Unity/MCD 读,co
 SG-13,电机控制,总控 / PID 总使能（M100）,HMI→PLC（coil）,coil,100,M100,,PlcMotorPanel.mainEnableCoil=100,bit,,步 74~76：M0 = M100 且 非T21（看门狗超时禁 M0）；M0=0 时 PI 状态与输出清零（步 81~117）,plc/PLC_code.txt 步 74~76；HMI 已绑定,新程序步号已核
 SG-14,温度/PI,目标温度·路1（铜圈/熔腔 SV）,HMI→PLC 写（holding）；PLC/Unity 读,holding,4,D4,,PlcMotorPanel.ringTargetReg=4；PlcThermalSim.ringSvReg=4,0.1℃,3200 = 320.0 ℃,M8002 初始化 D4=3200；路1 PI 的 SV,plc/PLC_code.txt 步 1/124,新程序步号已核
 SG-15,温度/PI,目标温度·路2（加热棒/树脂预热 SV）,HMI→PLC 写（holding）；PLC/Unity 读,holding,154,D154,,PlcMotorPanel.rodTargetReg=154；PlcThermalSim.rodSvReg=154,0.1℃,3100 = 310.0 ℃,M8002 初始化 D154=3100；路2 PI 的 SV,plc/PLC_code.txt 步 6/240,新程序步号已核
-SG-16,温度/PI,温度测量值·路1（PV）,→路1 PI,holding,2,D2,,PlcThermalSim.ringPvReg=2,0.1℃,,路1 PV；D324 = D4 − D2；Unity 仿真环境由 Unity 进程写模拟温度（不再是 0）；实机 AD 未接时读 0,plc/PLC_code.txt 步 124；PlcThermalSim.cs,新程序步号已核；Unity 仿真可写模拟温度（2026-12-29）；实机 AD 未接时读 0
-SG-17,温度/PI,温度测量值·路2（PV）,→路2 PI,holding,152,D152,,PlcThermalSim.rodPvReg=152,0.1℃,,路2 PV；D344 = D154 − D152；Unity 仿真环境由 Unity 进程写模拟温度；实机 AD 未接时读 0,plc/PLC_code.txt 步 240；PlcThermalSim.cs,新程序步号已核；Unity 仿真可写模拟温度（2026-12-29）；实机 AD 未接时读 0
+SG-16,温度/PI,温度测量值·路1（PV）,→路1 PI,holding,2,D2,,PlcThermalSim.ringPvReg=2,0.1℃,,路1 PV；D324 = D4 − D2；实机 AD 未接时读 0；Unity 默认只读/不回写（mirrorToPlc=false；代码不写 D2/D152）,plc/PLC_code.txt 步 124；PlcThermalSim.cs,新程序步号已核；实机 AD 未接读 0；Unity 默认不写 D2/D152（mirrorToPlc=false；开启后仅写 D400/D401 镜像）
+SG-17,温度/PI,温度测量值·路2（PV）,→路2 PI,holding,152,D152,,PlcThermalSim.rodPvReg=152,0.1℃,,路2 PV；D344 = D154 − D152；实机 AD 未接时读 0；Unity 默认只读/不回写（mirrorToPlc=false；代码不写 D2/D152）,plc/PLC_code.txt 步 240；PlcThermalSim.cs,新程序步号已核；实机 AD 未接读 0；Unity 默认不写 D2/D152（mirrorToPlc=false；开启后仅写 D400/D401 镜像）
 SG-18,温度/PI,输出百分比·路1（0..100 %）,→PWM,holding,100,D100,,PlcThermalSim.ringMvReg=100；PlcLink 读 D96..D103,%,0..100,PWM 占空比：M0 下 T200<D100 时 Y000 通（D100 = D320/10）,plc/PLC_code.txt 步 226~233/361~366,新程序步号已核
 SG-19,温度/PI,输出百分比·路2（0..100 %）,→PWM,holding,250,D250,,PlcThermalSim.rodMvReg=250；PlcLink 读 D248..D255,%,0..100,PWM 占空比：M0 下 T201<D250 时 Y007 通（D250 = D340/10）,plc/PLC_code.txt 步 342~349/368~378,新程序步号已核
 SG-20,温度/PI,OUT1 累计输出（0.1%）,—（PLC 内部）,holding,320,D320,,—,0.1%,0..1000 钳位,路1 PI 的 OUT1；每 1 s 加 delta1（D331）；上限 1000 / 下限 0,plc/PLC_code.txt 步 185~214,新程序步号已核
@@ -34,7 +34,7 @@ SG-32,温度/PI,D345 商（PI 中间量）,—（PLC 内部）,holding,345,D345,
 SG-33,温度/PI,dP2（= 6×dE2，0.1%）,—（PLC 内部）,holding,347,D347,,—,0.1%,32 位积 D347/D348,路2 PI 比例增量,plc/PLC_code.txt 步 266,新程序步号已核
 SG-34,温度/PI,dI2（积分增量）,—（PLC 内部）,holding,349,D349,,—,0.1%,dI2 = trunc((3×eRaw2+50)/100)；32 位 D349/D350,路2 PI 积分增量,plc/PLC_code.txt 步 273~287,新程序步号已核
 SG-35,温度/PI,delta2 / newOut2,—（PLC 内部）,holding,351,D351,,—,0.1%,delta2 = dP2+dI2；newOut2 = OUT2+delta2,路2 PI 合成增量,plc/PLC_code.txt 步 294~308,新程序步号已核
-SG-36,温度/PI,心跳（看门狗输入 D402）,Unity→PLC 写；PLC 读,holding,402,D402,,PlcThermalSim.mirrorHeartbeatReg=402（mirrorHeartbeat 默认 true；每周期 +1 回绕 0x7FFF）,—,,心跳：D402 与 D403 比较；不等 → 判活并更新 D403；相等 → T21 计时,plc/PLC_code.txt 步 56~69；PlcThermalSim.cs,新程序步号已核
+SG-36,温度/PI,心跳（看门狗输入 D402）,Unity→PLC 写（仅 mirrorToPlc=true 时）；PLC 读,holding,402,D402,,PlcThermalSim.mirrorHeartbeatReg=402（mirrorHeartbeat 默认 true；但 mirrorToPlc 默认 false → MirrorTemps 直接 return，默认不写；开启后每周期 +1 回绕 0x7FFF）,—,,心跳：D402 与 D403 比较；不等 → 判活并更新 D403；相等 → T21 计时,plc/PLC_code.txt 步 56~69；PlcThermalSim.cs,新程序步号已核
 SG-37,温度/PI,看门狗：上次心跳值（D403）,PLC 内部,holding,403,D403,,—,—,,M8002 清 0；心跳变化时 D403←D402,plc/PLC_code.txt 步 51/64~69,新程序步号已核
 SG-38,定时器,心跳超时（T21 K30）,PLC 内部,—,—,T21,,—,100 ms 时基,3.0 s,D402==D403 持续 3.0 s → T21 通 → 禁 M0；心跳变化才断电复位,plc/PLC_code.txt 步 56~63,新程序步号已核
 SG-39,定时器,1 s 采样脉冲（T20 K10）,PLC 内部,—,—,T20,,—,100 ms 时基,1.0 s,自复位；PI 两路仅在 M0=1 且 T20 时执行,plc/PLC_code.txt 步 77~78/122~123,新程序步号已核

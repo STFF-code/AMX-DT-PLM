@@ -1,6 +1,7 @@
 # plm —— 产品主数据（PLM 的"数据库"层）
 
 > 一句话：**一件（或一个装配体）一份 YAML**；YAML 是机器可读的源，`generated/` 里的表和图都由脚本派生，不手写。
+> 更新 2026-12-29：已发布 tag 补到 `rel/v1.4`（`31586b5`；`BL-v1.4.yaml` 含 `assets_fingerprint.count=54`）。
 > 更新 2026-12-28：`assets.yml` 的 HMI 指向 `hmi/`（active）；移除 old/ 归档与 print_profiles 引用。以下为 2026-12-27（P5 后）说明：`print_profiles.yml` 已移交 print-pipeline 并从 `plm/` 删除（字段 `print_profile` 自 2026-12-26 起不在主数据里）；新增 `assets.yml`、`requirements.csv`；索引器升到 v5（`registry` / `requirements` 两表）。
 
 ## 目录
@@ -83,13 +84,16 @@ pwsh -File tools\plm\plm.ps1 baseline -Tag rel/vX.Y -Note ..   # 单独打基线
 - `finish` 不带参数会逐项 `Read-Host` 询问；`Summary/Why/Impact` 必填。
 - 提交后 **`git push` 要单独做**；`baseline` 会产生新提交（“release: 基线清单 …”），所以推完分支再推一次；**tag 不随 `git push` 走**：`git push origin rel/vX.Y`。
 - **CHG 编号**：`CHG-YYYYMMDD-NN`（当天序号自增；abort 也占号，文件名带 `-aborted`）。
-- 基线 `BL-vX.Y.yaml` 每行：`{ id, name, type, rev, status, number, sw_sha256?, sw_mbd_sha256?, nx_sha256? }`。
+- 基线 `BL-vX.Y.yaml` 每行：`{ id, name, type, rev, status, number, sw_sha256?, sw_mbd_sha256?, nx_sha256? }`；自 P9 起另有 `assets_fingerprint:`（`count` + 逐文件 `path`/`sha256`：PLC / HMI / MCD / Unity / print-pipeline / 信号表 / 治理表 / PLM 工具）。
 - 已发布：
   | tag | commit | 说明 |
   |---|---|---|
   | `rel/v1.0` | `ae6956c` | P2：63 份 YAML + BOM children 合计 76 + ASM-005 并入 ASM-001.models.nx |
   | `rel/v1.1` | `a730c2b` | P4 pilot：EXE-003 补 notes；`plm/changes/CHG-20261227-01.md` + `BL-v1.1.yaml` |
-  （P5：`97be51d` → 合并 `ab5e210`，`CHG-20261227-02.md`；未打 tag）
+  | `rel/v1.2` | `cf4e17e` | P5+P6 收口：`CHG-20261227-02/03`；`BL-v1.2.yaml` |
+  | `rel/v1.3` | `0b79be1` | P7 同步与整理：`CHG-20261228-01`；`BL-v1.3.yaml` |
+  | `rel/v1.4` | `31586b5` | 阶段一收尾（P5–P9 同步）：`BL-v1.4.yaml`（generated_at 2026-12-29 00:34；commit 字段 `0788acc`；63 件 + `assets_fingerprint.count=54`） |
+  （P5：`97be51d` → 合并 `ab5e210`；P9 元数据同步：`f19b7db` → `0788acc`（直提交，无独立 CHG）；`rel/v1.4` 基线提交 `31586b5`）
 
 ## 铁律
 
