@@ -1,6 +1,6 @@
-# signals —— 三方信号总表（v4.2，2026-12-29：SG-05/07/09 按 HMI v2 解绑同步；D8200/D8420/D8434 改为手册已核/实机未验；地址/数值/缩放未变）
+# signals —— 三方信号总表（v4.3，2026-12-29：按 Unity 场景序列化与 tut 实测校正 PV/心跳/实屏口径；地址、数值、缩放未变）
 
-> v4（2026-12-28 深夜）：按新 PLC 程序 `PLC_code.txt` 重写。v4.1（2026-12-29）：仅同步 SG-16/17/36 的说明性字段（PV/心跳与 `PlcThermalSim.cs` 一致），信号地址、数值、缩放均未改。v4.2（2026-12-29）：SG-05/07/09 的 direction/source/verified 改为“HMI v2已解绑（PLC 内部逻辑输入；Unity 虚拟面板保留字段、默认只读）”；D8200/D8420/D8434 状态改为“手册已核、实机未验”；地址、数值、缩放均未改。
+> v4（2026-12-28 深夜）：按新 PLC 程序 `PLC_code.txt` 重写。v4.1（2026-12-29）：同步 SG-16/17/36 说明字段（PV/心跳与 `PlcThermalSim.cs` 脚本默认一致）。v4.2（2026-12-29）：SG-05/07/09 按 HMI v2 解绑同步；D8200/D8420/D8434 改“手册已核、实机未验”。v4.3（2026-12-29 晚）：按 `twinModel-roboticArm.unity` 场景序列化值与 tut-plc 实测，改写 SG-16/17/36 与 Unity 热模型/实屏说明（脚本默认不动，场景配置写 D2/D152 + D402）；地址、数值、缩放均未改。
 
 > 配套：`plc/PLC_code.txt`（2026-12-28 22:24:43 版 .gxw 的指令表，130 条 / 步 0~458）、`plc/README.md`、`nx-mcd/exports/manifest.json`（13 信号 / 10 映射）、`docs/HMI/HMI界面注释说明.md`、Unity `Assets/Script/PlcLink/*.cs`。
 > **唯一权威 = `signal_map.csv`**；本页只解释。
@@ -33,11 +33,11 @@
   - 电机：`M0 = M100 ∧ ¬T21`（M100 总控/PID 总使能，来自 HMI；`M0=0` 时清 PI 状态与输出）；`M19` **快速进丝**并入射管轴2 支路：`((M12∨M21)∧¬T1 ∨ M19) ∧ ¬M18 → PLSY D302→Y003`。
   - 电机/脉冲逻辑本身不变（仅步号顺移：`M22→M21` 步 379~380；`M16→M17` 步 381~382；`M17∧T11>20→M18` 步 383~389；轴1 PLSY 步 390~393；Y005 步 400~402；轴2 PLSY 步 403~408；Y006 步 415~417；`T1 K5` 步 418~419；`T11 K150` 步 422~424；`M14→PLSY D303→Y002` 步 427~428；`M15→Y004` 步 435~436）。
 - **不变**：频率 `D301/D302/D303`、电机/方向/暂停/双电机线圈、MCD 13 信号（10 映射 + 3 本地）、通讯 `M8411 → D8200/D8420/D8434`。
-- **Unity 侧**（默认只读）：`PlcThermalSim` 默认 `usePlcPower=true`，读 `D2/D152`（PV）、`D4/D154`（SV）、`D100/D250`（MV，满量程 100）→ 只作两节点一阶热模型与 HUD 显示；**默认不回写温度、默认不写心跳**：`mirrorToPlc` 默认 `false` → `MirrorTemps()` 首行 `if (!mirrorToPlc || link == null || !link.IsFresh(1.0f)) return;` → 不写 `D400/D401`、不写 `D402`（`mirrorHeartbeat` 默认 true 但同受该门控）。仅当 `mirrorToPlc=true` 时才写 `D400/D401`（模拟温度镜像）与 `D402`（心跳）；代码注释明确“**不要写入 D2/D152**”。`PlcBevelDriver` 读 `D301/D302/D303`、`M10/M12/M14`、`M18` 门控、`M19` 快进、`M22` 双电机。`PlcMotorPanel` 可写 `M100/M10/M12/M14/M19/M16/M22/M11/M13/M15`（其中 M11/M13/M15 已从 HMI 弃用，Unity 虚拟面板保留字段、`hmiWriteEnabled` 默认 false 只读）、`D301/D302/D303/D4/D154`（写总开关 `hmiWriteEnabled` 默认 false=只读）。`PlcHmiBridge` 仍是臂演示状态机（按钮来自 MCD 本地 `btn_*`；`M16=1` 冻结臂演示）。
+- **Unity 侧**：`PlcThermalSim` 读 `D2/D152`（PV）、`D4/D154`（SV）、`D100/D250`（MV）→ 两节点一阶热模型与 HUD；`PlcBevelDriver` 读 `D301/D302/D303`、`M10/M12/M14`、`M18/M19/M22`，`PlcHmiBridge` 为臂演示状态机。**脚本默认** `usePlcPower=true`、`mirrorToPlc=false`（不写 D400/D401/心跳）；**但入库场景 `twinModel-roboticArm.unity` 序列化为 `mirrorToPlc=1`、`mirrorChamberReg=2`、`mirrorResinReg=152`**，每 0.2 s 写 D2/D152 模拟温度作 PI 的 PV，并按默认 `mirrorHeartbeat=true` 写 D402 心跳——这是 2026-12-28 台架验收配置，**不是“默认只读”**。`PlcMotorPanel` 可写位/寄存器（`hmiWriteEnabled` 默认 false，场景 0）：M100/M10/M12/M14/M19/M16/M22/D301~D303/D4/D154（M11/M13/M15 已从 HMI 弃用，Unity 保留字段）。
 
 ## 仍然待核 / 待修（不装懂）
 
-- **温度 PV（`D2`/`D152`）**：实机 AD 未接时读 0；量纲按 `PLC_code.txt` 注释为 **0.1 ℃**（3200 = 320.0 ℃）。**Unity 默认不回写温度、默认不写心跳**（`PlcThermalSim.mirrorToPlc=false`；见上）；开启 `mirrorToPlc=true` 后回写 `D400`/`D401`（模拟温度镜像）+ `D402` 心跳，是否把 `D400`/`D401` 作为 PLC 的 PV 接入待按报告 4.4.1 实施验证。注：`signal_map.csv` 的 SG-16/17/36 说明性字段已按本 README 与 `PlcThermalSim.cs` 代码口径同步（2026-12-29；不改地址/数值/缩放）。
+- **温度 PV（`D2`/`D152`）**：实机 AD 未接时读 0；量纲按 `PLC_code.txt` 注释为 **0.1 ℃**（3200 = 320.0 ℃）。**脚本默认**不回写温度/心跳（`PlcThermalSim.mirrorToPlc=false`）；**入库场景 `mirrorToPlc=1`，由 Unity 写 D2/D152 模拟 PV 与 D402 心跳**（台架配置；真实加热/真实传感器模式下必须关闭或改独立寄存器）。实屏：实物 AMX-MT070IE 已接入并写入 M100、D4 等（12-28 晚，探针）；接口与屏内版本待归档。注：`signal_map.csv` 的 SG-16/17/36 说明性字段已按场景事实同步（2026-12-29，不改地址/数值/缩放）。
 - `D8200 / D8420 / D8434` 语义已据《FX3U-M32M系列产品手册 V1.0》§5.2.2 核对（RS485 切 Modbus RTU 从站 / 9600,8,N,1 / 站号 1）；**实物 PLC 当前固件是否接受、保存并执行该配置，待实机验证**。`Y004` 含义；轴3（`D303→Y002`，纤维料盘）是否已接线仍待核。
 - 新自定义 PI 实测效果（输出是否还会为负/不升温、1 s 一拍是否够）——待上机验证；旧报告说旧 PID 有负输出缺陷，新程序已加 0~1000 钳位。
 

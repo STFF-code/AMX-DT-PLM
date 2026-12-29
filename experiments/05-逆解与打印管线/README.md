@@ -21,3 +21,8 @@
 
 - 生成（KRL → CSV）：`python tools\print-pipeline\ik\src2csv.py --src <源程序.src> --out <目标.csv>`；或界面 `tools\print-pipeline\run.ps1`（默认参数见 `process\01-打印工艺\打印链默认参数.md` 与 `tools\print-pipeline\README.md`）。NX 窗口导出用 `--nx-out`，分段续解用 `--range/--seed-in/--seed-out/--append`。
 - 校验图为同目录 5 张 PNG；轨迹对比与误差口径见 `docs/05-逆运动学与打印管线/机器人轨迹逆解流水线.md`（含 2026-12-29 校订注记）与 `docs/05-逆运动学与打印管线/extrude列与断段可视化.md`。
+
+## 补充边界（2026-12-29）
+
+- 出料标志 `extrude` 由三条规则推断；与 KRL `$out[11]` 真值对照 B0 有 38/10305（0.37%）不一致（15 段空走判为出料、22 个出料点判为空走），C0 全程不换速但含 39 次开关料；生成器尚未改读 `$out[11]`。
+- `layer` 为按 Z 排序近似（原层号未逐层解析）；当前只解析 LIN 指令与单一 `$BASE[1]`。

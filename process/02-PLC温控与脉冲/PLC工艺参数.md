@@ -1,7 +1,7 @@
 # PLC 温控与脉冲 · 工艺参数（现行程序）
 
 > **来源**：`plc/PLC_code.txt`（据 `plc/print-head.gxw` **2026-12-28 22:24:43 版**逐条解码；**130 条指令，END 于步 458，步 0~458 共 459 步**）与 `plc/README.md`；步号=该文件步号。Modbus 映射见 `signals/signal_map.csv`（0 基：D N ⇄ 保持寄存器 N，M N ⇄ 线圈 N；PWM 输出在指令表中写作 Y0/Y7）。
-> **状态**：**现行程序静态解码复核，未上机验证**。量纲：`PLC_code.txt` 注释写 **0.1 ℃**（D4=3200 → 320.0 ℃；D100/D250 为 0..100 %）。**实机 AD 未接时 PV（D2/D152）读 0**。旧版 388 步 PID/RD3A 参数已废止（见文末附录，仅历史对照）。
+> **状态**：**现行 130 条程序静态解码复核，未上机验证**；21:41:20 保存的 **111 条中间版**（END 409）曾在实物 PLC 上运行并完成 PI 闭环台架验收（D2/D152 由 Unity 写模拟 PV、Y000/Y007 未驱动；tut-plc 讲义 P26）。真实加热/带载未做。量纲：`PLC_code.txt` 注释写 **0.1 ℃**（D4=3200 → 320.0 ℃；D100/D250 为 0..100 %）。**实机 AD 未接时 PV（D2/D152）读 0**。旧版 388 步 PID/RD3A 参数已废止（见文末附录，仅历史对照）。
 
 ## 1. 两路自定义增量式 PI（1 s 采样）
 
@@ -42,7 +42,7 @@
 | 超时定时 | **T21 K30**：100 ms×30 = **3.0 s**（`D402==D403` 持续 3 s → T21 通，保持到心跳变化） | 56~61 |
 | 主控 | **M0 = M100 ∧ ¬T21**（M100 = HMI"总控 / PID 总使能"；看门狗超时 → 禁 M0） | 74~76 |
 
-> ⚠️ **注意（按当前入库代码默认值）**：Unity `PlcThermalSim.mirrorToPlc` 默认 **false** → `MirrorTemps()` 首行 `if (!mirrorToPlc || …) return;` → **默认不写 D400/D401，也不写 D402 心跳**；`mirrorHeartbeat` 默认 true 但同受该门控。因此若现场没有别的心跳源（HMI/其它进程），上电 3.0 s 后 T21 超时 → M0=0 → PI 与 PWM 输出被禁（D100/D250 清 0）。**心跳由谁写、是否启用 mirrorToPlc，待实机确认**。
+> ⚠️ **注意（脚本默认 vs 场景配置）**：Unity `PlcThermalSim` **脚本默认** `mirrorToPlc=false`（写 D400/D401，不写心跳）；但**入库场景 `twinModel-roboticArm.unity` 序列化为 `mirrorToPlc=1`、`mirrorChamberReg=2`、`mirrorResinReg=152`**，每 0.2 s 写 D2/D152 模拟 PV 并按默认 `mirrorHeartbeat=true` 写 D402 心跳（2026-12-28 21:42–44 台架验收条件）。真实加热/真实传感器模式启用前必须关闭回写或改用独立寄存器；`PlcMotorPanel.hmiWriteEnabled=0`。
 
 ## 4. 三轴脉冲（PLSY）与门控
 
